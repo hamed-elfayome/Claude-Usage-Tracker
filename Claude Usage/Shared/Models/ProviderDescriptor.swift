@@ -70,4 +70,23 @@ struct ProviderCapabilities {
 
     /// Provider reports a prepaid credits balance.
     let credits: Bool
+
+    /// How the provider handles several profiles (accounts). Gates the
+    /// per-provider profile switcher, "Add profile", and auto-switch.
+    let profileSwitching: ProfileSwitching
+}
+
+/// How a provider handles more than one profile.
+enum ProfileSwitching: String, Equatable {
+    /// One profile only: no switcher, a second profile is refused.
+    case none
+    /// Several profiles can be tracked and picked; switching only changes
+    /// which account's usage is shown and never writes CLI login files.
+    case trackingOnly
+    /// Switching rewrites the provider CLI's live login (keychain item,
+    /// credentials file), so the CLI follows the active profile.
+    case cliSwap
+
+    var allowsMultipleProfiles: Bool { self != .none }
+    var swapsCLI: Bool { self == .cliSwap }
 }

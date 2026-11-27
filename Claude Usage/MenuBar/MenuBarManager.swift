@@ -1427,9 +1427,10 @@ class MenuBarManager: NSObject, ObservableObject {
         // Guard: feature must be enabled
         guard SharedDataStore.shared.loadAutoSwitchProfileEnabled() else { return }
 
-        // Guard: need more than 1 profile
-        let profiles = profileManager.profiles
-        guard profiles.count > 1 else { return }
+        // Guard: only providers whose switch moves the CLI login gain anything
+        // from auto-switching, and only within that provider.
+        guard currentProfile.provider.descriptor.capabilities.profileSwitching.swapsCLI else { return }
+        guard profileManager.profiles(for: currentProfile.provider).count > 1 else { return }
 
         let profileId = currentProfile.id
 
@@ -1462,7 +1463,7 @@ class MenuBarManager: NSObject, ObservableObject {
         let notificationSettings = currentProfile.notificationSettings
         Task {
             // A cancelled switch (e.g. the target's saved CLI login is dead) must not be announced
-            guard await profileManager.activateProfile(nextProfile.id) else {
+            guard await profileManager.activateProfile(nextProfile.id, setsPrimary: false) else {
                 LoggingService.shared.log("AutoSwitch: switch to '\(toName)' did not complete, staying on '\(fromName)'")
                 return
             }
@@ -1481,10 +1482,15 @@ class MenuBarManager: NSObject, ObservableObject {
         }
     }
 
-    /// Finds the next profile with available session capacity, wrapping around
+    /// Finds the next profile of the same provider with available session capacity, wrapping around
     private func findNextAvailableProfile(after currentProfile: Profile) -> Profile? {
-        let profiles = profileManager.profiles
-        guard let currentIndex = profiles.firstIndex(where: { $0.id == currentProfile.id }) else { return nil }
+        Self.nextAvailableProfile(after: currentProfile, in: profileManager.profiles)
+    }
+
+    /// Pure form of `findNextAvailableProfile` for tests. Never crosses providers.
+    static func nextAvailableProfile(after currentProfile: Profile, in allProfiles: [Profile]) -> Profile? {
+        let profiles = allProfiles.filter { $0.provider == currentProfile.provider }
+        guard profiles.count > 1, let currentIndex = profiles.firstIndex(where: { $0.id == currentProfile.id }) else { return nil }
 
         let count = profiles.count
         for offset in 1..<count {
@@ -1664,10 +1670,13 @@ class MenuBarManager: NSObject, ObservableObject {
         }
     }
 
+    /// Cycles the primary provider's profiles (never crosses providers).
     private func switchToNextProfile() {
-        let profiles = profileManager.profiles
+        let provider = profileManager.primaryProvider
+        guard provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles else { return }
+        let profiles = profileManager.profiles(for: provider)
         guard profiles.count > 1,
-              let currentId = profileManager.activeProfile?.id,
+              let currentId = profileManager.activeProfile(for: provider)?.id,
               let currentIndex = profiles.firstIndex(where: { $0.id == currentId }) else {
             return
         }
@@ -1676,7 +1685,7 @@ class MenuBarManager: NSObject, ObservableObject {
         let nextProfile = profiles[nextIndex]
 
         Task {
-            await profileManager.activateProfile(nextProfile.id)
+            await profileManager.activateProfile(nextProfile.id, setsPrimary: false)
         }
     }
 

@@ -34,7 +34,7 @@ final class CodexUsageProvider: UsageProviderService {
         // Anthropic provider's system-keychain rule.
         if profile.codexCredentialsJSON == nil {
             let (activeProfileId, allProfiles) = await MainActor.run {
-                (ProfileManager.shared.activeProfile?.id, ProfileManager.shared.profiles)
+                (ProfileManager.shared.activeProfile(for: .codex)?.id, ProfileManager.shared.profiles)
             }
             guard Self.mayUseSharedAuthFile(profile, activeProfileId: activeProfileId, profiles: allProfiles) else {
                 throw AppError(

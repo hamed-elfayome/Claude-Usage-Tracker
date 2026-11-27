@@ -80,11 +80,19 @@ class SharedDataStore {
         static let popoverShowRemainingTime = "popoverShowRemainingTime" // legacy bool key
         static let popoverTimeDisplay = "popoverTimeDisplay"
         static let timeFormatPreference = "timeFormatPreference"
+
+        // Provider → profiles
+        static let primaryProvider = "primaryProvider"
+        static let providerIconConfigs = "providerIconConfigs"
+        static let providerProfilesMigrationCompleted = "providerProfilesMigrationCompleted_v1"
+        static let shownProviders = "shownProviders"
+        static let shownProvidersMigrationCompleted = "shownProvidersMigrationCompleted_v1"
     }
 
-    init() {
+    /// `defaults` is injectable for tests; the app uses `.standard`.
+    init(defaults: UserDefaults = .standard) {
         // Use standard UserDefaults (app container)
-        self.defaults = UserDefaults.standard
+        self.defaults = defaults
         LoggingService.shared.log("SharedDataStore: Using standard app container storage")
     }
 
@@ -745,6 +753,89 @@ class SharedDataStore {
         case .twentyFourHour:
             return true
         }
+    }
+
+    // MARK: - Provider → profiles
+
+    /// The provider that drives the single-mode menu bar item, the
+    /// next-profile shortcut and `ProfileManager.activeProfile`. Nil when never
+    /// stored or when the stored value is unknown to this build.
+    func loadStoredPrimaryProvider() -> Provider? {
+        defaults.string(forKey: Keys.primaryProvider).flatMap(Provider.init(rawValue:))
+    }
+
+    func loadPrimaryProvider() -> Provider {
+        loadStoredPrimaryProvider() ?? .anthropic
+    }
+
+    func savePrimaryProvider(_ provider: Provider) {
+        defaults.set(provider.rawValue, forKey: Keys.primaryProvider)
+    }
+
+    /// Menu bar icon configuration per provider. Malformed data or unknown
+    /// providers are ignored (the profile's own iconConfig is the fallback).
+    func loadProviderIconConfigs() -> [Provider: MenuBarIconConfiguration] {
+        guard let data = defaults.data(forKey: Keys.providerIconConfigs) else { return [:] }
+        return Self.decodeProviderIconConfigs(data)
+    }
+
+    static func decodeProviderIconConfigs(_ data: Data) -> [Provider: MenuBarIconConfiguration] {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            LoggingService.shared.logWarning("SharedDataStore: providerIconConfigs is malformed; ignoring")
+            return [:]
+        }
+        var result: [Provider: MenuBarIconConfiguration] = [:]
+        for (key, value) in object {
+            guard let provider = Provider(rawValue: key),
+                  JSONSerialization.isValidJSONObject(value),
+                  let raw = try? JSONSerialization.data(withJSONObject: value),
+                  let config = try? JSONDecoder().decode(MenuBarIconConfiguration.self, from: raw) else { continue }
+            result[provider] = config
+        }
+        return result
+    }
+
+    func loadIconConfig(for provider: Provider) -> MenuBarIconConfiguration? {
+        loadProviderIconConfigs()[provider]
+    }
+
+    func saveIconConfig(_ config: MenuBarIconConfiguration, for provider: Provider) {
+        var object = (defaults.data(forKey: Keys.providerIconConfigs))
+            .flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } ?? [:]
+        guard let encoded = try? JSONEncoder().encode(config),
+              let value = try? JSONSerialization.jsonObject(with: encoded) else { return }
+        object[provider.rawValue] = value
+        if let data = try? JSONSerialization.data(withJSONObject: object) {
+            defaults.set(data, forKey: Keys.providerIconConfigs)
+        }
+    }
+
+    func loadProviderProfilesMigrationCompleted() -> Bool {
+        defaults.bool(forKey: Keys.providerProfilesMigrationCompleted)
+    }
+
+    func saveProviderProfilesMigrationCompleted(_ done: Bool) {
+        defaults.set(done, forKey: Keys.providerProfilesMigrationCompleted)
+    }
+
+    /// Ordered providers shown as menu bar items in multi mode. Nil when never
+    /// stored; unknown raw values are dropped.
+    func loadStoredShownProviders() -> [Provider]? {
+        guard let raw = defaults.array(forKey: Keys.shownProviders) as? [String] else { return nil }
+        var seen = Set<Provider>()
+        return raw.compactMap(Provider.init(rawValue:)).filter { seen.insert($0).inserted }
+    }
+
+    func saveShownProviders(_ providers: [Provider]) {
+        defaults.set(providers.map(\.rawValue), forKey: Keys.shownProviders)
+    }
+
+    func loadShownProvidersMigrationCompleted() -> Bool {
+        defaults.bool(forKey: Keys.shownProvidersMigrationCompleted)
+    }
+
+    func saveShownProvidersMigrationCompleted(_ done: Bool) {
+        defaults.set(done, forKey: Keys.shownProvidersMigrationCompleted)
     }
 
     // MARK: - Testing Helpers

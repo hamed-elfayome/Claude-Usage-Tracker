@@ -13,12 +13,20 @@ class ProfileManager: ObservableObject {
     static let shared = ProfileManager()
 
     @Published var profiles: [Profile] = []
+    /// The primary provider's active profile (falls back to the first provider
+    /// that has one). Kept as a stored property so every existing reader keeps
+    /// working; per-provider state lives in `activeProfileIds`.
     @Published var activeProfile: Profile?
+    /// One active profile per provider, held at the same time.
+    @Published private(set) var activeProfileIds: [Provider: UUID] = [:]
+    /// Drives the single-mode menu bar, the next-profile shortcut and `activeProfile`.
+    @Published private(set) var primaryProvider: Provider = .anthropic
     @Published var displayMode: ProfileDisplayMode = .single
     @Published var multiProfileConfig: MultiProfileDisplayConfig = .default
     @Published var isSwitchingProfile: Bool = false
 
     private let profileStore = ProfileStore.shared
+    private let dataStore = SharedDataStore.shared
     private let cliSyncService = ClaudeCodeSyncService.shared
 
     private var switchingSemaphore = false
@@ -28,7 +36,23 @@ class ProfileManager: ObservableObject {
     // MARK: - Initialization
 
     func loadProfiles() {
-        profiles = profileStore.loadProfiles()
+        // Before anything saves: a secret-free copy of what the previous
+        // version stored, once per app version.
+        if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
+            profileStore.backupRawProfilesIfNeeded(appVersion: version)
+        }
+
+        let result = profileStore.loadProfilesResult()
+        profiles = result.profiles
+        if profiles.isEmpty, result.hadStoredData, result.failedCount > 0 {
+            // Undecodable entries are spliced back on every save, so a default
+            // profile can be added without losing them. Data that is not a
+            // JSON array can't be spliced: set it aside first.
+            LoggingService.shared.logError("ProfileManager: stored profiles could not be decoded; starting with a default profile and keeping the stored data")
+            if result.unreadable {
+                profileStore.quarantineUnreadableProfiles()
+            }
+        }
 
         // Ensure minimum 1 profile
         if profiles.isEmpty {
@@ -40,15 +64,22 @@ class ProfileManager: ObservableObject {
             syncCLICredentialsToDefaultProfile(defaultProfile.id)
         }
 
-        // Load active profile
-        if let activeId = profileStore.loadActiveProfileId(),
-           let profile = profiles.first(where: { $0.id == activeId }) {
-            activeProfile = profile
-        } else {
-            activeProfile = profiles.first
-            if let first = profiles.first {
-                profileStore.saveActiveProfileId(first.id)
-            }
+        // Per-provider active profiles (one-time seeding from the legacy single id)
+        ProviderProfilesMigration.performIfNeeded(profiles: profiles, profileStore: profileStore, dataStore: dataStore)
+        primaryProvider = dataStore.loadPrimaryProvider()
+        activeProfileIds = profileStore.loadActiveProfileIds()
+        if activeProfileIds.isEmpty,
+           let legacyId = profileStore.loadActiveProfileId(),
+           let legacy = profiles.first(where: { $0.id == legacyId }) {
+            activeProfileIds[legacy.provider] = legacy.id
+        }
+        normalizeActiveProfileIds()
+        applyProviderIconConfigs()
+
+        // Resolve the primary provider's active profile
+        refreshActiveProfile()
+        if let active = activeProfile {
+            profileStore.saveActiveProfileId(active.id)
         }
 
         displayMode = profileStore.loadDisplayMode()
@@ -60,12 +91,19 @@ class ProfileManager: ObservableObject {
     // MARK: - Profile Operations
 
     func createProfile(name: String? = nil, provider: Provider = .anthropic, copySettingsFrom: Profile? = nil) -> Profile {
+        // A provider that allows one profile never gets a second: hand back the existing one.
+        if !provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles,
+           let existing = profiles.first(where: { $0.provider == provider }) {
+            LoggingService.shared.log("ProfileManager: \(provider.rawValue) allows one profile; returning the existing one")
+            return existing
+        }
+
         let usedNames = profiles.map { $0.name }
         let profileName = name ?? FunnyNameGenerator.getRandomName(excluding: usedNames)
 
         // Copied icon settings may reference displays the new provider can't
         // render (e.g. token counts) — sanitize against its capabilities.
-        var iconConfig = copySettingsFrom?.iconConfig ?? .default
+        var iconConfig = dataStore.loadIconConfig(for: provider) ?? copySettingsFrom?.iconConfig ?? .default
         if !provider.descriptor.capabilities.tokenCounts {
             for index in iconConfig.metrics.indices where iconConfig.metrics[index].weekDisplayMode == .tokens {
                 iconConfig.metrics[index].weekDisplayMode = .percentage
@@ -87,6 +125,14 @@ class ProfileManager: ObservableObject {
 
         profiles.append(newProfile)
         profileStore.saveProfiles(profiles)
+
+        // First profile of its provider becomes that provider's active profile.
+        if activeProfileIds[provider] == nil {
+            setActiveProfileId(newProfile.id, for: provider)
+            if dataStore.loadIconConfig(for: provider) == nil {
+                dataStore.saveIconConfig(iconConfig, for: provider)
+            }
+        }
 
         LoggingService.shared.log("Created new profile: \(newProfile.name)")
         return newProfile
@@ -131,20 +177,32 @@ class ProfileManager: ObservableObject {
         UsageHistoryService.shared.deleteHistory(for: id)
         LoggingService.shared.log("Successfully deleted usage history for profile: \(profileName)")
 
+        let deletedProvider = profiles.first(where: { $0.id == id })?.provider
+        let wasActiveForProvider = deletedProvider.map { activeProfileIds[$0] == id } ?? false
         profiles.removeAll { $0.id == id }
 
         // Remove the profile's credentials from the Keychain (they no longer live
         // in the profiles plist — #267).
         profileStore.deleteProfileSecrets(id)
 
-        // Switch to first profile if deleted active
-        if activeProfile?.id == id {
-            if let first = profiles.first {
+        // Replace the deleted profile as its provider's active profile, with
+        // another profile of the SAME provider (or none).
+        if wasActiveForProvider, let provider = deletedProvider {
+            activeProfileIds.removeValue(forKey: provider)
+            profileStore.saveActiveProfileIds(activeProfileIds)
+            let wasPrimaryShown = activeProfile?.id == id
+            if let next = ProviderProfilesMigration.mostRecentlyUsed(profiles.filter { $0.provider == provider }) {
                 Task {
-                    // The deleted profile is gone, so a dead login on `first` must not leave it
+                    // The deleted profile is gone, so a dead login on `next` must not leave it
                     // as the active profile: activate anyway, without writing the snapshot.
-                    await activateProfile(first.id, cancelIfLoginExpired: false)
+                    await activateProfile(next.id, cancelIfLoginExpired: false, setsPrimary: wasPrimaryShown)
                 }
+            } else {
+                // The provider has no profiles left: show another provider.
+                if wasPrimaryShown, let other = profiles.first?.provider {
+                    setPrimaryProvider(other)
+                }
+                refreshActiveProfile()
             }
         }
 
@@ -195,7 +253,12 @@ class ProfileManager: ObservableObject {
     /// not cancel: the profile is still activated, but its snapshot is not written to the
     /// keychain (used when the active profile was deleted and something must take its place).
     @discardableResult
-    func activateProfile(_ id: UUID, cancelIfLoginExpired: Bool = true) async -> Bool {
+    ///
+    /// Activation is scoped to the profile's provider: other providers keep their
+    /// active profile. `setsPrimary` (interim rule, see the provider-profiles
+    /// specs) makes the profile's provider the primary one, so pickers that still
+    /// list every provider keep the screen following the user's choice.
+    func activateProfile(_ id: UUID, cancelIfLoginExpired: Bool = true, setsPrimary: Bool = true) async -> Bool {
         guard !switchingSemaphore else {
             LoggingService.shared.log("Profile switch already in progress, ignoring")
             return false
@@ -206,20 +269,26 @@ class ProfileManager: ObservableObject {
             return false
         }
 
-        if activeProfile?.id == id {
+        if activeProfileIds[profile.provider] == id {
+            if setsPrimary, primaryProvider != profile.provider {
+                setPrimaryProvider(profile.provider)
+            }
             LoggingService.shared.log("Profile already active: \(profile.name)")
             return true
         }
+
+        let switching = profile.provider.descriptor.capabilities.profileSwitching
 
         switchingSemaphore = true
         isSwitchingProfile = true
 
         LoggingService.shared.log("Switching to profile: \(profile.name)")
 
-        // Re-sync current profile before leaving (Anthropic-only: providers
-        // without CLI account sync never touch the Claude Code keychain)
-        if let currentProfile = activeProfile,
-           currentProfile.provider.descriptor.capabilities.cliAccountSync,
+        // Re-sync the provider's current profile before leaving (cliSwap only:
+        // other providers never touch a CLI login)
+        if switching.swapsCLI,
+           let currentId = activeProfileIds[profile.provider],
+           let currentProfile = profiles.first(where: { $0.id == currentId }),
            currentProfile.cliCredentialsJSON != nil {
             do {
                 try cliSyncService.resyncBeforeSwitching(for: currentProfile.id)
@@ -247,7 +316,7 @@ class ProfileManager: ObservableObject {
         // or the Claude Code keychain entry)
         LoggingService.shared.log("Checking CLI credentials for profile '\(updatedProfile.name)': hasJSON=\(updatedProfile.cliCredentialsJSON != nil)")
 
-        if updatedProfile.provider.descriptor.capabilities.cliAccountSync,
+        if switching.swapsCLI,
            updatedProfile.cliCredentialsJSON != nil {
             // Refresh the OAuth token before applying. Stored tokens expire (~8h),
             // so applying a stale snapshot would write a dead access token to the
@@ -321,13 +390,18 @@ class ProfileManager: ObservableObject {
             profiles[index] = updated
         }
 
-        activeProfile = updated
-        profileStore.saveActiveProfileId(id)
+        activeProfileIds[updated.provider] = id
+        profileStore.saveActiveProfileIds(activeProfileIds)
+        if setsPrimary, primaryProvider != updated.provider {
+            primaryProvider = updated.provider
+            dataStore.savePrimaryProvider(updated.provider)
+        }
+        refreshActiveProfile()
         profileStore.saveProfiles(profiles)
 
         // Update statusline script if the new profile has credentials
         // (statusline is Claude Code infrastructure — capability-gated)
-        if updated.provider.descriptor.capabilities.cliAccountSync,
+        if switching.swapsCLI,
            updated.claudeSessionKey != nil && updated.organizationId != nil {
             do {
                 try StatuslineService.shared.updateScriptsIfInstalled()
@@ -337,11 +411,14 @@ class ProfileManager: ObservableObject {
             }
         }
 
-        // Update profile name in statusline config
-        do {
-            try StatuslineService.shared.updateProfileNameInConfig(updated.name)
-        } catch {
-            LoggingService.shared.logError("Failed to update statusline profile name (non-fatal)", error: error)
+        // Update profile name in statusline config (the statusline belongs to
+        // the CLI the profile swaps into)
+        if switching.swapsCLI {
+            do {
+                try StatuslineService.shared.updateProfileNameInConfig(updated.name)
+            } catch {
+                LoggingService.shared.logError("Failed to update statusline profile name (non-fatal)", error: error)
+            }
         }
 
         switchingSemaphore = false
@@ -481,16 +558,31 @@ class ProfileManager: ObservableObject {
     // MARK: - Profile Settings
 
     /// Updates icon configuration for a profile
+    ///
+    /// The menu bar look belongs to the provider: the config is stored for the
+    /// profile's provider and mirrored into every profile of that provider, so
+    /// an older app version (which reads per-profile configs) sees it too.
     func updateIconConfig(_ config: MenuBarIconConfiguration, for profileId: UUID) {
-        if let index = profiles.firstIndex(where: { $0.id == profileId }) {
+        guard let provider = profiles.first(where: { $0.id == profileId })?.provider else { return }
+        updateIconConfig(config, forProvider: provider)
+    }
+
+    func updateIconConfig(_ config: MenuBarIconConfiguration, forProvider provider: Provider) {
+        dataStore.saveIconConfig(config, for: provider)
+        for index in profiles.indices where profiles[index].provider == provider {
             profiles[index].iconConfig = config
-
-            if activeProfile?.id == profileId {
-                activeProfile = profiles[index]
-            }
-
-            profileStore.saveProfiles(profiles)
         }
+        if let active = activeProfile, let refreshed = profiles.first(where: { $0.id == active.id }) {
+            activeProfile = refreshed
+        }
+        profileStore.saveProfiles(profiles)
+    }
+
+    /// The provider's menu bar icon configuration.
+    func iconConfig(for provider: Provider) -> MenuBarIconConfiguration {
+        dataStore.loadIconConfig(for: provider)
+            ?? activeProfile(for: provider)?.iconConfig
+            ?? .default
     }
 
     /// Updates refresh interval for a profile
@@ -568,6 +660,81 @@ class ProfileManager: ObservableObject {
             }
 
             profileStore.saveProfiles(profiles)
+        }
+    }
+
+    // MARK: - Provider → profiles
+
+    /// The provider's active profile. A missing or stale id falls back to the
+    /// provider's most recently used profile.
+    func activeProfile(for provider: Provider) -> Profile? {
+        if let id = activeProfileIds[provider], let profile = profiles.first(where: { $0.id == id }) {
+            return profile
+        }
+        return ProviderProfilesMigration.mostRecentlyUsed(profiles.filter { $0.provider == provider })
+    }
+
+    func profiles(for provider: Provider) -> [Profile] {
+        profiles.filter { $0.provider == provider }
+    }
+
+    /// Providers that have at least one profile, in `Provider.allCases` order.
+    var providersWithProfiles: [Provider] {
+        Provider.allCases.filter { provider in profiles.contains { $0.provider == provider } }
+    }
+
+    func setPrimaryProvider(_ provider: Provider) {
+        primaryProvider = provider
+        dataStore.savePrimaryProvider(provider)
+        refreshActiveProfile()
+    }
+
+    private func setActiveProfileId(_ id: UUID, for provider: Provider) {
+        activeProfileIds[provider] = id
+        profileStore.saveActiveProfileIds(activeProfileIds)
+        refreshActiveProfile()
+    }
+
+    /// Drops ids of deleted profiles or of profiles under another provider,
+    /// and fills providers without an entry.
+    private func normalizeActiveProfileIds() {
+        var changed = false
+        for (provider, id) in activeProfileIds
+        where !profiles.contains(where: { $0.id == id && $0.provider == provider }) {
+            activeProfileIds.removeValue(forKey: provider)
+            changed = true
+        }
+        for provider in providersWithProfiles where activeProfileIds[provider] == nil {
+            if let pick = ProviderProfilesMigration.mostRecentlyUsed(profiles(for: provider)) {
+                activeProfileIds[provider] = pick.id
+                changed = true
+            }
+        }
+        if changed { profileStore.saveActiveProfileIds(activeProfileIds) }
+    }
+
+    /// Loads each provider's stored icon config into its profiles (in memory),
+    /// so every reader of `profile.iconConfig` sees the provider's look.
+    private func applyProviderIconConfigs() {
+        let configs = dataStore.loadProviderIconConfigs()
+        for index in profiles.indices {
+            if let config = configs[profiles[index].provider] {
+                profiles[index].iconConfig = config
+            }
+        }
+    }
+
+    /// Recomputes `activeProfile` (primary provider's active profile, else the
+    /// first provider that has one) and writes the legacy `activeProfileId`
+    /// so a downgraded app opens on the same profile.
+    private func refreshActiveProfile() {
+        let resolved = activeProfile(for: primaryProvider)
+            ?? providersWithProfiles.lazy.compactMap { self.activeProfile(for: $0) }.first
+        if activeProfile != resolved {
+            activeProfile = resolved
+        }
+        if let resolved {
+            profileStore.saveActiveProfileId(resolved.id)
         }
     }
 
