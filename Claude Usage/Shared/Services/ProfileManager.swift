@@ -163,6 +163,11 @@ class ProfileManager: ObservableObject {
 
         // First profile of its provider becomes that provider's active profile.
         if activeProfileIds[provider] == nil {
+            // A provider's first profile also gets a multi-mode menu bar item.
+            if !shownProviders.contains(provider) {
+                shownProviders.append(provider)
+                dataStore.saveShownProviders(shownProviders)
+            }
             setActiveProfileId(newProfile.id, for: provider)
             if dataStore.loadIconConfig(for: provider) == nil {
                 dataStore.saveIconConfig(iconConfig, for: provider)
@@ -233,11 +238,18 @@ class ProfileManager: ObservableObject {
                     await activateProfile(next.id, cancelIfLoginExpired: false, setsPrimary: wasPrimaryShown)
                 }
             } else {
-                // The provider has no profiles left: show another provider.
+                // The provider has no profiles left: drop its menu bar item and
+                // show another provider.
+                if shownProviders.contains(provider) {
+                    let remaining = shownProviders.filter { $0 != provider }
+                    shownProviders = remaining.isEmpty ? [profiles.first?.provider ?? primaryProvider] : remaining
+                    dataStore.saveShownProviders(shownProviders)
+                }
                 if wasPrimaryShown, let other = profiles.first?.provider {
                     setPrimaryProvider(other)
                 }
                 refreshActiveProfile()
+                NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
             }
         }
 

@@ -112,6 +112,9 @@ class MenuBarManager: NSObject, ObservableObject {
 
     private var multiProfileConfigObserver: NSObjectProtocol?
 
+    // Last seen per-provider active profiles (to re-key multi-mode items)
+    private var lastActiveProfileIds: [Provider: UUID] = [:]
+
     // Single mode: background refresh of the other providers' active profiles
     private var secondaryRefreshTimer: Timer?
     private var lastSecondaryRefresh: [UUID: Date] = [:]
@@ -370,6 +373,7 @@ class MenuBarManager: NSObject, ObservableObject {
 
         // A provider's active profile changed without changing the primary
         // provider's (switching inside Codex while Claude is primary, say).
+        lastActiveProfileIds = profileManager.activeProfileIds
         profileManager.$activeProfileIds
             .removeDuplicates()
             .dropFirst()
@@ -381,6 +385,15 @@ class MenuBarManager: NSObject, ObservableObject {
     }
 
     private func handleProviderActiveProfilesChanged(_ ids: [Provider: UUID]) {
+        // Keep each provider's multi-mode item: move it to the new profile id
+        // instead of removing it and creating another.
+        for (provider, newId) in ids {
+            if let oldId = lastActiveProfileIds[provider], oldId != newId {
+                statusBarUIManager?.rekeyMultiProfileItem(from: oldId, to: newId)
+            }
+        }
+        lastActiveProfileIds = ids
+
         // Keep an open multi-mode popover on the same provider, now showing
         // that provider's new active profile.
         if let clickedId = clickedProfileId,
@@ -1225,6 +1238,13 @@ class MenuBarManager: NSObject, ObservableObject {
                 profileName: fresh.name,
                 settings: fresh.notificationSettings
             )
+
+            // Auto-switch for the CLI-swapping provider when it isn't primary
+            // (the primary provider's active profile is checked by its own refresh).
+            if fresh.id == self.profileManager.cliSwapProfile?.id,
+               fresh.id != self.profileManager.activeProfile?.id {
+                self.checkAutoSwitchIfNeeded(usage: freshUsage, currentProfile: fresh)
+            }
         }
     }
 
