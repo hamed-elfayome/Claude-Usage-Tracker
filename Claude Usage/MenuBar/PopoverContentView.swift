@@ -103,16 +103,6 @@ struct PopoverContentView: View {
     @State private var appeared = false
     @StateObject private var profileManager = ProfileManager.shared
 
-    private func profileInitials(for name: String) -> String {
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
-        }
-        return "?"
-    }
-
     // Computed properties for multi-profile mode support
     private var displayUsage: ClaudeUsage {
         manager.clickedProfileUsage ?? manager.usage
@@ -197,57 +187,6 @@ struct PopoverContentView: View {
                 ) {
                     onRefresh()
                 }
-            }
-
-            // Viewing usage tag (shown in multi-profile mode)
-            if profileManager.displayMode == .multi,
-               let viewingProfile = manager.clickedProfileId.flatMap({ id in
-                   profileManager.profiles.first(where: { $0.id == id })
-               }) ?? profileManager.activeProfile {
-                HStack(spacing: 8) {
-                    // Profile initials avatar
-                    ZStack {
-                        Circle()
-                            .fill(Color.accentColor.opacity(0.15))
-                            .frame(width: 20, height: 20)
-
-                        Text(profileInitials(for: viewingProfile.name))
-                            .font(.system(size: 8, weight: .bold, design: .rounded))
-                            .foregroundColor(.accentColor)
-                    }
-
-                    Text(viewingProfile.name)
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.primary)
-                        .lineLimit(1)
-
-                    if viewingProfile.provider != .anthropic {
-                        ProviderLogoView(provider: viewingProfile.provider, size: 10)
-                            .foregroundColor(.secondary)
-                    }
-
-                    Spacer()
-
-                    if profileManager.activeProfileIds[viewingProfile.provider] == viewingProfile.id {
-                        Text("Active")
-                            .font(.system(size: 8, weight: .semibold))
-                            .foregroundColor(.accentColor)
-                            .padding(.horizontal, 5)
-                            .padding(.vertical, 2)
-                            .background(
-                                Capsule()
-                                    .fill(Color.accentColor.opacity(0.12))
-                            )
-                    }
-                }
-                .padding(.horizontal, 14)
-                .padding(.vertical, 6)
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .fill(Color.primary.opacity(0.03))
-                )
-                .padding(.horizontal, 10)
-                .padding(.top, 6)
             }
 
             // Usage
@@ -500,16 +439,6 @@ struct SmartHeader: View {
         guard let api = headerProvider.descriptor.statusPageURL,
               let scheme = api.scheme, let host = api.host else { return nil }
         return URL(string: "\(scheme)://\(host)")
-    }
-
-    private func profileInitials(for name: String) -> String {
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
-        }
-        return "?"
     }
 
     var body: some View {
