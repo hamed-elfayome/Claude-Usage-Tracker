@@ -150,7 +150,7 @@ struct PopoverContentView: View {
             // Header
             SmartHeader(
                 usage: displayUsage,
-                status: manager.status,
+                status: manager.status(for: displayProvider),
                 isRefreshing: isRefreshing,
                 onRefresh: {
                     withAnimation(.easeInOut(duration: 0.3)) {

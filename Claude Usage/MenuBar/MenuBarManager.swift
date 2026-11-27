@@ -8,6 +8,14 @@ class MenuBarManager: NSObject, ObservableObject {
     private var refreshTimer: Timer?
     @Published private(set) var usage: ClaudeUsage = .empty
     @Published private(set) var status: ClaudeStatus = .unknown
+    /// Service status per provider, so each provider's popover shows its own
+    /// status page rather than the primary provider's. `status` stays the
+    /// primary provider's.
+    @Published private(set) var providerStatuses: [Provider: ClaudeStatus] = [:]
+
+    func status(for provider: Provider) -> ClaudeStatus {
+        providerStatuses[provider] ?? .unknown
+    }
     @Published private(set) var apiUsage: APIUsage?
     @Published private(set) var isRefreshing: Bool = false
 
@@ -1083,16 +1091,9 @@ class MenuBarManager: NSObject, ObservableObject {
                 self.isRefreshing = true
             }
 
-            // Fetch Claude status (same as single profile mode)
-            do {
-                let newStatus = try await statusServiceForActiveProfile.fetchStatus()
-                await MainActor.run {
-                    self.status = newStatus
-                }
-            } catch {
-                let appError = AppError.wrap(error)
-                LoggingService.shared.log("MenuBarManager: Failed to fetch status - [\(appError.code.rawValue)] \(appError.message)")
-            }
+            // Fetch the status of every provider with a menu bar item, so each
+            // provider's popover shows its own status page
+            await self.refreshProviderStatuses(for: selectedProfiles.map(\.provider))
 
             // Fetch usage for each selected profile
             for profile in selectedProfiles {
@@ -1261,6 +1262,35 @@ class MenuBarManager: NSObject, ObservableObject {
             self?.refreshSecondaryProvidersIfDue()
         }
         secondaryRefreshTimer?.tolerance = 3
+    }
+
+    /// Fetches each given provider's status page (providers without one are
+    /// skipped and keep showing none). A failed fetch keeps the last status.
+    private func refreshProviderStatuses(for providers: [Provider]) async {
+        var seen = Set<Provider>()
+        let withPages = providers.filter { seen.insert($0).inserted }.compactMap { provider -> (Provider, URL)? in
+            provider.descriptor.statusPageURL.map { (provider, $0) }
+        }
+        await withTaskGroup(of: (Provider, ClaudeStatus?).self) { group in
+            for (provider, url) in withPages {
+                group.addTask {
+                    do {
+                        return (provider, try await ClaudeStatusService(statusURL: url).fetchStatus())
+                    } catch {
+                        let appError = AppError.wrap(error)
+                        LoggingService.shared.log("MenuBarManager: Failed to fetch \(provider.rawValue) status - [\(appError.code.rawValue)] \(appError.message)")
+                        return (provider, nil)
+                    }
+                }
+            }
+            for await (provider, status) in group {
+                guard let status else { continue }
+                self.providerStatuses[provider] = status
+                if provider == self.profileManager.activeProfile?.provider {
+                    self.status = status
+                }
+            }
+        }
     }
 
     private func refreshSecondaryProvidersIfDue(force: Bool = false) {
@@ -1493,6 +1523,9 @@ class MenuBarManager: NSObject, ObservableObject {
                 let newStatus = try await statusResult
                 await MainActor.run {
                     self.status = newStatus
+                    if profile.provider.descriptor.statusPageURL != nil {
+                        self.providerStatuses[profile.provider] = newStatus
+                    }
                 }
             } catch {
                 // Convert to AppError and log
