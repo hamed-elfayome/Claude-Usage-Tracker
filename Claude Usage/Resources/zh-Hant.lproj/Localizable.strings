@@ -1151,3 +1151,11 @@
 "multiprofile.primary_provider" = "主要供應商";
 "multiprofile.primary_provider_description" = "在單一模式下顯示於選單列，並由「下一個設定檔」快捷鍵切換。";
 "multiprofile.select_providers" = "要顯示的供應商：";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "此供應商的選單列外觀";
+"settings.tree.add_profile" = "新增設定檔";
+"settings.tree.add_provider" = "新增供應商";
+"settings.tree.active" = "此供應商的使用中設定檔";
+"settings.tree.set_active" = "設為使用中";
+"profiles.single_profile_provider" = "僅限一個設定檔";

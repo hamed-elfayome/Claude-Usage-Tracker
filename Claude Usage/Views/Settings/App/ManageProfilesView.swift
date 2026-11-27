@@ -23,15 +23,27 @@ struct ManageProfilesView: View {
                     subtitle: "profiles.subtitle".localized
                 )
 
-                // Profile List
-                SettingsContentCard {
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.medium) {
-                        ForEach(profileManager.profiles) { profile in
-                            ProfileRow(profile: profile)
-                                .padding(.vertical, DesignTokens.Spacing.extraSmall)
+                // Profile list, grouped by provider
+                ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
+                    let providerProfiles = profileManager.profiles(for: provider)
+                    SettingsContentCard {
+                        VStack(alignment: .leading, spacing: DesignTokens.Spacing.medium) {
+                            HStack(spacing: 6) {
+                                ProviderLogoView(provider: provider, size: 12)
+                                Text(provider.descriptor.displayName)
+                                    .font(.system(size: 12, weight: .semibold))
+                                Spacer()
+                                if !provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles {
+                                    Text("profiles.single_profile_provider".localized)
+                                        .font(.system(size: 10))
+                                        .foregroundColor(.secondary)
+                                }
+                            }
 
-                            if profile.id != profileManager.profiles.last?.id {
+                            ForEach(providerProfiles) { profile in
                                 Divider()
+                                ProfileRow(profile: profile)
+                                    .padding(.vertical, DesignTokens.Spacing.extraSmall)
                             }
                         }
                     }
@@ -404,7 +416,7 @@ struct ProfileRow: View {
             // Profile Icon
             Image(systemName: profile.hasCliAccount ? "person.crop.circle.fill.badge.checkmark" : "person.crop.circle.fill")
                 .font(.system(size: 24))
-                .foregroundColor(profileManager.activeProfile?.id == profile.id ? .accentColor : .secondary)
+                .foregroundColor(profileManager.activeProfileIds[profile.provider] == profile.id ? .accentColor : .secondary)
 
             VStack(alignment: .leading, spacing: 4) {
                 if isEditing {
@@ -417,7 +429,7 @@ struct ProfileRow: View {
                         Text(profile.name)
                             .font(.system(size: 14, weight: .medium))
 
-                        if profileManager.activeProfile?.id == profile.id {
+                        if profileManager.activeProfileIds[profile.provider] == profile.id {
                             Text("profiles.active_badge".localized)
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundColor(.white)
@@ -451,10 +463,10 @@ struct ProfileRow: View {
                     .help("profiles.rename".localized)
 
                     // Activate Button (if not active)
-                    if profileManager.activeProfile?.id != profile.id {
+                    if profileManager.activeProfileIds[profile.provider] != profile.id {
                         Button(action: {
                             Task {
-                                await profileManager.activateProfile(profile.id)
+                                await profileManager.activateProfile(profile.id, setsPrimary: false)
                             }
                         }) {
                             Image(systemName: "checkmark.circle")
@@ -575,7 +587,11 @@ struct CreateProfileSheet: View {
                 // Provider cards from the registry — new providers appear here
                 // automatically once registered.
                 HStack(spacing: 8) {
-                    ForEach(Provider.allCases, id: \.self) { provider in
+                    // A provider that allows one profile is offered only until it has one
+                    ForEach(Provider.allCases.filter { provider in
+                        provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles
+                            || ProfileManager.shared.profiles(for: provider).isEmpty
+                    }, id: \.self) { provider in
                         ProviderChoiceCard(
                             provider: provider,
                             isSelected: selectedProvider == provider

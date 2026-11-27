@@ -31,6 +31,15 @@ struct WidgetSnapshot: Codable {
         /// `generatedAt`: the single-profile refresh path only updates the
         /// active profile, so per-profile staleness must use this value.
         let lastUpdated: Date
+        /// Provider raw value (`Provider.rawValue`). Optional and additive, so
+        /// the schema stays at v2: older widgets ignore it, and entries
+        /// written by older apps decode with nil (treated as the primary provider).
+        var provider: String? = nil
+        /// Provider display name, for grouping labels in the widget.
+        var providerName: String? = nil
+        /// Whether this is its provider's active profile. `isActive` stays the
+        /// primary provider's active profile (what older widgets follow).
+        var isActiveForProvider: Bool? = nil
     }
 
     /// Bump when the on-disk format changes so an old widget build can
@@ -96,5 +105,55 @@ struct WidgetSnapshot: Codable {
               let snapshot = try? decoder.decode(WidgetSnapshot.self, from: data),
               snapshot.schemaVersion == currentSchemaVersion else { return nil }
         return snapshot
+    }
+}
+
+// MARK: - Tolerant decoding of the additive provider fields
+
+extension WidgetSnapshot.ProfileEntry {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, isActive, isDisplayed, sessionPercentage, sessionResetTime
+        case hasSessionLimit, weeklyPercentage, weeklyResetTime, lastUpdated
+        case provider, providerName, isActiveForProvider
+    }
+
+    /// The v2 fields decode as before. The provider fields are optional and a
+    /// malformed value is dropped instead of failing the whole snapshot.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        isActive = try c.decode(Bool.self, forKey: .isActive)
+        isDisplayed = try c.decode(Bool.self, forKey: .isDisplayed)
+        sessionPercentage = try c.decode(Double.self, forKey: .sessionPercentage)
+        sessionResetTime = try c.decode(Date.self, forKey: .sessionResetTime)
+        hasSessionLimit = try c.decodeIfPresent(Bool.self, forKey: .hasSessionLimit) ?? true
+        weeklyPercentage = try c.decode(Double.self, forKey: .weeklyPercentage)
+        weeklyResetTime = try c.decode(Date.self, forKey: .weeklyResetTime)
+        lastUpdated = try c.decode(Date.self, forKey: .lastUpdated)
+        provider = (try? c.decodeIfPresent(String.self, forKey: .provider)) ?? nil
+        providerName = (try? c.decodeIfPresent(String.self, forKey: .providerName)) ?? nil
+        isActiveForProvider = (try? c.decodeIfPresent(Bool.self, forKey: .isActiveForProvider)) ?? nil
+    }
+}
+
+// MARK: - Focus resolution (shared so it can be unit tested)
+
+extension WidgetSnapshot {
+    /// The profile a single-profile widget shows: the picked profile, else the
+    /// picked provider's active profile, else the active one (primary
+    /// provider), else the first displayed one, else the first.
+    static func focusProfile(in profiles: [WidgetSnapshot.ProfileEntry], profileID: UUID?, providerID: String?) -> WidgetSnapshot.ProfileEntry? {
+        // A picked profile that has since been deleted falls back to the active one.
+        if let profileID, let picked = profiles.first(where: { $0.id == profileID }) {
+            return picked
+        }
+        if let providerID,
+           let providerActive = profiles.first(where: { $0.provider == providerID && $0.isActiveForProvider == true }) {
+            return providerActive
+        }
+        return profiles.first(where: \.isActive)
+            ?? profiles.first(where: \.isDisplayed)
+            ?? profiles.first
     }
 }

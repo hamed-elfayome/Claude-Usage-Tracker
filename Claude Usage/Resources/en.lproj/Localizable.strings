@@ -1161,3 +1161,11 @@
 "multiprofile.primary_provider" = "Primary provider";
 "multiprofile.primary_provider_description" = "Shown in the menu bar in single mode and switched by the next-profile shortcut.";
 "multiprofile.select_providers" = "Providers to show:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Menu bar appearance for this provider";
+"settings.tree.add_profile" = "Add profile";
+"settings.tree.add_provider" = "Add provider";
+"settings.tree.active" = "Active profile for this provider";
+"settings.tree.set_active" = "Set as active";
+"profiles.single_profile_provider" = "One profile only";

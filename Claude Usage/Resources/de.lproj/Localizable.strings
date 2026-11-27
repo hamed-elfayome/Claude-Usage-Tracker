@@ -1165,3 +1165,11 @@
 "multiprofile.primary_provider" = "Hauptanbieter";
 "multiprofile.primary_provider_description" = "Wird im Einzelmodus in der Menüleiste angezeigt und mit dem Kurzbefehl „Nächstes Profil“ gewechselt.";
 "multiprofile.select_providers" = "Anzuzeigende Anbieter:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Menüleisten-Darstellung für diesen Anbieter";
+"settings.tree.add_profile" = "Profil hinzufügen";
+"settings.tree.add_provider" = "Anbieter hinzufügen";
+"settings.tree.active" = "Aktives Profil dieses Anbieters";
+"settings.tree.set_active" = "Als aktiv festlegen";
+"profiles.single_profile_provider" = "Nur ein Profil";

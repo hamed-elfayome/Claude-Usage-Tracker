@@ -17,3 +17,4 @@
 "widget.config.title" = "Perfil";
 "widget.config.profile" = "Perfil";
 "widget.config.desc" = "Escolha um perfil ou deixe vazio para seguir o perfil ativo.";
+"widget.config.provider" = "Fornecedor";

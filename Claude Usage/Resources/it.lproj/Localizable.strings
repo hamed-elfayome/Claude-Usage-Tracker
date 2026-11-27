@@ -1165,3 +1165,11 @@
 "multiprofile.primary_provider" = "Provider principale";
 "multiprofile.primary_provider_description" = "Mostrato nella barra dei menu in modalità singola e cambiato con la scorciatoia del profilo successivo.";
 "multiprofile.select_providers" = "Provider da mostrare:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Aspetto nella barra dei menu per questo provider";
+"settings.tree.add_profile" = "Aggiungi profilo";
+"settings.tree.add_provider" = "Aggiungi provider";
+"settings.tree.active" = "Profilo attivo di questo provider";
+"settings.tree.set_active" = "Imposta come attivo";
+"profiles.single_profile_provider" = "Un solo profilo";

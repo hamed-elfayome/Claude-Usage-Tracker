@@ -17,3 +17,4 @@
 "widget.config.title" = "配置";
 "widget.config.profile" = "配置";
 "widget.config.desc" = "选择一个配置，留空则跟随当前配置。";
+"widget.config.provider" = "提供商";

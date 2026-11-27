@@ -1165,3 +1165,11 @@
 "multiprofile.primary_provider" = "メインのプロバイダ";
 "multiprofile.primary_provider_description" = "シングルモードでメニューバーに表示され、次のプロファイルのショートカットで切り替わります。";
 "multiprofile.select_providers" = "表示するプロバイダ:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "このプロバイダのメニューバーの表示";
+"settings.tree.add_profile" = "プロファイルを追加";
+"settings.tree.add_provider" = "プロバイダを追加";
+"settings.tree.active" = "このプロバイダのアクティブなプロファイル";
+"settings.tree.set_active" = "アクティブにする";
+"profiles.single_profile_provider" = "プロファイルは1つのみ";

@@ -23,6 +23,26 @@ class ProfileManager: ObservableObject {
     @Published private(set) var primaryProvider: Provider = .anthropic
     /// Providers shown as menu bar items in multi mode, in order.
     @Published private(set) var shownProviders: [Provider] = [.anthropic]
+    /// The profile the Settings window is editing (picked in its provider →
+    /// profile tree). Editing a profile never activates it. Nil means the
+    /// primary provider's active profile.
+    @Published var settingsProfileId: UUID?
+
+    /// The active profile of the provider whose switch rewrites a CLI login
+    /// (`profileSwitching == .cliSwap`): the account that CLI is using now.
+    /// Services for that CLI (its API client, the statusline) read this, not
+    /// `activeProfile`, which follows the primary provider.
+    var cliSwapProfile: Profile? {
+        Provider.allCases
+            .first { $0.descriptor.capabilities.profileSwitching.swapsCLI && !profiles(for: $0).isEmpty }
+            .flatMap { activeProfile(for: $0) }
+            ?? activeProfile
+    }
+
+    /// The profile per-profile settings views read and write.
+    var settingsProfile: Profile? {
+        settingsProfileId.flatMap { id in profiles.first { $0.id == id } } ?? activeProfile
+    }
     @Published var displayMode: ProfileDisplayMode = .single
     @Published var multiProfileConfig: MultiProfileDisplayConfig = .default
     @Published var isSwitchingProfile: Bool = false
@@ -312,10 +332,9 @@ class ProfileManager: ObservableObject {
     @discardableResult
     ///
     /// Activation is scoped to the profile's provider: other providers keep their
-    /// active profile. `setsPrimary` (interim rule, see the provider-profiles
-    /// specs) makes the profile's provider the primary one, so pickers that still
-    /// list every provider keep the screen following the user's choice.
-    func activateProfile(_ id: UUID, cancelIfLoginExpired: Bool = true, setsPrimary: Bool = true) async -> Bool {
+    /// active profile. `setsPrimary` also makes the profile's provider the
+    /// primary one (the provider the single-mode menu bar shows).
+    func activateProfile(_ id: UUID, cancelIfLoginExpired: Bool = true, setsPrimary: Bool) async -> Bool {
         guard !switchingSemaphore else {
             LoggingService.shared.log("Profile switch already in progress, ignoring")
             return false

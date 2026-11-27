@@ -1161,3 +1161,11 @@
 "multiprofile.primary_provider" = "Основний провайдер";
 "multiprofile.primary_provider_description" = "Показується в рядку меню в одиночному режимі й перемикається комбінацією «Наступний профіль».";
 "multiprofile.select_providers" = "Які провайдери показувати:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Вигляд у рядку меню для цього провайдера";
+"settings.tree.add_profile" = "Додати профіль";
+"settings.tree.add_provider" = "Додати провайдера";
+"settings.tree.active" = "Активний профіль цього провайдера";
+"settings.tree.set_active" = "Зробити активним";
+"profiles.single_profile_provider" = "Лише один профіль";

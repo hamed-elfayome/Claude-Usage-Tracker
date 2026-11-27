@@ -1174,3 +1174,11 @@
 "multiprofile.primary_provider" = "기본 제공자";
 "multiprofile.primary_provider_description" = "단일 모드에서 메뉴 막대에 표시되며 다음 프로필 단축키로 전환됩니다.";
 "multiprofile.select_providers" = "표시할 제공자:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "이 제공자의 메뉴 막대 모양";
+"settings.tree.add_profile" = "프로필 추가";
+"settings.tree.add_provider" = "제공자 추가";
+"settings.tree.active" = "이 제공자의 활성 프로필";
+"settings.tree.set_active" = "활성으로 설정";
+"profiles.single_profile_provider" = "프로필 하나만 가능";

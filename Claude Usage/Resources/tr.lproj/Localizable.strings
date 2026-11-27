@@ -1157,3 +1157,11 @@
 "multiprofile.primary_provider" = "Ana sağlayıcı";
 "multiprofile.primary_provider_description" = "Tekli modda menü çubuğunda gösterilir ve sonraki profil kısayoluyla değiştirilir.";
 "multiprofile.select_providers" = "Gösterilecek sağlayıcılar:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Bu sağlayıcının menü çubuğu görünümü";
+"settings.tree.add_profile" = "Profil ekle";
+"settings.tree.add_provider" = "Sağlayıcı ekle";
+"settings.tree.active" = "Bu sağlayıcının etkin profili";
+"settings.tree.set_active" = "Etkin yap";
+"profiles.single_profile_provider" = "Yalnızca bir profil";

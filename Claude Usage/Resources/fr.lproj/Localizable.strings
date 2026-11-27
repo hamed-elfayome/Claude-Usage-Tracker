@@ -1143,3 +1143,11 @@
 "multiprofile.primary_provider" = "Fournisseur principal";
 "multiprofile.primary_provider_description" = "Affiché dans la barre des menus en mode unique et changé par le raccourci du profil suivant.";
 "multiprofile.select_providers" = "Fournisseurs à afficher :";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Apparence dans la barre des menus pour ce fournisseur";
+"settings.tree.add_profile" = "Ajouter un profil";
+"settings.tree.add_provider" = "Ajouter un fournisseur";
+"settings.tree.active" = "Profil actif de ce fournisseur";
+"settings.tree.set_active" = "Définir comme actif";
+"profiles.single_profile_provider" = "Un seul profil";

@@ -1151,3 +1151,11 @@
 "multiprofile.primary_provider" = "主要提供商";
 "multiprofile.primary_provider_description" = "在单一模式下显示在菜单栏中，并通过“下一个配置文件”快捷键切换。";
 "multiprofile.select_providers" = "要显示的提供商：";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "此提供商的菜单栏外观";
+"settings.tree.add_profile" = "添加配置文件";
+"settings.tree.add_provider" = "添加提供商";
+"settings.tree.active" = "此提供商的活动配置文件";
+"settings.tree.set_active" = "设为活动";
+"profiles.single_profile_provider" = "仅限一个配置文件";

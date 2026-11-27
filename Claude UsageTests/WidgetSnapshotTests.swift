@@ -89,4 +89,67 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertNotNil(loaded)
         XCTAssertEqual(loaded?.profiles.first?.name, "RoundTrip")
     }
+
+    // MARK: - Provider fields (additive, schema stays v2)
+
+    private func decode(_ json: String) throws -> WidgetSnapshot {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return try decoder.decode(WidgetSnapshot.self, from: Data(json.utf8))
+    }
+
+    private func snapshotJSON(extra: String) -> String {
+        """
+        {"schemaVersion":2,"generatedAt":"2026-11-27T10:00:00Z","profiles":[{"id":"11111111-2222-3333-4444-555555555555","name":"A","isActive":true,"isDisplayed":true,"sessionPercentage":1,"sessionResetTime":"2026-11-27T12:00:00Z","hasSessionLimit":true,"weeklyPercentage":2,"weeklyResetTime":"2026-11-30T12:00:00Z","lastUpdated":"2026-11-27T10:00:00Z"\(extra)}]}
+        """
+    }
+
+    func testSnapshotWithoutProviderFieldsDecodes() throws {
+        let snapshot = try decode(snapshotJSON(extra: ""))
+        XCTAssertNil(snapshot.profiles[0].provider)
+        XCTAssertNil(snapshot.profiles[0].isActiveForProvider)
+    }
+
+    func testMalformedProviderFieldsAreDropped() throws {
+        let snapshot = try decode(snapshotJSON(extra: #","provider":5,"isActiveForProvider":"yes","providerName":"Codex""#))
+        XCTAssertNil(snapshot.profiles[0].provider)
+        XCTAssertNil(snapshot.profiles[0].isActiveForProvider)
+        XCTAssertEqual(snapshot.profiles[0].providerName, "Codex")
+    }
+
+    func testProviderFieldsRoundTripAndOldDecoderShapeStillReads() throws {
+        var entry = makeEntry()
+        entry.provider = "codex"
+        entry.isActiveForProvider = true
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        let data = try encoder.encode(WidgetSnapshot(generatedAt: Date(), profiles: [entry]))
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        XCTAssertEqual(try decoder.decode(WidgetSnapshot.self, from: data).profiles[0].provider, "codex")
+
+        // A v3.4 widget decodes with the synthesized v2 shape and ignores new keys.
+        struct OldEntry: Decodable { let id: UUID; let name: String; let isActive: Bool; let isDisplayed: Bool
+            let sessionPercentage: Double; let sessionResetTime: Date; let hasSessionLimit: Bool
+            let weeklyPercentage: Double; let weeklyResetTime: Date; let lastUpdated: Date }
+        struct OldSnapshot: Decodable { let schemaVersion: Int; let generatedAt: Date; let profiles: [OldEntry] }
+        let old = try decoder.decode(OldSnapshot.self, from: data)
+        XCTAssertEqual(old.schemaVersion, 2)
+        XCTAssertEqual(old.profiles.count, 1)
+    }
+
+    func testFocusResolution() {
+        var claude = makeEntry(name: "Claude", isActive: true)
+        claude.provider = "anthropic"; claude.isActiveForProvider = true
+        var codexOld = makeEntry(name: "Codex old", isActive: false)
+        codexOld.provider = "codex"; codexOld.isActiveForProvider = false
+        var codexActive = makeEntry(name: "Codex active", isActive: false)
+        codexActive.provider = "codex"; codexActive.isActiveForProvider = true
+        let all = [claude, codexOld, codexActive]
+
+        XCTAssertEqual(WidgetSnapshot.focusProfile(in: all, profileID: codexOld.id, providerID: "anthropic")?.name, "Codex old", "a picked profile wins")
+        XCTAssertEqual(WidgetSnapshot.focusProfile(in: all, profileID: nil, providerID: "codex")?.name, "Codex active")
+        XCTAssertEqual(WidgetSnapshot.focusProfile(in: all, profileID: nil, providerID: nil)?.name, "Claude", "no pick: the app's active profile")
+        XCTAssertEqual(WidgetSnapshot.focusProfile(in: all, profileID: UUID(), providerID: "future")?.name, "Claude", "stale picks fall back")
+    }
 }

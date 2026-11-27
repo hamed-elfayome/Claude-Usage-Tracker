@@ -867,7 +867,8 @@ class MenuBarManager: NSObject, ObservableObject {
                     // usage linger until the widget's stale threshold.
                     WidgetSnapshotService.shared.publish(
                         profiles: self.profileManager.profiles,
-                        activeProfileId: nil
+                        activeProfileId: self.profileManager.activeProfile?.id,
+                        activeProfileIds: self.profileManager.activeProfileIds
                     )
                     return
                 }
@@ -1100,7 +1101,8 @@ class MenuBarManager: NSObject, ObservableObject {
 
                 WidgetSnapshotService.shared.publish(
                     profiles: self.profileManager.profiles,
-                    activeProfileId: nil
+                    activeProfileId: self.profileManager.activeProfile?.id,
+                    activeProfileIds: self.profileManager.activeProfileIds
                 )
 
                 // Check auto-switch for the active profile
@@ -1169,15 +1171,17 @@ class MenuBarManager: NSObject, ObservableObject {
                 // If this is the active profile, also update the manager's usage
                 if profile.id == self.profileManager.activeProfile?.id {
                     self.usage = newUsage
+                }
 
-                    // Write statusline cache for instant CLI rendering (Claude Code only)
-                    if profile.provider.descriptor.capabilities.cliAccountSync,
-                       StatuslineService.shared.isInstalled {
-                        StatuslineService.shared.writeUsageCache(
-                            usage: newUsage,
-                            profileName: profile.name
-                        )
-                    }
+                // Write statusline cache for instant CLI rendering (Claude Code only):
+                // the profile the CLI is logged in as, even when another provider is primary
+                if profile.id == self.profileManager.cliSwapProfile?.id,
+                   profile.provider.descriptor.capabilities.cliAccountSync,
+                   StatuslineService.shared.isInstalled {
+                    StatuslineService.shared.writeUsageCache(
+                        usage: newUsage,
+                        profileName: profile.name
+                    )
                 }
             }
         } catch {
@@ -1422,7 +1426,8 @@ class MenuBarManager: NSObject, ObservableObject {
 
                     WidgetSnapshotService.shared.publish(
                         profiles: self.profileManager.profiles,
-                        activeProfileId: nil
+                        activeProfileId: self.profileManager.activeProfile?.id,
+                        activeProfileIds: self.profileManager.activeProfileIds
                     )
                 }
 

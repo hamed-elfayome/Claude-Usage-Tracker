@@ -1165,3 +1165,11 @@
 "multiprofile.primary_provider" = "Fornecedor principal";
 "multiprofile.primary_provider_description" = "Mostrado na barra de menus no modo único e alterado pelo atalho de perfil seguinte.";
 "multiprofile.select_providers" = "Fornecedores a mostrar:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Aspeto na barra de menus para este fornecedor";
+"settings.tree.add_profile" = "Adicionar perfil";
+"settings.tree.add_provider" = "Adicionar fornecedor";
+"settings.tree.active" = "Perfil ativo deste fornecedor";
+"settings.tree.set_active" = "Definir como ativo";
+"profiles.single_profile_provider" = "Apenas um perfil";

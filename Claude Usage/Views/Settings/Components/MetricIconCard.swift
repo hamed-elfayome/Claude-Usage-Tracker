@@ -136,7 +136,7 @@ private struct WeekDisplayOptions: View {
     /// Token display mode requires a provider that reports token counts —
     /// percentage-only providers (e.g. Codex) would render "0/0".
     private var availableModes: [WeekDisplayMode] {
-        let supportsTokens = ProfileManager.shared.activeProfile?
+        let supportsTokens = ProfileManager.shared.settingsProfile?
             .provider.descriptor.capabilities.tokenCounts ?? true
         return WeekDisplayMode.allCases.filter { supportsTokens || $0 != .tokens }
     }

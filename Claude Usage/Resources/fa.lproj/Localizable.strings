@@ -1163,3 +1163,11 @@
 "multiprofile.primary_provider" = "ارائه‌دهنده اصلی";
 "multiprofile.primary_provider_description" = "در حالت تکی در نوار منو نمایش داده می‌شود و با میانبر نمایه بعدی عوض می‌شود.";
 "multiprofile.select_providers" = "ارائه‌دهندگانی که نمایش داده شوند:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "ظاهر نوار منو برای این ارائه‌دهنده";
+"settings.tree.add_profile" = "افزودن نمایه";
+"settings.tree.add_provider" = "افزودن ارائه‌دهنده";
+"settings.tree.active" = "نمایه فعال این ارائه‌دهنده";
+"settings.tree.set_active" = "فعال کردن";
+"profiles.single_profile_provider" = "فقط یک نمایه";

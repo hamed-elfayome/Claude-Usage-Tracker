@@ -74,7 +74,11 @@ nonisolated final class WidgetSnapshotService: @unchecked Sendable {
 
     /// Builds a snapshot from the given profiles and publishes it if it
     /// differs from the last published one or the heartbeat is due.
-    func publish(profiles: [Profile], activeProfileId: UUID?) {
+    ///
+    /// `activeProfileId` is the primary provider's active profile (`isActive`,
+    /// what older widgets follow); `activeProfileIds` marks each provider's
+    /// active profile (`isActiveForProvider`).
+    func publish(profiles: [Profile], activeProfileId: UUID?, activeProfileIds: [Provider: UUID] = [:]) {
         let entries: [WidgetSnapshot.ProfileEntry] = profiles.compactMap { profile in
             let isActive = profile.id == activeProfileId
             // Every profile with a reading is included, so a widget's profile
@@ -91,7 +95,10 @@ nonisolated final class WidgetSnapshotService: @unchecked Sendable {
                 hasSessionLimit: usage.hasSessionLimit,
                 weeklyPercentage: usage.weeklyPercentage,
                 weeklyResetTime: usage.weeklyResetTime,
-                lastUpdated: usage.lastUpdated
+                lastUpdated: usage.lastUpdated,
+                provider: profile.provider.rawValue,
+                providerName: profile.provider.descriptor.displayName,
+                isActiveForProvider: activeProfileIds.isEmpty ? nil : activeProfileIds[profile.provider] == profile.id
             )
         }
         publish(entries: entries)
@@ -167,6 +174,7 @@ nonisolated final class WidgetSnapshotService: @unchecked Sendable {
             let identityChanged = old.id != new.id || old.name != new.name
                 || old.isActive != new.isActive || old.isDisplayed != new.isDisplayed
                 || old.hasSessionLimit != new.hasSessionLimit
+                || old.provider != new.provider || old.isActiveForProvider != new.isActiveForProvider
             // Without a session limit the session fields are placeholders.
             let sessionChanged = new.hasSessionLimit
                 && (Int(old.sessionPercentage) != Int(new.sessionPercentage)

@@ -6,6 +6,9 @@ struct UsageEntry: TimelineEntry {
     let snapshot: WidgetSnapshot?
     /// The profile picked in the widget's settings; nil follows the active profile.
     var profileID: UUID? = nil
+    /// The provider picked in the widget's settings (raw value); with no
+    /// profile picked, the widget follows that provider's active profile.
+    var providerID: String? = nil
 
     /// Data at least this old is rendered dimmed — the app is probably not
     /// running (or a profile stopped refreshing), so the numbers can no
@@ -71,11 +74,11 @@ struct UsageTimelineProvider: TimelineProvider {
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<UsageEntry>) -> Void) {
-        completion(Self.makeTimeline(profileID: nil))
+        completion(Self.makeTimeline(profileID: nil, providerID: nil))
     }
 
     /// Shared by the fixed widgets and the ones with a profile picker.
-    static func makeTimeline(profileID: UUID?) -> Timeline<UsageEntry> {
+    static func makeTimeline(profileID: UUID?, providerID: String? = nil) -> Timeline<UsageEntry> {
         let snapshot = WidgetSnapshot.load()
         let now = Date()
         let refresh = now.addingTimeInterval(Self.refreshInterval)
@@ -100,7 +103,7 @@ struct UsageTimelineProvider: TimelineProvider {
             }
         }
 
-        let entries = dates.sorted().map { UsageEntry(date: $0, snapshot: snapshot, profileID: profileID) }
+        let entries = dates.sorted().map { UsageEntry(date: $0, snapshot: snapshot, profileID: profileID, providerID: providerID) }
         return Timeline(entries: entries, policy: .after(refresh))
     }
 }

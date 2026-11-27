@@ -1163,3 +1163,11 @@
 "multiprofile.primary_provider" = "Nhà cung cấp chính";
 "multiprofile.primary_provider_description" = "Hiển thị trên thanh menu ở chế độ đơn và được chuyển bằng phím tắt hồ sơ tiếp theo.";
 "multiprofile.select_providers" = "Nhà cung cấp hiển thị:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Giao diện thanh menu cho nhà cung cấp này";
+"settings.tree.add_profile" = "Thêm hồ sơ";
+"settings.tree.add_provider" = "Thêm nhà cung cấp";
+"settings.tree.active" = "Hồ sơ đang hoạt động của nhà cung cấp này";
+"settings.tree.set_active" = "Đặt làm hoạt động";
+"profiles.single_profile_provider" = "Chỉ một hồ sơ";

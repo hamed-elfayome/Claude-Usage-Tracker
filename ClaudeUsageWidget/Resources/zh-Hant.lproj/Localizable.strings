@@ -17,3 +17,4 @@
 "widget.config.title" = "設定檔";
 "widget.config.profile" = "設定檔";
 "widget.config.desc" = "選擇一個設定檔，留空則跟隨目前設定檔。";
+"widget.config.provider" = "供應商";
