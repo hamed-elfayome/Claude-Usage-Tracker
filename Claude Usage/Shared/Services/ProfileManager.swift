@@ -47,13 +47,26 @@ class ProfileManager: ObservableObject {
     @Published var multiProfileConfig: MultiProfileDisplayConfig = .default
     @Published var isSwitchingProfile: Bool = false
 
-    private let profileStore = ProfileStore.shared
-    private let dataStore = SharedDataStore.shared
+    private let profileStore: ProfileStore
+    private let dataStore: SharedDataStore
+    /// Whether the manager may touch the system outside its stores: copy the
+    /// live Claude Code login into a first default profile, swap CLI logins,
+    /// and update the statusline. Tests turn it off.
+    private let integratesWithSystem: Bool
     private let cliSyncService = ClaudeCodeSyncService.shared
 
     private var switchingSemaphore = false
 
-    private init() {}
+    private convenience init() {
+        self.init(profileStore: .shared, dataStore: .shared, integratesWithSystem: true)
+    }
+
+    /// For tests: a manager over isolated stores (suite-scoped UserDefaults).
+    init(profileStore: ProfileStore, dataStore: SharedDataStore, integratesWithSystem: Bool) {
+        self.profileStore = profileStore
+        self.dataStore = dataStore
+        self.integratesWithSystem = integratesWithSystem
+    }
 
     // MARK: - Initialization
 
@@ -83,7 +96,9 @@ class ProfileManager: ObservableObject {
             profileStore.saveProfiles(profiles)
 
             // On first launch, try to sync CLI credentials to the new default profile
-            syncCLICredentialsToDefaultProfile(defaultProfile.id)
+            if integratesWithSystem {
+                syncCLICredentialsToDefaultProfile(defaultProfile.id)
+            }
         }
 
         // Per-provider active profiles (one-time seeding from the legacy single id)
@@ -209,12 +224,14 @@ class ProfileManager: ObservableObject {
 
         // Remove the profile's terminal launcher script, if any (the launcher's
         // config dir and login are left in place — see TerminalLauncherService).
-        if let profile = profiles.first(where: { $0.id == id }) {
+        if integratesWithSystem, let profile = profiles.first(where: { $0.id == id }) {
             TerminalLauncherService.shared.uninstall(profile)
         }
 
         // Clean up usage history for this profile
-        UsageHistoryService.shared.deleteHistory(for: id)
+        if integratesWithSystem {
+            UsageHistoryService.shared.deleteHistory(for: id)
+        }
         LoggingService.shared.log("Successfully deleted usage history for profile: \(profileName)")
 
         let deletedProvider = profiles.first(where: { $0.id == id })?.provider
@@ -366,6 +383,7 @@ class ProfileManager: ObservableObject {
         }
 
         let switching = profile.provider.descriptor.capabilities.profileSwitching
+        let swapsCLI = switching.swapsCLI && integratesWithSystem
 
         switchingSemaphore = true
         isSwitchingProfile = true
@@ -374,7 +392,7 @@ class ProfileManager: ObservableObject {
 
         // Re-sync the provider's current profile before leaving (cliSwap only:
         // other providers never touch a CLI login)
-        if switching.swapsCLI,
+        if swapsCLI,
            let currentId = activeProfileIds[profile.provider],
            let currentProfile = profiles.first(where: { $0.id == currentId }),
            currentProfile.cliCredentialsJSON != nil {
@@ -404,7 +422,7 @@ class ProfileManager: ObservableObject {
         // or the Claude Code keychain entry)
         LoggingService.shared.log("Checking CLI credentials for profile '\(updatedProfile.name)': hasJSON=\(updatedProfile.cliCredentialsJSON != nil)")
 
-        if switching.swapsCLI,
+        if swapsCLI,
            updatedProfile.cliCredentialsJSON != nil {
             // Refresh the OAuth token before applying. Stored tokens expire (~8h),
             // so applying a stale snapshot would write a dead access token to the
@@ -490,7 +508,7 @@ class ProfileManager: ObservableObject {
 
         // Update statusline script if the new profile has credentials
         // (statusline is Claude Code infrastructure — capability-gated)
-        if switching.swapsCLI,
+        if swapsCLI,
            updated.claudeSessionKey != nil && updated.organizationId != nil {
             do {
                 try StatuslineService.shared.updateScriptsIfInstalled()
@@ -502,7 +520,7 @@ class ProfileManager: ObservableObject {
 
         // Update profile name in statusline config (the statusline belongs to
         // the CLI the profile swaps into)
-        if switching.swapsCLI {
+        if swapsCLI {
             do {
                 try StatuslineService.shared.updateProfileNameInConfig(updated.name)
             } catch {

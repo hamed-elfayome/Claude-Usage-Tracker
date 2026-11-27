@@ -1,0 +1,245 @@
+import XCTest
+@testable import Claude_Usage
+
+/// ProfileManager over isolated stores (suite-scoped UserDefaults, no system
+/// integration): per-provider activation, the primary provider, the legacy
+/// active id, shown providers and load safety.
+@MainActor
+final class ProfileManagerProviderTests: XCTestCase {
+
+    private var suiteName: String!
+    private var defaults: UserDefaults!
+    /// Deallocating main-actor classes created in tests crashes the Swift
+    /// runtime (isolated deinit back-deploy); keep them alive for the run.
+    private static var retained: [AnyObject] = []
+
+    override func setUp() {
+        super.setUp()
+        suiteName = "ProfileManagerProviderTests.\(UUID().uuidString)"
+        defaults = UserDefaults(suiteName: suiteName)
+    }
+
+    override func tearDown() {
+        defaults.removePersistentDomain(forName: suiteName)
+        super.tearDown()
+    }
+
+    private func makeManager() -> (ProfileManager, ProfileStore, SharedDataStore) {
+        let store = ProfileStore(defaults: defaults)
+        let data = SharedDataStore(defaults: defaults)
+        let manager = ProfileManager(profileStore: store, dataStore: data, integratesWithSystem: false)
+        Self.retained.append(contentsOf: [store, data, manager] as [AnyObject])
+        return (manager, store, data)
+    }
+
+    private func seed(_ profiles: [Profile], active: UUID?) throws {
+        defaults.set(try JSONEncoder().encode(profiles), forKey: "profiles_v3")
+        if let active { defaults.set(active.uuidString, forKey: "activeProfileId") }
+    }
+
+    private func profile(_ name: String, _ provider: Provider, lastUsed: TimeInterval = 0, selected: Bool = true) -> Profile {
+        Profile(name: name, provider: provider, isSelectedForDisplay: selected,
+                lastUsedAt: Date(timeIntervalSince1970: lastUsed))
+    }
+
+    // MARK: - Upgrade
+
+    func testUpgradeSeedsPerProviderStateAndKeepsLegacyId() throws {
+        let claudeA = profile("Claude A", .anthropic, lastUsed: 1)
+        let claudeB = profile("Claude B", .anthropic, lastUsed: 9)
+        let codex = profile("Codex", .codex, lastUsed: 5)
+        try seed([claudeA, claudeB, codex], active: codex.id)
+
+        let (manager, store, data) = makeManager()
+        manager.loadProfiles()
+
+        XCTAssertEqual(manager.profiles.count, 3)
+        XCTAssertEqual(manager.primaryProvider, .codex, "primary follows the old active profile")
+        XCTAssertEqual(manager.activeProfile?.id, codex.id)
+        XCTAssertEqual(manager.activeProfile(for: .anthropic)?.id, claudeB.id, "most recently used")
+        XCTAssertEqual(store.loadActiveProfileId(), codex.id)
+        XCTAssertTrue(data.loadProviderProfilesMigrationCompleted())
+        XCTAssertEqual(Set(manager.shownProviders), [.anthropic, .codex])
+        // Only each shown provider's active profile stays selected for display
+        XCTAssertEqual(manager.profiles.filter(\.isSelectedForDisplay).map(\.id).sorted { $0.uuidString < $1.uuidString },
+                       [claudeB.id, codex.id].sorted { $0.uuidString < $1.uuidString })
+    }
+
+    func testLoadingTwiceChangesNothing() throws {
+        try seed([profile("A", .anthropic), profile("B", .codex)], active: nil)
+        let (first, _, _) = makeManager()
+        first.loadProfiles()
+        let ids = first.activeProfileIds
+        let (second, _, _) = makeManager()
+        second.loadProfiles()
+        XCTAssertEqual(second.activeProfileIds, ids)
+    }
+
+    // MARK: - Activation is per provider
+
+    func testActivatingCodexDoesNotChangeClaude() async throws {
+        let claude = profile("Claude", .anthropic)
+        let codexA = profile("Codex A", .codex, lastUsed: 5)
+        let codexB = profile("Codex B", .codex, lastUsed: 1)
+        try seed([claude, codexA, codexB], active: claude.id)
+        let (manager, store, _) = makeManager()
+        manager.loadProfiles()
+
+        let ok = await manager.activateProfile(codexB.id, setsPrimary: false)
+        XCTAssertTrue(ok)
+        XCTAssertEqual(manager.activeProfile(for: .codex)?.id, codexB.id)
+        XCTAssertEqual(manager.activeProfile(for: .anthropic)?.id, claude.id)
+        XCTAssertEqual(manager.primaryProvider, .anthropic)
+        XCTAssertEqual(manager.activeProfile?.id, claude.id, "the primary provider's profile is still shown")
+        XCTAssertEqual(store.loadActiveProfileId(), claude.id, "legacy id stays the primary's active profile")
+    }
+
+    func testSetsPrimaryMovesTheShownProfile() async throws {
+        let claude = profile("Claude", .anthropic)
+        let codex = profile("Codex", .codex)
+        try seed([claude, codex], active: claude.id)
+        let (manager, store, data) = makeManager()
+        manager.loadProfiles()
+
+        await manager.activateProfile(codex.id, setsPrimary: true)
+        XCTAssertEqual(manager.primaryProvider, .codex)
+        XCTAssertEqual(manager.activeProfile?.id, codex.id)
+        XCTAssertEqual(data.loadPrimaryProvider(), .codex)
+        XCTAssertEqual(store.loadActiveProfileId(), codex.id)
+    }
+
+    // MARK: - Delete
+
+    func testDeletingActiveProfileFallsBackWithinProvider() async throws {
+        let claude = profile("Claude", .anthropic)
+        let codexA = profile("Codex A", .codex, lastUsed: 5)
+        let codexB = profile("Codex B", .codex, lastUsed: 1)
+        try seed([claude, codexA, codexB], active: claude.id)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.activeProfile(for: .codex)?.id, codexA.id)
+
+        try manager.deleteProfile(codexA.id)
+        // The replacement activation runs in a Task
+        for _ in 0..<50 where manager.activeProfileIds[.codex] != codexB.id {
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertEqual(manager.activeProfileIds[.codex], codexB.id)
+        XCTAssertEqual(manager.activeProfile(for: .anthropic)?.id, claude.id)
+    }
+
+    func testDeletingProvidersLastProfileRemovesItsMenuBarItem() throws {
+        let claude = profile("Claude", .anthropic)
+        let codex = profile("Codex", .codex)
+        try seed([claude, codex], active: claude.id)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertTrue(manager.shownProviders.contains(.codex))
+
+        try manager.deleteProfile(codex.id)
+        XCTAssertFalse(manager.shownProviders.contains(.codex))
+        XCTAssertNil(manager.activeProfileIds[.codex])
+    }
+
+    // MARK: - Create
+
+    func testFirstProfileOfAProviderBecomesActiveAndShown() throws {
+        try seed([profile("Claude", .anthropic)], active: nil)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertFalse(manager.shownProviders.contains(.codex))
+
+        let codex = manager.createProfile(name: "Codex", provider: .codex)
+        XCTAssertEqual(manager.activeProfileIds[.codex], codex.id)
+        XCTAssertTrue(manager.shownProviders.contains(.codex))
+        XCTAssertEqual(manager.primaryProvider, .anthropic, "creating never changes the primary provider")
+    }
+
+    // MARK: - Icon config belongs to the provider
+
+    func testIconConfigIsMirroredIntoEveryProfileOfTheProvider() throws {
+        let a = profile("A", .anthropic)
+        let b = profile("B", .anthropic)
+        let codex = profile("Codex", .codex)
+        try seed([a, b, codex], active: a.id)
+        let (manager, _, data) = makeManager()
+        manager.loadProfiles()
+
+        var config = MenuBarIconConfiguration.default
+        config.showRemainingPercentage.toggle()
+        manager.updateIconConfig(config, for: a.id)
+
+        XCTAssertEqual(data.loadIconConfig(for: .anthropic), config)
+        XCTAssertEqual(manager.profiles.first { $0.id == b.id }?.iconConfig, config)
+        XCTAssertNotEqual(manager.profiles.first { $0.id == codex.id }?.iconConfig, config)
+    }
+
+    // MARK: - Load safety
+
+    func testUndecodableEntriesSurviveAndNoDataIsLost() throws {
+        let good = profile("Good", .anthropic)
+        var array = try JSONSerialization.jsonObject(with: JSONEncoder().encode([good])) as! [Any]
+        array.append(["id": UUID().uuidString, "name": "Bad", "refreshInterval": "fast"])
+        defaults.set(try JSONSerialization.data(withJSONObject: array), forKey: "profiles_v3")
+
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.profiles.map(\.name), ["Good"])
+
+        // Any save keeps the bad entry in storage
+        manager.updateProfile(manager.profiles[0])
+        let stored = try JSONSerialization.jsonObject(with: defaults.data(forKey: "profiles_v3")!) as! [[String: Any]]
+        XCTAssertEqual(stored.count, 2)
+        XCTAssertTrue(stored.contains { $0["name"] as? String == "Bad" })
+    }
+
+    func testAllEntriesUndecodableStillKeepsThem() throws {
+        let bad: [[String: Any]] = [["id": UUID().uuidString, "name": "Bad", "refreshInterval": "fast"]]
+        defaults.set(try JSONSerialization.data(withJSONObject: bad), forKey: "profiles_v3")
+
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.profiles.count, 1, "a default profile so the app works")
+        let stored = try JSONSerialization.jsonObject(with: defaults.data(forKey: "profiles_v3")!) as! [[String: Any]]
+        XCTAssertTrue(stored.contains { $0["name"] as? String == "Bad" }, "the unreadable entry is not overwritten")
+    }
+
+    func testUnreadableDataIsSetAsideNotOverwritten() throws {
+        defaults.set(Data("garbage".utf8), forKey: "profiles_v3")
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.profiles.count, 1)
+        let aside = defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix("profiles_v3_unreadable_") }
+        XCTAssertEqual(aside.count, 1)
+        XCTAssertEqual(defaults.data(forKey: aside[0]), Data("garbage".utf8))
+    }
+
+    func testFirstLaunchCreatesDefaultProfile() {
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.profiles.count, 1)
+        XCTAssertNotNil(manager.activeProfile)
+    }
+
+    // MARK: - Shown providers
+
+    func testShownProvidersKeepAtLeastOne() async throws {
+        try seed([profile("Claude", .anthropic), profile("Codex", .codex)], active: nil)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        manager.setShownProviders([])
+        XCTAssertEqual(manager.shownProviders, [manager.primaryProvider])
+    }
+
+    func testSelectedProfilesInMultiModeAreProviderActives() throws {
+        let claudeA = profile("Claude A", .anthropic, lastUsed: 9)
+        let claudeB = profile("Claude B", .anthropic, lastUsed: 1)
+        let codex = profile("Codex", .codex)
+        try seed([claudeA, claudeB, codex], active: claudeA.id)
+        defaults.set("multi", forKey: "profileDisplayMode")
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.displayMode, .multi)
+        XCTAssertEqual(Set(manager.getSelectedProfiles().map(\.id)), [claudeA.id, codex.id])
+    }
+}
