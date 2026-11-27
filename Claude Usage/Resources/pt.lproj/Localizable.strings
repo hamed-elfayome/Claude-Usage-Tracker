@@ -452,8 +452,8 @@
 "appearance.exclude_weekends_title" = "Excluir fins de semana do ritmo semanal";
 "appearance.exclude_weekends_description" = "O marcador de tempo e o ritmo semanais só avançam em dias úteis e ficam em pausa ao fim de semana. Útil se utiliza o Claude sobretudo durante a semana de trabalho.";
 "appearance.multiprofile_locked_title" = "Configurações de Aparência Bloqueadas";
-"appearance.multiprofile_locked_description" = "Estas configurações estão desativadas enquanto a Exibição Multi-Perfil está ativa. Cada perfil usa sua própria aparência no modo multi-perfil.";
-"appearance.disable_multiprofile" = "Desativar Exibição Multi-Perfil";
+"appearance.multiprofile_locked_description" = "Estas definições estão desativadas enquanto a Apresentação Multi-Fornecedor está ativa. Cada fornecedor usa a sua própria aparência no modo multi-fornecedor.";
+"appearance.disable_multiprofile" = "Desativar Apresentação Multi-Fornecedor";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -547,16 +547,16 @@
 "profiles.name_hint" = "Se deixado vazio, um nome aleatório divertido será gerado!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Exibição Multi-Perfil";
-"multiprofile.subtitle" = "Mostrar múltiplos perfis na barra de menu";
-"multiprofile.enable_title" = "Mostrar Múltiplos Perfis";
-"multiprofile.enable_description" = "Exibir perfis selecionados como ícones compactos lado a lado";
+"multiprofile.title" = "Apresentação Multi-Fornecedor";
+"multiprofile.subtitle" = "Mostrar vários fornecedores na barra de menus";
+"multiprofile.enable_title" = "Mostrar Vários Fornecedores";
+"multiprofile.enable_description" = "Apresentar os fornecedores selecionados como ícones compactos lado a lado";
 "multiprofile.select_profiles" = "Selecionar perfis para exibir:";
-"multiprofile.info" = "Cada perfil mostra sessão (anel interno) e semana (anel externo) com nome do perfil";
+"multiprofile.info" = "Cada fornecedor mostra a utilização do seu perfil ativo, com uma cor que indica o estado (verde/laranja/vermelho)";
 "multiprofile.active_badge" = "Ativo";
-"multiprofile.at_least_one" = "Pelo menos um perfil deve estar selecionado";
+"multiprofile.at_least_one" = "Pelo menos um fornecedor tem de estar selecionado";
 "multiprofile.icon_style" = "Estilo do Ícone";
 "multiprofile.style_circles" = "Círculos";
 "multiprofile.style_bars" = "Barras";

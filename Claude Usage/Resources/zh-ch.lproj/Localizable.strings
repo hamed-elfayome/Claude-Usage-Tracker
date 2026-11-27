@@ -476,8 +476,8 @@
 "appearance.exclude_weekends_title" = "每周节奏排除周末";
 "appearance.exclude_weekends_description" = "每周时间标记和节奏只在工作日推进，周末暂停。适合主要在工作日使用 Claude 的用户。";
 "appearance.multiprofile_locked_title" = "外观设置已锁定";
-"appearance.multiprofile_locked_description" = "当多配置文件显示处于活动状态时，这些设置被禁用。在多配置文件模式下，每个配置文件使用自己的外观。";
-"appearance.disable_multiprofile" = "关闭多配置文件显示";
+"appearance.multiprofile_locked_description" = "当多提供商显示处于活动状态时，这些设置被禁用。在多提供商模式下，每个提供商使用自己的外观。";
+"appearance.disable_multiprofile" = "关闭多提供商显示";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -528,16 +528,16 @@
 "profiles.name_hint" = "如果留空，将生成一个有趣的随机名称！";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "多配置文件显示";
-"multiprofile.subtitle" = "在菜单栏中显示多个配置文件";
-"multiprofile.enable_title" = "显示多个配置文件";
-"multiprofile.enable_description" = "将选定的配置文件并排显示为紧凑图标";
+"multiprofile.title" = "多提供商显示";
+"multiprofile.subtitle" = "在菜单栏中显示多个提供商";
+"multiprofile.enable_title" = "显示多个提供商";
+"multiprofile.enable_description" = "将选定的提供商并排显示为紧凑图标";
 "multiprofile.select_profiles" = "选择要显示的配置文件：";
-"multiprofile.info" = "每个配置文件显示使用情况，颜色表示状态（绿色/橙色/红色）";
+"multiprofile.info" = "每个提供商显示其活动配置文件的使用情况，颜色表示状态（绿色/橙色/红色）";
 "multiprofile.active_badge" = "活动";
-"multiprofile.at_least_one" = "至少必须选择一个配置文件";
+"multiprofile.at_least_one" = "至少必须选择一个提供商";
 "multiprofile.icon_style" = "图标样式";
 "multiprofile.style_circles" = "圆圈";
 "multiprofile.style_bars" = "条形";

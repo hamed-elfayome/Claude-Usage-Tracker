@@ -476,8 +476,8 @@
 "appearance.exclude_weekends_title" = "每週節奏排除週末";
 "appearance.exclude_weekends_description" = "每週時間標記與節奏只在工作日推進，週末暫停。適合主要在工作日使用 Claude 的使用者。";
 "appearance.multiprofile_locked_title" = "外觀設定已鎖定";
-"appearance.multiprofile_locked_description" = "當多設定檔顯示啟用時，這些設定會被停用。在多設定檔模式下，每個設定檔使用自己的外觀。";
-"appearance.disable_multiprofile" = "關閉多設定檔顯示";
+"appearance.multiprofile_locked_description" = "當多供應商顯示啟用時，這些設定會被停用。在多供應商模式下，每個供應商使用自己的外觀。";
+"appearance.disable_multiprofile" = "關閉多供應商顯示";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -528,16 +528,16 @@
 "profiles.name_hint" = "如果留空，將生成一個有趣的隨機名稱！";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "多設定檔顯示";
-"multiprofile.subtitle" = "在選單列中顯示多個設定檔";
-"multiprofile.enable_title" = "顯示多個設定檔";
-"multiprofile.enable_description" = "將選定的設定檔並排顯示為緊湊圖示";
+"multiprofile.title" = "多供應商顯示";
+"multiprofile.subtitle" = "在選單列中顯示多個供應商";
+"multiprofile.enable_title" = "顯示多個供應商";
+"multiprofile.enable_description" = "將選定的供應商並排顯示為緊湊圖示";
 "multiprofile.select_profiles" = "選擇要顯示的設定檔：";
-"multiprofile.info" = "每個設定檔顯示使用情況，色彩表示狀態（綠色/橙色/紅色）";
+"multiprofile.info" = "每個供應商顯示其使用中設定檔的使用情況，色彩表示狀態（綠色/橙色/紅色）";
 "multiprofile.active_badge" = "使用中";
-"multiprofile.at_least_one" = "至少必須選擇一個設定檔";
+"multiprofile.at_least_one" = "至少必須選擇一個供應商";
 "multiprofile.icon_style" = "圖示樣式";
 "multiprofile.style_circles" = "圓圈";
 "multiprofile.style_bars" = "長條形";

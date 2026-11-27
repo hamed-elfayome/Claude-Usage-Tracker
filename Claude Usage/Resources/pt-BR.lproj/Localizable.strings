@@ -452,8 +452,8 @@
 "appearance.exclude_weekends_title" = "Excluir fins de semana do ritmo semanal";
 "appearance.exclude_weekends_description" = "O marcador de tempo e o ritmo semanais só avançam em dias úteis e ficam pausados no fim de semana. Útil se você usa o Claude principalmente durante a semana de trabalho.";
 "appearance.multiprofile_locked_title" = "Configurações de Aparência Bloqueadas";
-"appearance.multiprofile_locked_description" = "Estas configurações estão desativadas enquanto a Exibição Multi-Perfil está ativa. Cada perfil usa sua própria aparência no modo multi-perfil.";
-"appearance.disable_multiprofile" = "Desativar Exibição Multi-Perfil";
+"appearance.multiprofile_locked_description" = "Estas configurações estão desativadas enquanto a Exibição Multi-Provedor está ativa. Cada provedor usa sua própria aparência no modo multi-provedor.";
+"appearance.disable_multiprofile" = "Desativar Exibição Multi-Provedor";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -547,16 +547,16 @@
 "profiles.name_hint" = "Se deixado vazio, um nome aleatório divertido será gerado!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Exibição Multi-Perfil";
-"multiprofile.subtitle" = "Mostrar múltiplos perfis na barra de menu";
-"multiprofile.enable_title" = "Mostrar Múltiplos Perfis";
-"multiprofile.enable_description" = "Exibir perfis selecionados como ícones compactos lado a lado";
+"multiprofile.title" = "Exibição Multi-Provedor";
+"multiprofile.subtitle" = "Mostrar vários provedores na barra de menu";
+"multiprofile.enable_title" = "Mostrar Vários Provedores";
+"multiprofile.enable_description" = "Exibir os provedores selecionados como ícones compactos lado a lado";
 "multiprofile.select_profiles" = "Selecionar perfis para exibir:";
-"multiprofile.info" = "Cada perfil mostra sessão (anel interno) e semana (anel externo) com nome do perfil";
+"multiprofile.info" = "Cada provedor mostra o uso do seu perfil ativo, com uma cor que indica o status (verde/laranja/vermelho)";
 "multiprofile.active_badge" = "Ativo";
-"multiprofile.at_least_one" = "Pelo menos um perfil deve estar selecionado";
+"multiprofile.at_least_one" = "Pelo menos um provedor deve estar selecionado";
 "multiprofile.icon_style" = "Estilo do Ícone";
 "multiprofile.show_week" = "Mostrar Uso Semanal";
 "multiprofile.show_week_description" = "Exibir uso semanal além da sessão";

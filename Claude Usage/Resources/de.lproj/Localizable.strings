@@ -454,8 +454,8 @@
 "appearance.exclude_weekends_title" = "Wochenenden beim Wochentempo ausschließen";
 "appearance.exclude_weekends_description" = "Die wöchentliche Zeitmarkierung und das Tempo laufen nur an Arbeitstagen weiter und pausieren am Wochenende. Praktisch, wenn Sie Claude hauptsächlich unter der Woche nutzen.";
 "appearance.multiprofile_locked_title" = "Darstellungseinstellungen gesperrt";
-"appearance.multiprofile_locked_description" = "Diese Einstellungen sind deaktiviert, während die Mehrfach-Profil-Anzeige aktiv ist. Jedes Profil verwendet im Mehrfach-Profil-Modus seine eigene Darstellung.";
-"appearance.disable_multiprofile" = "Mehrfach-Profil-Anzeige ausschalten";
+"appearance.multiprofile_locked_description" = "Diese Einstellungen sind deaktiviert, während die Mehrfach-Anbieter-Anzeige aktiv ist. Jeder Anbieter verwendet im Mehrfach-Anbieter-Modus seine eigene Darstellung.";
+"appearance.disable_multiprofile" = "Mehrfach-Anbieter-Anzeige ausschalten";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -549,16 +549,16 @@
 "profiles.name_hint" = "Wenn leer gelassen, wird ein lustiger zufälliger Name generiert!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Mehrfach-Profil Anzeige";
-"multiprofile.subtitle" = "Mehrere Profile in der Menüleiste anzeigen";
-"multiprofile.enable_title" = "Mehrere Profile anzeigen";
-"multiprofile.enable_description" = "Ausgewählte Profile als kompakte Symbole nebeneinander anzeigen";
+"multiprofile.title" = "Mehrfach-Anbieter-Anzeige";
+"multiprofile.subtitle" = "Mehrere Anbieter in der Menüleiste anzeigen";
+"multiprofile.enable_title" = "Mehrere Anbieter anzeigen";
+"multiprofile.enable_description" = "Ausgewählte Anbieter als kompakte Symbole nebeneinander anzeigen";
 "multiprofile.select_profiles" = "Profile zur Anzeige auswählen:";
-"multiprofile.info" = "Jedes Profil zeigt Sitzung (innerer Ring) und Woche (äußerer Ring) mit Profilname";
+"multiprofile.info" = "Jeder Anbieter zeigt die Nutzung seines aktiven Profils, die Farbe zeigt den Status (grün/orange/rot)";
 "multiprofile.active_badge" = "Aktiv";
-"multiprofile.at_least_one" = "Mindestens ein Profil muss ausgewählt sein";
+"multiprofile.at_least_one" = "Mindestens ein Anbieter muss ausgewählt sein";
 "multiprofile.icon_style" = "Icon-Stil";
 "multiprofile.style_circles" = "Kreise";
 "multiprofile.style_bars" = "Balken";

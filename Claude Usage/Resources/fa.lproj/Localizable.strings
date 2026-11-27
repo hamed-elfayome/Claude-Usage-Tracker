@@ -466,8 +466,8 @@
 "appearance.pace_coloring_title" = "رنگ‌های نوار متناسب با سرعت مصرف";
 "appearance.pace_coloring_description" = "رنگ‌آمیزی نوارهای پیشرفت بر اساس سرعت تخمینی به‌جای سطح مصرف فعلی. این گزینه پیش‌بینی می‌کند که آیا تا پایان دوره به سقف مجاز خواهید رسید یا خیر.";
 "appearance.multiprofile_locked_title" = "تنظیمات ظاهر قفل شده است";
-"appearance.multiprofile_locked_description" = "این تنظیمات در هنگام فعال بودن «نمایش چندنمایه‌ای» غیرفعال هستند. هر نمایه در حالت چندنمایه‌ای از ظاهر اختصاصی خود استفاده می‌کند.";
-"appearance.disable_multiprofile" = "خاموش کردن نمایش چندنمایه‌ای";
+"appearance.multiprofile_locked_description" = "این تنظیمات در هنگام فعال بودن «نمایش چندارائه‌دهنده‌ای» غیرفعال هستند. هر ارائه‌دهنده در حالت چندارائه‌دهنده‌ای از ظاهر اختصاصی خود استفاده می‌کند.";
+"appearance.disable_multiprofile" = "خاموش کردن نمایش چندارائه‌دهنده‌ای";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -518,16 +518,16 @@
 "profiles.name_hint" = "اگر خالی بماند، یک نام تصادفی جالب ایجاد خواهد شد!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "نمایش چندنمایه‌ای";
-"multiprofile.subtitle" = "نمایش چندین نمایه در نوار منو";
-"multiprofile.enable_title" = "نمایش چندین نمایه";
-"multiprofile.enable_description" = "نمایش نمایه‌های انتخاب‌شده به‌صورت آیکون‌های فشرده در کنار یکدیگر";
+"multiprofile.title" = "نمایش چندارائه‌دهنده‌ای";
+"multiprofile.subtitle" = "نمایش چند ارائه‌دهنده در نوار منو";
+"multiprofile.enable_title" = "نمایش چند ارائه‌دهنده";
+"multiprofile.enable_description" = "نمایش ارائه‌دهندگان انتخاب‌شده به‌صورت آیکون‌های فشرده در کنار یکدیگر";
 "multiprofile.select_profiles" = "انتخاب نمایه‌ها برای نمایش:";
-"multiprofile.info" = "هر نمایه مصرف را با رنگ نشان‌دهندهٔ وضعیت (سبز/نارنجی/قرمز) نمایش می‌دهد";
+"multiprofile.info" = "هر ارائه‌دهنده مصرف نمایهٔ فعال خود را با رنگ نشان‌دهندهٔ وضعیت (سبز/نارنجی/قرمز) نمایش می‌دهد";
 "multiprofile.active_badge" = "فعال";
-"multiprofile.at_least_one" = "دست‌کم یک نمایه باید انتخاب شود";
+"multiprofile.at_least_one" = "دست‌کم یک ارائه‌دهنده باید انتخاب شود";
 "multiprofile.icon_style" = "سبک آیکون";
 "multiprofile.style_circles" = "دایره‌ها";
 "multiprofile.style_bars" = "نوارها";

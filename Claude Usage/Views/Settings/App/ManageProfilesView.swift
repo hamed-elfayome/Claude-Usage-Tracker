@@ -57,7 +57,7 @@ struct ManageProfilesView: View {
                     showingCreateProfile = true
                 }
 
-                // Multi-Profile Display Section
+                // Multi-Provider Display Section
                 SettingsSectionCard(
                     title: "multiprofile.title".localized,
                     subtitle: "multiprofile.subtitle".localized
@@ -294,20 +294,9 @@ struct ManageProfilesView: View {
                                 )
                             )
 
-                            // Show Active Profile Indicator Toggle
-                            SettingToggle(
-                                title: "multiprofile.active_indicator_title".localized,
-                                description: "multiprofile.active_indicator_description".localized,
-                                isOn: Binding(
-                                    get: { profileManager.multiProfileConfig.showActiveProfileIndicator },
-                                    set: { showIndicator in
-                                        var config = profileManager.multiProfileConfig
-                                        config.showActiveProfileIndicator = showIndicator
-                                        profileManager.updateMultiProfileConfig(config)
-                                        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
-                                    }
-                                )
-                            )
+                            // No "active profile indicator" toggle: each menu bar
+                            // item is a provider showing its active profile, so
+                            // there is no inactive item to tell apart.
 
                             // Info message
                             HStack(alignment: .top, spacing: 8) {

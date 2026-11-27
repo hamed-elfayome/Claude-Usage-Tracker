@@ -475,8 +475,8 @@
 "appearance.exclude_weekends_title" = "Exclude Weekends from Weekly Pace";
 "appearance.exclude_weekends_description" = "The weekly time marker and pace only advance on weekdays and pause over the weekend. Useful if you mostly use Claude during the work week.";
 "appearance.multiprofile_locked_title" = "Appearance Settings Locked";
-"appearance.multiprofile_locked_description" = "These settings are disabled while Multi-Profile Display is active. Each profile uses its own appearance in multi-profile mode.";
-"appearance.disable_multiprofile" = "Turn Off Multi-Profile Display";
+"appearance.multiprofile_locked_description" = "These settings are disabled while Multi-Provider Display is active. Each provider uses its own appearance in multi-provider mode.";
+"appearance.disable_multiprofile" = "Turn Off Multi-Provider Display";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -527,16 +527,16 @@
 "profiles.name_hint" = "If left empty, a fun random name will be generated!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Multi-Profile Display";
-"multiprofile.subtitle" = "Show multiple profiles in the menu bar";
-"multiprofile.enable_title" = "Show Multiple Profiles";
-"multiprofile.enable_description" = "Display selected profiles as compact icons side-by-side";
+"multiprofile.title" = "Multi-Provider Display";
+"multiprofile.subtitle" = "Show several providers in the menu bar";
+"multiprofile.enable_title" = "Show Multiple Providers";
+"multiprofile.enable_description" = "Display the selected providers as compact icons side-by-side";
 "multiprofile.select_profiles" = "Select profiles to show:";
-"multiprofile.info" = "Each profile shows usage with color indicating status (green/orange/red)";
+"multiprofile.info" = "Each provider shows its active profile's usage, with color indicating status (green/orange/red)";
 "multiprofile.active_badge" = "Active";
-"multiprofile.at_least_one" = "At least one profile must be selected";
+"multiprofile.at_least_one" = "At least one provider must be selected";
 "multiprofile.icon_style" = "Icon Style";
 "multiprofile.style_circles" = "Circles";
 "multiprofile.style_bars" = "Bars";

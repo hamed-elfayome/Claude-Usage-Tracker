@@ -475,8 +475,8 @@
 "appearance.exclude_weekends_title" = "Не враховувати вихідні в тижневому темпі";
 "appearance.exclude_weekends_description" = "Тижневий часовий маркер і темп рухаються лише в робочі дні та зупиняються на вихідних. Корисно, якщо ви користуєтеся Claude переважно протягом робочого тижня.";
 "appearance.multiprofile_locked_title" = "Налаштування зовнішнього вигляду заблоковано";
-"appearance.multiprofile_locked_description" = "Ці налаштування недоступні, поки активно відображення кількох профілів. Кожен профіль використовує власний зовнішній вигляд у режимі кількох профілів.";
-"appearance.disable_multiprofile" = "Вимкнути відображення кількох профілів";
+"appearance.multiprofile_locked_description" = "Ці налаштування недоступні, поки активне відображення кількох провайдерів. Кожен провайдер використовує власний зовнішній вигляд у режимі кількох провайдерів.";
+"appearance.disable_multiprofile" = "Вимкнути відображення кількох провайдерів";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -527,16 +527,16 @@
 "profiles.name_hint" = "Якщо залишити порожнім, буде згенеровано веселу випадкову назву!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Відображення кількох профілів";
-"multiprofile.subtitle" = "Показувати кілька профілів у рядку меню";
-"multiprofile.enable_title" = "Показувати кілька профілів";
-"multiprofile.enable_description" = "Відображати вибрані профілі у вигляді компактних іконок поруч";
+"multiprofile.title" = "Відображення кількох провайдерів";
+"multiprofile.subtitle" = "Показувати кілька провайдерів у рядку меню";
+"multiprofile.enable_title" = "Показувати кілька провайдерів";
+"multiprofile.enable_description" = "Відображати вибраних провайдерів у вигляді компактних іконок поруч";
 "multiprofile.select_profiles" = "Виберіть профілі для відображення:";
-"multiprofile.info" = "Кожен профіль показує використання з кольором, що вказує на статус (зелений/помаранчевий/червоний)";
+"multiprofile.info" = "Кожен провайдер показує використання свого активного профілю з кольором, що вказує на статус (зелений/помаранчевий/червоний)";
 "multiprofile.active_badge" = "Активний";
-"multiprofile.at_least_one" = "Повинен бути вибраний принаймні один профіль";
+"multiprofile.at_least_one" = "Повинен бути вибраний принаймні один провайдер";
 "multiprofile.icon_style" = "Стиль іконки";
 "multiprofile.style_circles" = "Кола";
 "multiprofile.style_bars" = "Смуги";

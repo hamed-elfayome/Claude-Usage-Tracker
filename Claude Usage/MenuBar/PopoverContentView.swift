@@ -399,13 +399,12 @@ struct ProfileSwitcherCompact: View {
 // MARK: - Other providers (single mode)
 
 /// Single mode: the menu bar shows the primary provider; the popover lists
-/// every other provider that has profiles, each with its own switcher.
-/// A section is collapsed to a one-line summary and expands on click.
+/// every other provider that has profiles, each with its own switcher and
+/// its full usage.
 struct OtherProvidersStack: View {
     @StateObject private var profileManager = ProfileManager.shared
     let primaryProvider: Provider
     let onManageProfiles: () -> Void
-    @State private var expanded: Set<Provider> = []
 
     private var providers: [Provider] {
         let others = profileManager.providersWithProfiles.filter { $0 != primaryProvider }
@@ -428,30 +427,13 @@ struct OtherProvidersStack: View {
                     ProfileSwitcherCompact(provider: provider, onManageProfiles: onManageProfiles,
                                            font: .system(size: 11, weight: .bold))
                     Spacer()
-                    Button(action: {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            if expanded.contains(provider) { expanded.remove(provider) } else { expanded.insert(provider) }
-                        }
-                    }) {
-                        Image(systemName: expanded.contains(provider) ? "chevron.up" : "chevron.down")
-                            .font(.system(size: 9, weight: .semibold))
-                            .foregroundColor(.secondary)
-                    }
-                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, 14)
                 .padding(.top, 6)
 
                 if let usage = profile?.claudeUsage {
-                    if expanded.contains(provider) {
-                        SmartUsageDashboard(usage: usage, apiUsage: nil, provider: provider,
-                                            monthlySpendLimitCents: profile?.monthlySpendLimitCents)
-                    } else {
-                        Text(Self.summary(of: usage))
-                            .font(.system(size: 11, weight: .medium, design: .rounded))
-                            .foregroundColor(.primary)
-                            .padding(.horizontal, 14)
-                    }
+                    SmartUsageDashboard(usage: usage, apiUsage: nil, provider: provider,
+                                        monthlySpendLimitCents: profile?.monthlySpendLimitCents)
                     if Date().timeIntervalSince(usage.lastUpdated) > max(profile?.refreshInterval ?? 30, 60) * 2 {
                         Text(String(format: "popover.provider_updated_ago".localized, Self.relative(usage.lastUpdated)))
                             .font(.system(size: 9))
@@ -466,17 +448,6 @@ struct OtherProvidersStack: View {
                 }
             }
         }
-    }
-
-    static func summary(of usage: ClaudeUsage) -> String {
-        var parts: [String] = []
-        if usage.hasSessionLimit {
-            parts.append("\("menubar.session_usage".localized) \(Int(usage.effectiveSessionPercentage.rounded()))%")
-        }
-        if usage.hasWeeklyLimit {
-            parts.append("\("menubar.weekly".localized) \(Int(usage.weeklyPercentage.rounded()))%")
-        }
-        return parts.isEmpty ? "popover.no_limits_reported".localized : parts.joined(separator: " · ")
     }
 
     private static func relative(_ date: Date) -> String {

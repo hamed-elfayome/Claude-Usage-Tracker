@@ -475,8 +475,8 @@
 "appearance.exclude_weekends_title" = "Loại trừ cuối tuần khỏi nhịp độ hàng tuần";
 "appearance.exclude_weekends_description" = "Dấu thời gian và nhịp độ hàng tuần chỉ tiến lên vào ngày làm việc và tạm dừng vào cuối tuần. Hữu ích nếu bạn chủ yếu dùng Claude trong tuần làm việc.";
 "appearance.multiprofile_locked_title" = "Cài đặt giao diện đã bị khoá";
-"appearance.multiprofile_locked_description" = "Các cài đặt này bị tắt khi Hiển thị đa hồ sơ đang hoạt động. Mỗi hồ sơ dùng giao diện riêng ở chế độ đa hồ sơ.";
-"appearance.disable_multiprofile" = "Tắt hiển thị đa hồ sơ";
+"appearance.multiprofile_locked_description" = "Các cài đặt này bị tắt khi Hiển thị đa nhà cung cấp đang hoạt động. Mỗi nhà cung cấp dùng giao diện riêng ở chế độ đa nhà cung cấp.";
+"appearance.disable_multiprofile" = "Tắt hiển thị đa nhà cung cấp";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -527,16 +527,16 @@
 "profiles.name_hint" = "Nếu để trống, một tên ngẫu nhiên thú vị sẽ được tạo ra!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Hiển thị đa hồ sơ";
-"multiprofile.subtitle" = "Hiển thị nhiều hồ sơ trên thanh menu";
-"multiprofile.enable_title" = "Hiện nhiều hồ sơ";
-"multiprofile.enable_description" = "Hiển thị các hồ sơ đã chọn dưới dạng biểu tượng thu gọn cạnh nhau";
+"multiprofile.title" = "Hiển thị đa nhà cung cấp";
+"multiprofile.subtitle" = "Hiển thị nhiều nhà cung cấp trên thanh menu";
+"multiprofile.enable_title" = "Hiện nhiều nhà cung cấp";
+"multiprofile.enable_description" = "Hiển thị các nhà cung cấp đã chọn dưới dạng biểu tượng thu gọn cạnh nhau";
 "multiprofile.select_profiles" = "Chọn hồ sơ để hiển thị:";
-"multiprofile.info" = "Mỗi hồ sơ hiển thị mức sử dụng với màu biểu thị trạng thái (xanh lá/cam/đỏ)";
+"multiprofile.info" = "Mỗi nhà cung cấp hiển thị mức sử dụng của hồ sơ đang hoạt động, với màu biểu thị trạng thái (xanh lá/cam/đỏ)";
 "multiprofile.active_badge" = "Đang hoạt động";
-"multiprofile.at_least_one" = "Phải chọn ít nhất một hồ sơ";
+"multiprofile.at_least_one" = "Phải chọn ít nhất một nhà cung cấp";
 "multiprofile.icon_style" = "Kiểu biểu tượng";
 "multiprofile.style_circles" = "Hình tròn";
 "multiprofile.style_bars" = "Thanh";

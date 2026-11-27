@@ -328,12 +328,4 @@ final class ProviderProfilesTests: XCTestCase {
         defaults.set("not an array", forKey: "shownProviders")
         XCTAssertNil(store.loadStoredShownProviders())
     }
-
-    func testOtherProviderSummary() {
-        var usage = ClaudeUsage.empty
-        usage.sessionPercentage = 20
-        usage.weeklyPercentage = 9
-        let summary = OtherProvidersStack.summary(of: usage)
-        XCTAssertTrue(summary.contains("9%"))
-    }
 }
