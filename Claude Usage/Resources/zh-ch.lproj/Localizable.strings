@@ -1143,3 +1143,11 @@
 "keep_awake.consent_confirm" = "添加钩子并开启";
 "keep_awake.problem_hooks" = "自动模式无法检测到 Claude Code：~/.claude/settings.json 中缺少钩子。关闭再重新开启自动模式即可重新安装。";
 "keep_awake.problem_listener" = "自动模式无法检测到 Claude Code：本地监听端口被其他应用或另一个 Claude Usage 占用。";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "添加 %@ 配置文件";
+"popover.provider_updated_ago" = "更新于 %@";
+"popover.provider_no_data" = "暂无使用数据";
+"multiprofile.primary_provider" = "主要提供商";
+"multiprofile.primary_provider_description" = "在单一模式下显示在菜单栏中，并通过“下一个配置文件”快捷键切换。";
+"multiprofile.select_providers" = "要显示的提供商：";

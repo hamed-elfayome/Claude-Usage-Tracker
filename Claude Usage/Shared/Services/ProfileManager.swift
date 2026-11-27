@@ -21,6 +21,8 @@ class ProfileManager: ObservableObject {
     @Published private(set) var activeProfileIds: [Provider: UUID] = [:]
     /// Drives the single-mode menu bar, the next-profile shortcut and `activeProfile`.
     @Published private(set) var primaryProvider: Provider = .anthropic
+    /// Providers shown as menu bar items in multi mode, in order.
+    @Published private(set) var shownProviders: [Provider] = [.anthropic]
     @Published var displayMode: ProfileDisplayMode = .single
     @Published var multiProfileConfig: MultiProfileDisplayConfig = .default
     @Published var isSwitchingProfile: Bool = false
@@ -75,6 +77,19 @@ class ProfileManager: ObservableObject {
         }
         normalizeActiveProfileIds()
         applyProviderIconConfigs()
+
+        // Multi-mode menu bar: which providers get an item (one-time seeding
+        // from the per-profile isSelectedForDisplay flags)
+        if !dataStore.loadShownProvidersMigrationCompleted() {
+            let seeded = ProviderProfilesMigration.seedShownProviders(profiles: profiles, primary: primaryProvider)
+            dataStore.saveShownProviders(seeded)
+            if dataStore.loadStoredShownProviders() == seeded {
+                dataStore.saveShownProvidersMigrationCompleted(true)
+                LoggingService.shared.log("ProfileManager: seeded \(seeded.count) shown provider(s)")
+            }
+        }
+        shownProviders = dataStore.loadStoredShownProviders().flatMap { $0.isEmpty ? nil : $0 } ?? [primaryProvider]
+        syncDisplaySelection()
 
         // Resolve the primary provider's active profile
         refreshActiveProfile()
@@ -210,21 +225,63 @@ class ProfileManager: ObservableObject {
         LoggingService.shared.log("Deleted profile: \(profileName)")
     }
 
+    /// Toggles whether the profile's PROVIDER is shown in the multi-mode menu bar.
     func toggleProfileSelection(_ id: UUID) {
+        guard let provider = profiles.first(where: { $0.id == id })?.provider else { return }
+        toggleShownProvider(provider)
+    }
+
+    func toggleShownProvider(_ provider: Provider) {
         // Use async to avoid "Publishing changes from within view updates" warning
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            if let index = self.profiles.firstIndex(where: { $0.id == id }) {
-                self.profiles[index].isSelectedForDisplay.toggle()
-                self.profileStore.saveProfiles(self.profiles)
+            var shown = self.shownProviders
+            if let index = shown.firstIndex(of: provider) {
+                guard shown.count > 1 else { return }  // keep at least one item
+                shown.remove(at: index)
+            } else {
+                shown.append(provider)
             }
+            self.setShownProviders(shown)
         }
     }
 
+    func setShownProviders(_ providers: [Provider]) {
+        var seen = Set<Provider>()
+        let cleaned = providers.filter { seen.insert($0).inserted }
+        shownProviders = cleaned.isEmpty ? [primaryProvider] : cleaned
+        dataStore.saveShownProviders(shownProviders)
+        syncDisplaySelection()
+        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
+    }
+
+    /// Single mode: the primary provider's active profile. Multi mode: the active
+    /// profile of each shown provider, in `shownProviders` order.
     func getSelectedProfiles() -> [Profile] {
         displayMode == .single
             ? [activeProfile].compactMap { $0 }
-            : profiles.filter { $0.isSelectedForDisplay }
+            : shownProviders.compactMap { activeProfile(for: $0) }
+    }
+
+    /// Keeps the per-profile `isSelectedForDisplay` flag equal to "active
+    /// profile of a shown provider". The status bar reads it, and an older app
+    /// version's multi mode then shows the same items.
+    private func syncDisplaySelection() {
+        var changed = false
+        for index in profiles.indices {
+            let profile = profiles[index]
+            let selected = shownProviders.contains(profile.provider) && activeProfileIds[profile.provider] == profile.id
+            if profile.isSelectedForDisplay != selected {
+                profiles[index].isSelectedForDisplay = selected
+                changed = true
+            }
+        }
+        if changed {
+            if let active = activeProfile, let refreshed = profiles.first(where: { $0.id == active.id }) {
+                activeProfile = refreshed
+            }
+            profileStore.saveProfiles(profiles)
+        }
     }
 
     func updateDisplayMode(_ mode: ProfileDisplayMode) {
@@ -392,6 +449,7 @@ class ProfileManager: ObservableObject {
 
         activeProfileIds[updated.provider] = id
         profileStore.saveActiveProfileIds(activeProfileIds)
+        syncDisplaySelection()
         if setsPrimary, primaryProvider != updated.provider {
             primaryProvider = updated.provider
             dataStore.savePrimaryProvider(updated.provider)
@@ -692,6 +750,7 @@ class ProfileManager: ObservableObject {
     private func setActiveProfileId(_ id: UUID, for provider: Provider) {
         activeProfileIds[provider] = id
         profileStore.saveActiveProfileIds(activeProfileIds)
+        syncDisplaySelection()
         refreshActiveProfile()
     }
 

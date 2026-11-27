@@ -1166,3 +1166,11 @@
 "keep_awake.consent_confirm" = "훅 추가 후 켜기";
 "keep_awake.problem_hooks" = "자동 모드가 Claude Code를 감지할 수 없습니다: ~/.claude/settings.json에 훅이 없습니다. 자동 모드를 껐다가 다시 켜면 다시 설치됩니다.";
 "keep_awake.problem_listener" = "자동 모드가 Claude Code를 감지할 수 없습니다: 로컬 리스너 포트를 다른 앱이나 다른 Claude Usage가 사용 중입니다.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@ 프로필 추가";
+"popover.provider_updated_ago" = "%@ 업데이트됨";
+"popover.provider_no_data" = "아직 사용량 데이터가 없습니다";
+"multiprofile.primary_provider" = "기본 제공자";
+"multiprofile.primary_provider_description" = "단일 모드에서 메뉴 막대에 표시되며 다음 프로필 단축키로 전환됩니다.";
+"multiprofile.select_providers" = "표시할 제공자:";

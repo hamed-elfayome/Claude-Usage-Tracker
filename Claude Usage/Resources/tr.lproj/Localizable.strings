@@ -1149,3 +1149,11 @@
 "keep_awake.consent_confirm" = "Kancaları ekle ve aç";
 "keep_awake.problem_hooks" = "Otomatik mod Claude Code'u göremiyor: kancalar ~/.claude/settings.json dosyasında eksik. Yeniden kurmak için otomatik modu kapatıp tekrar açın.";
 "keep_awake.problem_listener" = "Otomatik mod Claude Code'u göremiyor: yerel dinleyicinin portu başka bir uygulama veya başka bir Claude Usage kopyası tarafından kullanılıyor.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@ profili ekle";
+"popover.provider_updated_ago" = "%@ güncellendi";
+"popover.provider_no_data" = "Henüz kullanım verisi yok";
+"multiprofile.primary_provider" = "Ana sağlayıcı";
+"multiprofile.primary_provider_description" = "Tekli modda menü çubuğunda gösterilir ve sonraki profil kısayoluyla değiştirilir.";
+"multiprofile.select_providers" = "Gösterilecek sağlayıcılar:";

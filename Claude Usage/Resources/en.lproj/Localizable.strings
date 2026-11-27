@@ -1153,3 +1153,11 @@
 "keep_awake.consent_confirm" = "Add Hooks and Turn On";
 "keep_awake.problem_hooks" = "Auto mode can't see Claude Code: its hooks are missing from ~/.claude/settings.json. Turn auto mode off and on again to reinstall them.";
 "keep_awake.problem_listener" = "Auto mode can't see Claude Code: the local listener's port is in use by another app or another copy of Claude Usage.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Add %@ profile";
+"popover.provider_updated_ago" = "Updated %@";
+"popover.provider_no_data" = "No usage data yet";
+"multiprofile.primary_provider" = "Primary provider";
+"multiprofile.primary_provider_description" = "Shown in the menu bar in single mode and switched by the next-profile shortcut.";
+"multiprofile.select_providers" = "Providers to show:";

@@ -65,36 +65,64 @@ struct ManageProfilesView: View {
                             )
                         )
 
-                        // Profile selection (visible when multi-profile is ON)
+                        // Primary provider: drives the single-mode menu bar item
+                        if profileManager.providersWithProfiles.count > 1 {
+                            Divider()
+                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
+                                Text("multiprofile.primary_provider".localized)
+                                    .font(DesignTokens.Typography.caption)
+                                    .foregroundColor(.secondary)
+                                Picker("", selection: Binding(
+                                    get: { profileManager.primaryProvider },
+                                    set: { provider in
+                                        profileManager.setPrimaryProvider(provider)
+                                        NotificationCenter.default.post(name: .displayModeChanged, object: nil)
+                                    }
+                                )) {
+                                    ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
+                                        Text(provider.descriptor.displayName).tag(provider)
+                                    }
+                                }
+                                .pickerStyle(.segmented)
+                                .labelsHidden()
+                                Text("multiprofile.primary_provider_description".localized)
+                                    .font(.system(size: 10))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+
+                        // Provider selection (visible when multi-profile is ON):
+                        // one menu bar item per shown provider, showing its active profile
                         if profileManager.displayMode == .multi {
                             Divider()
 
                             VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
-                                Text("multiprofile.select_profiles".localized)
+                                Text("multiprofile.select_providers".localized)
                                     .font(DesignTokens.Typography.caption)
                                     .foregroundColor(.secondary)
 
-                                ForEach(profileManager.profiles) { profile in
-                                    ProfileSelectionRow(
-                                        profile: profile,
-                                        isSelected: profile.isSelectedForDisplay,
-                                        isActive: profileManager.activeProfile?.id == profile.id,
-                                        onToggle: {
-                                            // Ensure at least one profile stays selected
-                                            let selectedCount = profileManager.profiles.filter { $0.isSelectedForDisplay }.count
-                                            if profile.isSelectedForDisplay && selectedCount <= 1 {
-                                                // Can't deselect the last one
-                                                return
+                                ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
+                                    let isShown = profileManager.shownProviders.contains(provider)
+                                    Toggle(isOn: Binding(
+                                        get: { isShown },
+                                        set: { _ in profileManager.toggleShownProvider(provider) }
+                                    )) {
+                                        HStack(spacing: 6) {
+                                            ProviderLogoView(provider: provider, size: 11)
+                                            Text(provider.descriptor.displayName)
+                                                .font(.system(size: 12, weight: .medium))
+                                            if let active = profileManager.activeProfile(for: provider) {
+                                                Text(active.name)
+                                                    .font(.system(size: 11))
+                                                    .foregroundColor(.secondary)
                                             }
-                                            profileManager.toggleProfileSelection(profile.id)
-                                            // Post notification for menu bar to update (incremental, not full recreate)
-                                            NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
                                         }
-                                    )
+                                    }
+                                    .toggleStyle(.checkbox)
+                                    .disabled(isShown && profileManager.shownProviders.count <= 1)
                                 }
 
-                                // Warning if trying to deselect last profile
-                                if profileManager.profiles.filter({ $0.isSelectedForDisplay }).count == 1 {
+                                if profileManager.shownProviders.count == 1 {
                                     HStack(alignment: .top, spacing: 6) {
                                         Image(systemName: "exclamationmark.triangle.fill")
                                             .font(.system(size: 10))

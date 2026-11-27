@@ -1155,3 +1155,11 @@
 "keep_awake.consent_confirm" = "Thêm hook và bật";
 "keep_awake.problem_hooks" = "Chế độ tự động không thấy Claude Code: thiếu hook trong ~/.claude/settings.json. Tắt rồi bật lại chế độ tự động để cài lại.";
 "keep_awake.problem_listener" = "Chế độ tự động không thấy Claude Code: cổng của trình lắng nghe cục bộ đang được ứng dụng khác hoặc một bản Claude Usage khác sử dụng.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Thêm hồ sơ %@";
+"popover.provider_updated_ago" = "Đã cập nhật %@";
+"popover.provider_no_data" = "Chưa có dữ liệu sử dụng";
+"multiprofile.primary_provider" = "Nhà cung cấp chính";
+"multiprofile.primary_provider_description" = "Hiển thị trên thanh menu ở chế độ đơn và được chuyển bằng phím tắt hồ sơ tiếp theo.";
+"multiprofile.select_providers" = "Nhà cung cấp hiển thị:";

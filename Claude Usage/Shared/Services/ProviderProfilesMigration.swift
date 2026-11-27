@@ -56,6 +56,15 @@ enum ProviderProfilesMigration {
         return Plan(activeProfileIds: active, primaryProvider: primary, iconConfigs: icons)
     }
 
+    /// Providers to show in the multi-mode menu bar: every provider with a
+    /// profile marked `isSelectedForDisplay`, else just the primary provider.
+    static func seedShownProviders(profiles: [Profile], primary: Provider) -> [Provider] {
+        let selected = Provider.allCases.filter { provider in
+            profiles.contains { $0.provider == provider && $0.isSelectedForDisplay }
+        }
+        return selected.isEmpty ? [primary] : selected
+    }
+
     /// Latest `lastUsedAt`, then latest `createdAt`, then list order.
     static func mostRecentlyUsed(_ profiles: [Profile]) -> Profile? {
         profiles.enumerated().max { a, b in

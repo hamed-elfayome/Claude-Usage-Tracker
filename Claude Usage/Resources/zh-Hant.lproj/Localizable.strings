@@ -1143,3 +1143,11 @@
 "keep_awake.consent_confirm" = "加入掛鉤並開啟";
 "keep_awake.problem_hooks" = "自動模式無法偵測到 Claude Code：~/.claude/settings.json 中缺少掛鉤。關閉後再重新開啟自動模式即可重新安裝。";
 "keep_awake.problem_listener" = "自動模式無法偵測到 Claude Code：本機監聽連接埠被其他 App 或另一個 Claude Usage 佔用。";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "新增 %@ 設定檔";
+"popover.provider_updated_ago" = "更新於 %@";
+"popover.provider_no_data" = "尚無使用資料";
+"multiprofile.primary_provider" = "主要供應商";
+"multiprofile.primary_provider_description" = "在單一模式下顯示於選單列，並由「下一個設定檔」快捷鍵切換。";
+"multiprofile.select_providers" = "要顯示的供應商：";

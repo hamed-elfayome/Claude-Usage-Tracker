@@ -1155,3 +1155,11 @@
 "keep_awake.consent_confirm" = "افزودن هوک‌ها و روشن کردن";
 "keep_awake.problem_hooks" = "حالت خودکار Claude Code را نمی‌بیند: هوک‌های آن در ‎~/.claude/settings.json‎ وجود ندارند. برای نصب دوباره، حالت خودکار را خاموش و دوباره روشن کنید.";
 "keep_awake.problem_listener" = "حالت خودکار Claude Code را نمی‌بیند: درگاه شنوندهٔ محلی توسط برنامهٔ دیگر یا نسخهٔ دیگری از Claude Usage در حال استفاده است.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "افزودن نمایه %@";
+"popover.provider_updated_ago" = "به‌روزرسانی %@";
+"popover.provider_no_data" = "هنوز داده‌ای از مصرف نیست";
+"multiprofile.primary_provider" = "ارائه‌دهنده اصلی";
+"multiprofile.primary_provider_description" = "در حالت تکی در نوار منو نمایش داده می‌شود و با میانبر نمایه بعدی عوض می‌شود.";
+"multiprofile.select_providers" = "ارائه‌دهندگانی که نمایش داده شوند:";

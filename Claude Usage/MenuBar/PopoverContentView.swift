@@ -228,7 +228,7 @@ struct PopoverContentView: View {
 
                     Spacer()
 
-                    if viewingProfile.id == profileManager.activeProfile?.id {
+                    if profileManager.activeProfileIds[viewingProfile.provider] == viewingProfile.id {
                         Text("Active")
                             .font(.system(size: 8, weight: .semibold))
                             .foregroundColor(.accentColor)
@@ -257,6 +257,11 @@ struct PopoverContentView: View {
                 provider: displayProvider,
                 monthlySpendLimitCents: displayMonthlySpendLimitCents
             )
+
+            // Single mode: every other provider, each with its own switcher
+            if profileManager.displayMode == .single {
+                OtherProvidersStack(primaryProvider: displayProvider, onManageProfiles: onPreferences)
+            }
 
             // Contextual Insights
             if showInsights {
@@ -294,14 +299,57 @@ struct PopoverDivider: View {
 struct ProfileSwitcherCompact: View {
     @StateObject private var profileManager = ProfileManager.shared
     @State private var isHovered = false
+    /// The provider whose profiles this switcher lists.
+    let provider: Provider
     let onManageProfiles: () -> Void
+    var font: Font = .system(size: 13, weight: .bold)
+
+    private var providerProfiles: [Profile] { profileManager.profiles(for: provider) }
+    private var activeProfile: Profile? { profileManager.activeProfile(for: provider) }
+    private var switching: ProfileSwitching { provider.descriptor.capabilities.profileSwitching }
 
     var body: some View {
+        if switching.allowsMultipleProfiles && providerProfiles.count > 1 {
+            menu
+        } else if switching.allowsMultipleProfiles {
+            // One profile: no switching, but offer to add another.
+            Menu {
+                addProfileButton
+            } label: { label }
+            .menuStyle(.borderlessButton)
+            .buttonStyle(.plain)
+            .focusEffectDisabledCompat()
+        } else {
+            label
+        }
+    }
+
+    private var label: some View {
+        Text(activeProfile?.name ?? "popover.no_profile".localized)
+            .font(font)
+            .foregroundColor(.primary)
+            .lineLimit(1)
+    }
+
+    private var addProfileButton: some View {
+        Button(action: onManageProfiles) {
+            HStack {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 12))
+                Text(String(format: "popover.add_provider_profile".localized, provider.descriptor.displayName))
+                    .font(.system(size: 12, weight: .medium))
+            }
+        }
+    }
+
+    private var menu: some View {
         Menu {
-            ForEach(profileManager.profiles) { profile in
+            ForEach(providerProfiles) { profile in
                 Button(action: {
                     Task {
-                        await profileManager.activateProfile(profile.id)
+                        // Switching inside a provider never changes which
+                        // provider the menu bar shows.
+                        await profileManager.activateProfile(profile.id, setsPrimary: false)
                     }
                 }) {
                     HStack(spacing: 8) {
@@ -314,11 +362,6 @@ struct ProfileSwitcherCompact: View {
                         Spacer()
 
                         HStack(spacing: 4) {
-                            if profile.provider != .anthropic {
-                                ProviderLogoView(provider: profile.provider, size: 9)
-                                    .foregroundColor(.secondary)
-                            }
-
                             if profile.hasCliAccount {
                                 Image(systemName: "terminal.fill")
                                     .font(.system(size: 9))
@@ -331,7 +374,7 @@ struct ProfileSwitcherCompact: View {
                                     .foregroundColor(.blue)
                             }
 
-                            if profile.id == profileManager.activeProfile?.id {
+                            if profile.id == activeProfile?.id {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 10, weight: .semibold))
                                     .foregroundColor(.accentColor)
@@ -343,20 +386,8 @@ struct ProfileSwitcherCompact: View {
 
             Divider()
 
-            Button(action: onManageProfiles) {
-                HStack {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 12))
-                    Text("popover.manage_profiles".localized)
-                        .font(.system(size: 12, weight: .medium))
-                }
-            }
-        } label: {
-            Text(profileManager.activeProfile?.name ?? "popover.no_profile".localized)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundColor(.primary)
-                .lineLimit(1)
-        }
+            addProfileButton
+        } label: { label }
         .menuStyle(.borderlessButton)
         .buttonStyle(.plain)
         // The popover window can hand this Menu first-responder status on open,
@@ -365,140 +396,93 @@ struct ProfileSwitcherCompact: View {
     }
 }
 
-// MARK: - Profile Switcher Bar
+// MARK: - Other providers (single mode)
 
-struct ProfileSwitcherBar: View {
+/// Single mode: the menu bar shows the primary provider; the popover lists
+/// every other provider that has profiles, each with its own switcher.
+/// A section is collapsed to a one-line summary and expands on click.
+struct OtherProvidersStack: View {
     @StateObject private var profileManager = ProfileManager.shared
-    @State private var isHovered = false
+    let primaryProvider: Provider
     let onManageProfiles: () -> Void
+    @State private var expanded: Set<Provider> = []
+
+    private var providers: [Provider] {
+        let others = profileManager.providersWithProfiles.filter { $0 != primaryProvider }
+        // Shown providers first (their order), then the rest
+        let shown = profileManager.shownProviders.filter { others.contains($0) }
+        return shown + others.filter { !shown.contains($0) }
+    }
 
     var body: some View {
-        Menu {
-            ForEach(profileManager.profiles) { profile in
-                Button(action: {
-                    Task {
-                        await profileManager.activateProfile(profile.id)
-                    }
-                }) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "person.circle.fill")
-                            .font(.system(size: 12))
-
-                        Text(profile.name)
-                            .font(.system(size: 12, weight: .medium))
-
-                        Spacer()
-
-                        HStack(spacing: 4) {
-                            if profile.provider != .anthropic {
-                                ProviderLogoView(provider: profile.provider, size: 9)
-                                    .foregroundColor(.secondary)
-                            }
-
-                            if profile.hasCliAccount {
-                                Image(systemName: "terminal.fill")
-                                    .font(.system(size: 9))
-                                    .foregroundColor(.adaptiveGreen)
-                            }
-
-                            if profile.claudeSessionKey != nil {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 9))
-                                    .foregroundColor(.blue)
-                            }
-
-                            if profile.id == profileManager.activeProfile?.id {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 10, weight: .semibold))
-                                    .foregroundColor(.accentColor)
-                            }
+        ForEach(providers, id: \.self) { provider in
+            let profile = profileManager.activeProfile(for: provider)
+            VStack(alignment: .leading, spacing: 4) {
+                PopoverDivider()
+                HStack(spacing: 6) {
+                    ProviderLogoView(provider: provider, size: 11)
+                        .foregroundColor(.secondary)
+                    Text(provider.descriptor.displayName)
+                        .font(.system(size: 11, weight: .semibold))
+                        .foregroundColor(.secondary)
+                    ProfileSwitcherCompact(provider: provider, onManageProfiles: onManageProfiles,
+                                           font: .system(size: 11, weight: .bold))
+                    Spacer()
+                    Button(action: {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            if expanded.contains(provider) { expanded.remove(provider) } else { expanded.insert(provider) }
                         }
-                    }
-                }
-            }
-
-            Divider()
-
-            Button(action: onManageProfiles) {
-                HStack {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 12))
-                    Text("popover.manage_profiles".localized)
-                        .font(.system(size: 12, weight: .medium))
-                }
-            }
-        } label: {
-            HStack(spacing: 8) {
-                // Profile avatar
-                ZStack {
-                    Circle()
-                        .fill(Color.accentColor)
-                        .frame(width: 28, height: 28)
-
-                    Text(profileInitials)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
-                }
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(profileManager.activeProfile?.name ?? "popover.no_profile".localized)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.primary)
-                        .lineLimit(1)
-
-                    HStack(spacing: 4) {
-                        if profileManager.profiles.count > 1 {
-                            Text(String(format: "popover.profiles_count".localized, profileManager.profiles.count))
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundColor(.secondary)
-                        } else {
-                            Text("popover.profile_count_singular".localized)
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundColor(.secondary)
-                        }
-
-                        Text("•")
-                            .font(.system(size: 9))
-                            .foregroundColor(.secondary.opacity(0.5))
-
-                        Text("common.switch".localized)
-                            .font(.system(size: 9, weight: .medium))
+                    }) {
+                        Image(systemName: expanded.contains(provider) ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 9, weight: .semibold))
                             .foregroundColor(.secondary)
                     }
+                    .buttonStyle(.plain)
                 }
+                .padding(.horizontal, 14)
+                .padding(.top, 6)
 
-                Spacer()
-
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundColor(.secondary)
-            }
-            .padding(8)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(isHovered ? Color.primary.opacity(0.05) : Color.clear)
-            )
-        }
-        .menuStyle(.borderlessButton)
-        .buttonStyle(.plain)
-        // See ProfileSwitcherCompact: suppress the first-responder focus ring.
-        .focusEffectDisabledCompat()
-        .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.15)) {
-                isHovered = hovering
+                if let usage = profile?.claudeUsage {
+                    if expanded.contains(provider) {
+                        SmartUsageDashboard(usage: usage, apiUsage: nil, provider: provider,
+                                            monthlySpendLimitCents: profile?.monthlySpendLimitCents)
+                    } else {
+                        Text(Self.summary(of: usage))
+                            .font(.system(size: 11, weight: .medium, design: .rounded))
+                            .foregroundColor(.primary)
+                            .padding(.horizontal, 14)
+                    }
+                    if Date().timeIntervalSince(usage.lastUpdated) > max(profile?.refreshInterval ?? 30, 60) * 2 {
+                        Text(String(format: "popover.provider_updated_ago".localized, Self.relative(usage.lastUpdated)))
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 14)
+                    }
+                } else {
+                    Text("popover.provider_no_data".localized)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 14)
+                }
             }
         }
     }
 
-    private var profileInitials: String {
-        guard let name = profileManager.activeProfile?.name else { return "?" }
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
+    static func summary(of usage: ClaudeUsage) -> String {
+        var parts: [String] = []
+        if usage.hasSessionLimit {
+            parts.append("\("menubar.session_usage".localized) \(Int(usage.effectiveSessionPercentage.rounded()))%")
         }
-        return "?"
+        if usage.hasWeeklyLimit {
+            parts.append("\("menubar.weekly".localized) \(Int(usage.weeklyPercentage.rounded()))%")
+        }
+        return parts.isEmpty ? "popover.no_limits_reported".localized : parts.joined(separator: " · ")
+    }
+
+    private static func relative(_ date: Date) -> String {
+        let formatter = RelativeDateTimeFormatter()
+        formatter.unitsStyle = .short
+        return formatter.localizedString(for: date, relativeTo: Date())
     }
 }
 
@@ -533,6 +517,20 @@ struct SmartHeader: View {
         return profileManager.profiles.first { $0.id == id }
     }
 
+    /// Multi mode: the clicked item's provider. Single mode: the primary provider.
+    private var headerProvider: Provider {
+        if isMultiProfileMode, let clicked = clickedProfile { return clicked.provider }
+        return profileManager.activeProfile?.provider ?? profileManager.primaryProvider
+    }
+
+    /// The provider's human status page (the descriptor holds the Statuspage
+    /// API endpoint; the page is its scheme + host).
+    private var statusPageURL: URL? {
+        guard let api = headerProvider.descriptor.statusPageURL,
+              let scheme = api.scheme, let host = api.host else { return nil }
+        return URL(string: "\(scheme)://\(host)")
+    }
+
     private func profileInitials(for name: String) -> String {
         let words = name.split(separator: " ")
         if words.count >= 2 {
@@ -546,13 +544,12 @@ struct SmartHeader: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                ProfileSwitcherCompact(onManageProfiles: onManageProfiles)
+                ProfileSwitcherCompact(provider: headerProvider, onManageProfiles: onManageProfiles)
 
-                // Status
+                // Status (only for providers with a status page)
+                if let statusPage = statusPageURL {
                 Button(action: {
-                    if let url = URL(string: "https://status.claude.com") {
-                        NSWorkspace.shared.open(url)
-                    }
+                    NSWorkspace.shared.open(statusPage)
                 }) {
                     HStack(spacing: 4) {
                         Circle()
@@ -565,7 +562,8 @@ struct SmartHeader: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .help("Click to open status.claude.com")
+                .help("Click to open \(statusPage.host ?? "")")
+                }
             }
 
             Spacer()

@@ -304,4 +304,36 @@ final class ProviderProfilesTests: XCTestCase {
         XCTAssertTrue(CodexUsageProvider.mayUseSharedAuthFile(codexA, activeProfileId: codexA.id, profiles: all))
         XCTAssertFalse(CodexUsageProvider.mayUseSharedAuthFile(codexB, activeProfileId: codexA.id, profiles: all))
     }
+
+    // MARK: - Part 2: shown providers
+
+    func testSeedShownProvidersFromSelectedProfiles() {
+        var claudeA = profile("Claude A", .anthropic); claudeA.isSelectedForDisplay = true
+        var claudeB = profile("Claude B", .anthropic); claudeB.isSelectedForDisplay = true
+        var codex = profile("Codex", .codex); codex.isSelectedForDisplay = false
+        XCTAssertEqual(ProviderProfilesMigration.seedShownProviders(profiles: [claudeA, claudeB, codex], primary: .codex), [.anthropic])
+
+        codex.isSelectedForDisplay = true
+        XCTAssertEqual(ProviderProfilesMigration.seedShownProviders(profiles: [codex, claudeA], primary: .codex), [.anthropic, .codex])
+
+        claudeA.isSelectedForDisplay = false; claudeB.isSelectedForDisplay = false; codex.isSelectedForDisplay = false
+        XCTAssertEqual(ProviderProfilesMigration.seedShownProviders(profiles: [claudeA, codex], primary: .codex), [.codex], "nothing selected: primary only")
+    }
+
+    func testShownProvidersCodec() {
+        let store = makeDataStore()
+        XCTAssertNil(store.loadStoredShownProviders())
+        defaults.set(["codex", "futureProvider", "codex", "anthropic"], forKey: "shownProviders")
+        XCTAssertEqual(store.loadStoredShownProviders(), [.codex, .anthropic], "unknown values and duplicates are dropped")
+        defaults.set("not an array", forKey: "shownProviders")
+        XCTAssertNil(store.loadStoredShownProviders())
+    }
+
+    func testOtherProviderSummary() {
+        var usage = ClaudeUsage.empty
+        usage.sessionPercentage = 20
+        usage.weeklyPercentage = 9
+        let summary = OtherProvidersStack.summary(of: usage)
+        XCTAssertTrue(summary.contains("9%"))
+    }
 }

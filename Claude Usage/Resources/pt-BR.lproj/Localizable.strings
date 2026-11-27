@@ -1157,3 +1157,11 @@
 "keep_awake.consent_confirm" = "Adicionar hooks e ativar";
 "keep_awake.problem_hooks" = "O modo automático não consegue ver o Claude Code: os hooks estão faltando em ~/.claude/settings.json. Desative e ative o modo automático novamente para reinstalá-los.";
 "keep_awake.problem_listener" = "O modo automático não consegue ver o Claude Code: a porta do receptor local está em uso por outro app ou outra cópia do Claude Usage.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Adicionar perfil de %@";
+"popover.provider_updated_ago" = "Atualizado %@";
+"popover.provider_no_data" = "Ainda não há dados de uso";
+"multiprofile.primary_provider" = "Provedor principal";
+"multiprofile.primary_provider_description" = "Exibido na barra de menus no modo único e trocado pelo atalho de próximo perfil.";
+"multiprofile.select_providers" = "Provedores a exibir:";

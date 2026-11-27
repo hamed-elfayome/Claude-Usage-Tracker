@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Each provider keeps its own active profile**: switching your Claude profile no longer changes your Codex profile, and the reverse. Auto-switch at 100% session usage and the next-profile shortcut now stay within one provider.
 - **Menu bar appearance belongs to the provider**: all profiles of a provider share one icon configuration.
+- **Menu bar and popover per provider**: in multi mode there is one menu bar item per shown provider, and its popover has a profile switcher for that provider only. In single mode the menu bar shows a primary provider of your choice, and the popover also lists every other provider with its own switcher. Every provider's active profile refreshes at its own interval.
+- **Status row follows the provider**: it opens the provider's own status page and is hidden for providers without one.
 
 ### Bug Fixes
 

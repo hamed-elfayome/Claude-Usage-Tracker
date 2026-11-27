@@ -1153,3 +1153,11 @@
 "keep_awake.consent_confirm" = "Додати хуки й увімкнути";
 "keep_awake.problem_hooks" = "Автоматичний режим не бачить Claude Code: його хуків немає в ~/.claude/settings.json. Вимкніть і знову ввімкніть автоматичний режим, щоб перевстановити їх.";
 "keep_awake.problem_listener" = "Автоматичний режим не бачить Claude Code: порт локального слухача зайнятий іншою програмою або іншою копією Claude Usage.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Додати профіль %@";
+"popover.provider_updated_ago" = "Оновлено %@";
+"popover.provider_no_data" = "Даних про використання ще немає";
+"multiprofile.primary_provider" = "Основний провайдер";
+"multiprofile.primary_provider_description" = "Показується в рядку меню в одиночному режимі й перемикається комбінацією «Наступний профіль».";
+"multiprofile.select_providers" = "Які провайдери показувати:";

@@ -1157,3 +1157,11 @@
 "keep_awake.consent_confirm" = "フックを追加してオンにする";
 "keep_awake.problem_hooks" = "自動モードが Claude Code を検出できません：~/.claude/settings.json にフックがありません。自動モードをオフにしてからオンにし直すと再インストールされます。";
 "keep_awake.problem_listener" = "自動モードが Claude Code を検出できません：ローカルリスナーのポートが別のアプリまたは別の Claude Usage で使用中です。";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@ のプロファイルを追加";
+"popover.provider_updated_ago" = "%@ に更新";
+"popover.provider_no_data" = "まだ使用状況データがありません";
+"multiprofile.primary_provider" = "メインのプロバイダ";
+"multiprofile.primary_provider_description" = "シングルモードでメニューバーに表示され、次のプロファイルのショートカットで切り替わります。";
+"multiprofile.select_providers" = "表示するプロバイダ:";
