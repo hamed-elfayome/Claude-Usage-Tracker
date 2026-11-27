@@ -260,4 +260,21 @@ final class WidgetSnapshotServiceTests: XCTestCase {
         XCTAssertEqual(published.map(\.isActive), [true, false, false], "isActive stays the primary provider's active profile")
         XCTAssertEqual(published.last?.providerName, Provider.codex.descriptor.displayName)
     }
+
+    func testShownProvidersMarkEveryProfileOfThatProviderAsDisplayed() {
+        let service = makeService()
+        var usage = ClaudeUsage.empty
+        usage.weeklyPercentage = 10
+        let claudeA = Profile(name: "Claude A", provider: .anthropic, claudeUsage: usage, isSelectedForDisplay: true)
+        let claudeB = Profile(name: "Claude B", provider: .anthropic, claudeUsage: usage, isSelectedForDisplay: false)
+        let codex = Profile(name: "Codex", provider: .codex, claudeUsage: usage, isSelectedForDisplay: true)
+
+        service.publish(profiles: [claudeA, claudeB, codex], activeProfileId: claudeA.id,
+                        activeProfileIds: [.anthropic: claudeA.id, .codex: codex.id],
+                        shownProviders: [.anthropic])
+
+        let published = writtenSnapshots.last?.profiles ?? []
+        XCTAssertEqual(published.map(\.isDisplayed), [true, true, false],
+                       "the overview lists every profile of a shown provider, none of a hidden one")
+    }
 }

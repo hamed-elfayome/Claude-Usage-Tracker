@@ -881,7 +881,8 @@ class MenuBarManager: NSObject, ObservableObject {
                     WidgetSnapshotService.shared.publish(
                         profiles: self.profileManager.profiles,
                         activeProfileId: self.profileManager.activeProfile?.id,
-                        activeProfileIds: self.profileManager.activeProfileIds
+                        activeProfileIds: self.profileManager.activeProfileIds,
+                        shownProviders: self.profileManager.shownProviders
                     )
                     return
                 }
@@ -1115,7 +1116,8 @@ class MenuBarManager: NSObject, ObservableObject {
                 WidgetSnapshotService.shared.publish(
                     profiles: self.profileManager.profiles,
                     activeProfileId: self.profileManager.activeProfile?.id,
-                    activeProfileIds: self.profileManager.activeProfileIds
+                    activeProfileIds: self.profileManager.activeProfileIds,
+                    shownProviders: self.profileManager.shownProviders
                 )
 
                 // Check auto-switch for the active profile
@@ -1452,7 +1454,8 @@ class MenuBarManager: NSObject, ObservableObject {
                     WidgetSnapshotService.shared.publish(
                         profiles: self.profileManager.profiles,
                         activeProfileId: self.profileManager.activeProfile?.id,
-                        activeProfileIds: self.profileManager.activeProfileIds
+                        activeProfileIds: self.profileManager.activeProfileIds,
+                        shownProviders: self.profileManager.shownProviders
                     )
                 }
 
