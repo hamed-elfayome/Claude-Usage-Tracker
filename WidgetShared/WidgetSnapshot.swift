@@ -149,7 +149,10 @@ extension WidgetSnapshot {
             return picked
         }
         if let providerID,
-           let providerActive = profiles.first(where: { $0.provider == providerID && $0.isActiveForProvider == true }) {
+           let providerActive = profiles.first(where: { $0.provider == providerID && $0.isActiveForProvider == true })
+            ?? profiles.first(where: { $0.provider == providerID }) {
+            // The active one, else any profile of the picked provider: never
+            // fall over to another provider while the picked one has entries.
             return providerActive
         }
         return profiles.first(where: \.isActive)

@@ -151,5 +151,8 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(WidgetSnapshot.focusProfile(in: all, profileID: nil, providerID: "codex")?.name, "Codex active")
         XCTAssertEqual(WidgetSnapshot.focusProfile(in: all, profileID: nil, providerID: nil)?.name, "Claude", "no pick: the app's active profile")
         XCTAssertEqual(WidgetSnapshot.focusProfile(in: all, profileID: UUID(), providerID: "future")?.name, "Claude", "stale picks fall back")
+
+        // The picked provider's active profile has no entry: stay on that provider
+        XCTAssertEqual(WidgetSnapshot.focusProfile(in: [claude, codexOld], profileID: nil, providerID: "codex")?.name, "Codex old")
     }
 }

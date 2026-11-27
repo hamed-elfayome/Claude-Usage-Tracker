@@ -110,6 +110,19 @@ class ProfileManager: ObservableObject {
            let legacy = profiles.first(where: { $0.id == legacyId }) {
             activeProfileIds[legacy.provider] = legacy.id
         }
+        // This build always writes the legacy id as the resolved activeProfile,
+        // so a legacy id that disagrees with the map was set by an older build
+        // (downgrade, switch, re-upgrade): adopt it, like that build's global switch.
+        if let legacyId = profileStore.loadActiveProfileId(),
+           let legacy = profiles.first(where: { $0.id == legacyId }),
+           activeProfileIds[legacy.provider] != legacyId,
+           dataStore.loadProviderProfilesMigrationCompleted() {
+            LoggingService.shared.log("ProfileManager: adopting the active profile an older version selected")
+            activeProfileIds[legacy.provider] = legacyId
+            profileStore.saveActiveProfileIds(activeProfileIds)
+            primaryProvider = legacy.provider
+            dataStore.savePrimaryProvider(legacy.provider)
+        }
         normalizeActiveProfileIds()
         applyProviderIconConfigs()
 
@@ -170,7 +183,7 @@ class ProfileManager: ObservableObject {
             autoStartSessionEnabled: copySettingsFrom?.autoStartSessionEnabled ?? false,
             checkOverageLimitEnabled: copySettingsFrom?.checkOverageLimitEnabled ?? true,
             notificationSettings: copySettingsFrom?.notificationSettings ?? NotificationSettings(),
-            isSelectedForDisplay: true
+            isSelectedForDisplay: false  // set by syncDisplaySelection below
         )
 
         profiles.append(newProfile)
@@ -188,6 +201,7 @@ class ProfileManager: ObservableObject {
                 dataStore.saveIconConfig(iconConfig, for: provider)
             }
         }
+        syncDisplaySelection()
 
         LoggingService.shared.log("Created new profile: \(newProfile.name)")
         return newProfile
@@ -248,11 +262,19 @@ class ProfileManager: ObservableObject {
             activeProfileIds.removeValue(forKey: provider)
             profileStore.saveActiveProfileIds(activeProfileIds)
             let wasPrimaryShown = activeProfile?.id == id
+            // Until the replacement is activated, resolve to it right away so
+            // nothing keeps pointing at the deleted profile.
+            refreshActiveProfile()
+            syncDisplaySelection()
             if let next = ProviderProfilesMigration.mostRecentlyUsed(profiles.filter { $0.provider == provider }) {
                 Task {
                     // The deleted profile is gone, so a dead login on `next` must not leave it
                     // as the active profile: activate anyway, without writing the snapshot.
-                    await activateProfile(next.id, cancelIfLoginExpired: false, setsPrimary: wasPrimaryShown)
+                    let switched = await activateProfile(next.id, cancelIfLoginExpired: false, setsPrimary: wasPrimaryShown)
+                    if !switched, profiles.contains(where: { $0.id == next.id }), activeProfileIds[provider] == nil {
+                        // Another switch held the lock: record the replacement without the CLI swap.
+                        setActiveProfileId(next.id, for: provider)
+                    }
                 }
             } else {
                 // The provider has no profiles left: drop its menu bar item and
@@ -266,6 +288,7 @@ class ProfileManager: ObservableObject {
                     setPrimaryProvider(other)
                 }
                 refreshActiveProfile()
+                syncDisplaySelection()
                 NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
             }
         }
@@ -319,7 +342,7 @@ class ProfileManager: ObservableObject {
         var changed = false
         for index in profiles.indices {
             let profile = profiles[index]
-            let selected = shownProviders.contains(profile.provider) && activeProfileIds[profile.provider] == profile.id
+            let selected = shownProviders.contains(profile.provider) && activeProfile(for: profile.provider)?.id == profile.id
             if profile.isSelectedForDisplay != selected {
                 profiles[index].isSelectedForDisplay = selected
                 changed = true
@@ -399,7 +422,7 @@ class ProfileManager: ObservableObject {
             do {
                 try cliSyncService.resyncBeforeSwitching(for: currentProfile.id)
                 // Reload profiles to get the updated data in memory
-                profiles = profileStore.loadProfiles()
+                reloadProfilesFromStore()
                 LoggingService.shared.log("✓ Re-synced current profile before switching")
             } catch {
                 LoggingService.shared.logError("Failed to re-sync current profile (non-fatal)", error: error)
@@ -407,7 +430,7 @@ class ProfileManager: ObservableObject {
         }
 
         // Reload profiles from disk to get latest data (including any resyncs from other profiles)
-        profiles = profileStore.loadProfiles()
+        reloadProfilesFromStore()
 
         // Get the updated target profile from the reloaded data
         guard let updatedProfile = profiles.first(where: { $0.id == id }) else {
@@ -439,7 +462,7 @@ class ProfileManager: ObservableObject {
                 LoggingService.shared.log("✓ Ensured fresh credentials before apply for: \(updatedProfile.name)")
                 _ = refreshed
                 // Reload so applyProfileCredentials picks up the refreshed token.
-                profiles = profileStore.loadProfiles()
+                reloadProfilesFromStore()
             } else if refreshRejected {
                 // #331: the token endpoint answered invalid_grant (the saved refresh token was
                 // consumed or has expired), so the snapshot is dead. Writing it would replace the
@@ -452,7 +475,7 @@ class ProfileManager: ObservableObject {
                     // The live login already is this account (the user ran /login with it): adopt it.
                     do {
                         try cliSyncService.syncToProfile(updatedProfile.id)
-                        profiles = profileStore.loadProfiles()
+                        reloadProfilesFromStore()
                         adopted = true
                         LoggingService.shared.log("✓ Adopted the live CLI login for '\(updatedProfile.name)' in place of its dead snapshot")
                     } catch {
@@ -489,7 +512,15 @@ class ProfileManager: ObservableObject {
         }
 
         // Update last used timestamp
-        var updated = updatedProfile
+        // Start from the reloaded copy: the CLI steps above may have rotated
+        // tokens or saved usage; the copy taken before them is stale.
+        guard var updated = profiles.first(where: { $0.id == id }) else {
+            // Deleted while the CLI work was awaited
+            LoggingService.shared.log("Profile disappeared during switch: \(id)")
+            switchingSemaphore = false
+            isSwitchingProfile = false
+            return false
+        }
         updated.lastUsedAt = Date()
 
         if let index = profiles.firstIndex(where: { $0.id == updatedProfile.id }) {
@@ -772,10 +803,18 @@ class ProfileManager: ObservableObject {
 
     // MARK: - Provider → profiles
 
+    /// Re-reads the profiles from disk and re-applies the provider icon
+    /// configs (which may live only in memory until the next save).
+    private func reloadProfilesFromStore() {
+        profiles = profileStore.loadProfiles()
+        applyProviderIconConfigs()
+    }
+
     /// The provider's active profile. A missing or stale id falls back to the
     /// provider's most recently used profile.
     func activeProfile(for provider: Provider) -> Profile? {
-        if let id = activeProfileIds[provider], let profile = profiles.first(where: { $0.id == id }) {
+        if let id = activeProfileIds[provider],
+           let profile = profiles.first(where: { $0.id == id && $0.provider == provider }) {
             return profile
         }
         return ProviderProfilesMigration.mostRecentlyUsed(profiles.filter { $0.provider == provider })
@@ -794,6 +833,45 @@ class ProfileManager: ObservableObject {
         primaryProvider = provider
         dataStore.savePrimaryProvider(provider)
         refreshActiveProfile()
+        syncDisplaySelection()
+    }
+
+    /// Moves a profile to another provider (the setup wizard does this for the
+    /// first profile) and carries the per-provider state with it.
+    func changeProvider(of profileId: UUID, to provider: Provider) {
+        guard let index = profiles.firstIndex(where: { $0.id == profileId }) else { return }
+        let old = profiles[index].provider
+        guard old != provider else { return }
+        profiles[index].provider = provider
+        profileStore.saveProfiles(profiles)
+
+        if activeProfileIds[old] == profileId {
+            activeProfileIds.removeValue(forKey: old)
+        }
+        if activeProfileIds[provider] == nil {
+            activeProfileIds[provider] = profileId
+        }
+        profileStore.saveActiveProfileIds(activeProfileIds)
+        if primaryProvider == old, profiles(for: old).isEmpty {
+            primaryProvider = provider
+            dataStore.savePrimaryProvider(provider)
+        }
+        if let i = shownProviders.firstIndex(of: old), profiles(for: old).isEmpty {
+            shownProviders[i] = provider
+        } else if !shownProviders.contains(provider) {
+            shownProviders.append(provider)
+        }
+        var seen = Set<Provider>()
+        shownProviders = shownProviders.filter { seen.insert($0).inserted }
+        dataStore.saveShownProviders(shownProviders)
+        if let config = dataStore.loadIconConfig(for: provider) {
+            profiles[index].iconConfig = config
+        } else {
+            dataStore.saveIconConfig(profiles[index].iconConfig, for: provider)
+        }
+        refreshActiveProfile()
+        syncDisplaySelection()
+        profileStore.saveProfiles(profiles)
     }
 
     private func setActiveProfileId(_ id: UUID, for provider: Provider) {
@@ -873,7 +951,7 @@ class ProfileManager: ObservableObject {
             try cliSyncService.syncToProfile(profileId)
 
             // Reload the profile to get updated credentials
-            profiles = profileStore.loadProfiles()
+            reloadProfilesFromStore()
 
             LoggingService.shared.log("ProfileManager: ✅ Successfully synced CLI credentials to default profile on first launch")
 

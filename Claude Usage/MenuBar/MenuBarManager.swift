@@ -762,7 +762,7 @@ class MenuBarManager: NSObject, ObservableObject {
             statusBarUIManager?.updateMultiProfileButtons(
                 profiles: profileManager.profiles,
                 config: config,
-                activeProfileId: profileManager.activeProfile?.id
+                activeProfileId: nil  // every item is an active profile: no underline
             )
         } else {
             // Single profile mode - use the standard update
@@ -1377,6 +1377,14 @@ class MenuBarManager: NSObject, ObservableObject {
                 let newUsage = try await usageResult
 
                 await MainActor.run {
+                    // The primary provider (or its active profile) changed while
+                    // fetching: the reading still belongs to the profile it was
+                    // fetched for, never to whatever is active now.
+                    guard self.profileManager.activeProfile?.id == profile.id else {
+                        self.profileManager.saveClaudeUsage(newUsage, for: profile.id)
+                        return
+                    }
+
                     // Check for resets before updating usage
                     if let profileId = currentProfileId {
                         self.checkAndRecordSessionReset(
@@ -1397,10 +1405,7 @@ class MenuBarManager: NSObject, ObservableObject {
 
                     self.usage = newUsage
 
-                    // Save to active profile instead of global DataStore
-                    if let profileId = self.profileManager.activeProfile?.id {
-                        self.profileManager.saveClaudeUsage(newUsage, for: profileId)
-                    }
+                    self.profileManager.saveClaudeUsage(newUsage, for: profile.id)
 
                     // The session icon is shown or hidden by the plan's limits, so
                     // rebuild the status items when the session limit appears or goes away
@@ -1513,11 +1518,10 @@ class MenuBarManager: NSObject, ObservableObject {
                             )
                         }
 
-                        self.apiUsage = newAPIUsage
-
-                        // Save to active profile instead of global DataStore
-                        if let profileId = self.profileManager.activeProfile?.id {
-                            self.profileManager.saveAPIUsage(newAPIUsage, for: profileId)
+                        // Always saved to the profile it was fetched for
+                        self.profileManager.saveAPIUsage(newAPIUsage, for: profile.id)
+                        if self.profileManager.activeProfile?.id == profile.id {
+                            self.apiUsage = newAPIUsage
                         }
                     }
                 } catch {

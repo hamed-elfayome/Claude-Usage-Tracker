@@ -242,4 +242,74 @@ final class ProfileManagerProviderTests: XCTestCase {
         XCTAssertEqual(manager.displayMode, .multi)
         XCTAssertEqual(Set(manager.getSelectedProfiles().map(\.id)), [claudeA.id, codex.id])
     }
+
+    // MARK: - Review fixes
+
+    func testChangingProviderCarriesPerProviderState() throws {
+        let first = profile("First", .anthropic)
+        try seed([first], active: first.id)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+
+        manager.changeProvider(of: first.id, to: .codex)
+        XCTAssertNil(manager.activeProfileIds[.anthropic])
+        XCTAssertEqual(manager.activeProfileIds[.codex], first.id)
+        XCTAssertEqual(manager.primaryProvider, .codex)
+        XCTAssertEqual(manager.shownProviders, [.codex])
+        XCTAssertEqual(manager.activeProfile?.id, first.id)
+        XCTAssertTrue(manager.profiles[0].isSelectedForDisplay)
+        XCTAssertNil(manager.activeProfile(for: .anthropic), "a stale id never resolves to another provider's profile")
+    }
+
+    func testLegacyIdChangedByOlderBuildIsAdopted() throws {
+        let a = profile("A", .anthropic, lastUsed: 9)
+        let b = profile("B", .anthropic, lastUsed: 1)
+        try seed([a, b], active: a.id)
+        let (first, _, _) = makeManager()
+        first.loadProfiles()
+        XCTAssertEqual(first.activeProfileIds[.anthropic], a.id)
+
+        // An older build switches globally to B, then this build runs again
+        defaults.set(b.id.uuidString, forKey: "activeProfileId")
+        let (second, _, _) = makeManager()
+        second.loadProfiles()
+        XCTAssertEqual(second.activeProfileIds[.anthropic], b.id)
+        XCTAssertEqual(second.activeProfile?.id, b.id)
+    }
+
+    func testNewSecondProfileIsNotSelectedForDisplay() throws {
+        try seed([profile("Claude", .anthropic)], active: nil)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        let second = manager.createProfile(name: "Claude 2", provider: .anthropic)
+        XCTAssertEqual(manager.profiles.first { $0.id == second.id }?.isSelectedForDisplay, false)
+    }
+
+    func testDeletingLastProfileOfOnlyShownProviderShowsTheNextOne() throws {
+        let claude = profile("Claude", .anthropic)
+        let codex = profile("Codex", .codex)
+        try seed([claude, codex], active: codex.id)
+        defaults.set(["codex"], forKey: "shownProviders")
+        defaults.set(true, forKey: "shownProvidersMigrationCompleted_v1")
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertFalse(manager.profiles.first { $0.id == claude.id }!.isSelectedForDisplay)
+
+        try manager.deleteProfile(codex.id)
+        XCTAssertEqual(manager.shownProviders, [.anthropic])
+        XCTAssertTrue(manager.profiles.first { $0.id == claude.id }!.isSelectedForDisplay)
+        XCTAssertEqual(manager.activeProfile?.id, claude.id)
+    }
+
+    func testDeletingActiveProfileNeverLeavesItResolved() throws {
+        let a = profile("A", .anthropic, lastUsed: 9)
+        let b = profile("B", .anthropic, lastUsed: 1)
+        try seed([a, b], active: a.id)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        try manager.deleteProfile(a.id)
+        // Synchronously, before the replacement activation runs
+        XCTAssertEqual(manager.activeProfile?.id, b.id)
+        XCTAssertTrue(manager.profiles.first { $0.id == b.id }!.isSelectedForDisplay)
+    }
 }
