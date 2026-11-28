@@ -20,9 +20,6 @@ final class StatusBarUIManager {
     // Current display mode
     private var isMultiProfileMode: Bool = false
 
-    /// Space on each side of a compact dot in multi-profile mode (#316).
-    private static let compactDotHorizontalMargin: CGFloat = 4
-
     private var appearanceObservers: [NSKeyValueObservation] = []
     private var buttonAppearanceObservers: [ObjectIdentifier: NSKeyValueObservation] = [:]
     private var appearanceTracker = MenuBarAppearanceTracker()
@@ -533,21 +530,14 @@ final class StatusBarUIManager {
             // AppKit skips the recursive variable-width solve.
             //
             // Crucially the length must stay CONSTANT across refreshes: *changing* a
-            // status item's length is itself the recursing op (the "PlusDelta"), so a
-            // per-pixel width jitter between updates (e.g. "5%" vs "45%") would still
-            // crash. Round the width up to a coarse grid so ordinary data changes never
-            // move the length, and only assign when it genuinely changes.
-            //
-            // The compact dot is the exception (#316): its image width comes from
-            // fixed constants, never from usage data, so it is already constant
-            // across refreshes. Rounding it up to the grid doubled the gap between
-            // dots; a fixed margin keeps the length constant without the padding.
-            let stableLength: CGFloat
-            if config.iconStyle == .compact {
-                stableLength = finalImage.size.width + Self.compactDotHorizontalMargin * 2
-            } else {
-                stableLength = ceil(finalImage.size.width / 32.0) * 32.0
-            }
+            // status item's length is itself the recursing op (the "PlusDelta"). Every
+            // multi-profile image therefore has a width that never depends on usage
+            // data (the percentage style reserves its widest text), so the length can
+            // simply be the image width. AppKit adds its standard 8pt on each side of
+            // a pinned length too, exactly as for a variable-length item; adding our
+            // own margin (or rounding up to a grid, as before) made these items about
+            // 1.5x as wide as their neighbours.
+            let stableLength = MenuBarItemLength.stable(imageWidth: finalImage.size.width)
             if abs(statusItem.length - stableLength) > 0.5 {
                 statusItem.length = stableLength
             }

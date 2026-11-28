@@ -1311,7 +1311,16 @@ final class MenuBarIconRenderer {
         let paceDotExtra: CGFloat = hasPaceDot ? 6 : 0  // gap(2) + dot(4)
         let labelHeight: CGFloat = profileName != nil ? 10 : 0
         let labelSpacing: CGFloat = profileName != nil ? 1 : 0
-        let totalWidth = max(textSize.width + 2 + paceDotExtra, profileName != nil ? CGFloat(String(profileName!.prefix(3)).count) * 6 + 4 : 0)
+        // The status item's length is pinned to this image's width and must not
+        // change between refreshes (macOS 26 crash, see StatusBarUIManager), so
+        // reserve the widest text ("100", monospaced digits) and the pace dot
+        // whenever it can appear, instead of measuring the current values.
+        let widestNumber = NSAttributedString(string: "100", attributes: [.font: font]).size().width
+        let separatorWidth = NSAttributedString(string: " · ", attributes: [.font: font]).size().width
+        let reservedTextWidth = weekPercentage != nil ? widestNumber * 2 + separatorWidth : widestNumber
+        let reservedPaceExtra: CGFloat = showPaceMarker ? 6 : 0
+        let totalWidth = ceil(max(max(textSize.width, reservedTextWidth) + 2 + max(paceDotExtra, reservedPaceExtra),
+                                  profileName != nil ? CGFloat(String(profileName!.prefix(3)).count) * 6 + 4 : 0))
         let totalHeight = textSize.height + labelSpacing + labelHeight
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
