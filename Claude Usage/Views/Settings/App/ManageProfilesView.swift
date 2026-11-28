@@ -370,13 +370,24 @@ struct ProfileRow: View {
     @State private var isEditing = false
     @State private var editedName: String = ""
     @State private var showingDeleteConfirmation = false
+    @State private var showingIconPicker = false
 
     var body: some View {
         HStack(spacing: 12) {
-            // Profile Icon
-            Image(systemName: profile.hasCliAccount ? "person.crop.circle.fill.badge.checkmark" : "person.crop.circle.fill")
-                .font(.system(size: 24))
-                .foregroundColor(profileManager.activeProfile?.id == profile.id ? .accentColor : .secondary)
+            // Profile icon: click to choose it
+            Button { showingIconPicker = true } label: {
+                profileIconBadge
+            }
+            .buttonStyle(.plain)
+            .help("Choose profile icon")
+            .popover(isPresented: $showingIconPicker, arrowEdge: .bottom) {
+                ProfileIconPicker(
+                    provider: profile.provider,
+                    profileName: profile.name,
+                    selection: profile.icon,
+                    onSelect: { saveProfileIcon($0) }
+                )
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 if isEditing {
@@ -493,6 +504,35 @@ struct ProfileRow: View {
         parts.append("\("profiles.created".localized) \(profile.createdAt.formatted(date: .abbreviated, time: .omitted))")
 
         return parts.joined(separator: " • ")
+    }
+
+    private var profileIconBadge: some View {
+        let isActive = profileManager.activeProfile?.id == profile.id
+        return ZStack {
+            Circle()
+                .fill((isActive ? Color.accentColor : Color.secondary).opacity(0.15))
+            ProfileBadgeView(profile: profile, glyphSize: 13, initialsFontSize: 10)
+                .foregroundColor(isActive ? .accentColor : .secondary)
+        }
+        .frame(width: 26, height: 26)
+        .overlay(alignment: .bottomTrailing) {
+            if profile.hasCliAccount {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 10))
+                    .foregroundColor(.accentColor)
+                    .background(Circle().fill(Color(nsColor: .windowBackgroundColor)))
+                    .offset(x: 3, y: 3)
+            }
+        }
+    }
+
+    private func saveProfileIcon(_ icon: ProfileIcon) {
+        showingIconPicker = false
+        guard icon != profile.icon else { return }
+        var updated = profile
+        updated.icon = icon
+        profileManager.updateProfile(updated)
+        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
     }
 
     private func saveProfileName() {

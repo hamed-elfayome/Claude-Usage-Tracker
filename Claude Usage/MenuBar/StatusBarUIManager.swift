@@ -460,7 +460,7 @@ final class StatusBarUIManager {
                         weekPercentage: showWeek ? weekDisplay : 0,
                         sessionStatus: sessionStatus,
                         weekStatus: weekStatus,
-                        profileInitial: String(profile.name.prefix(1)),
+                        profileGlyph: ProfileGlyph(profile: profile),
                         monochromeMode: useMonochrome,
                         isDarkMode: menuBarIsDark,
                         useSystemColor: false,
@@ -492,7 +492,7 @@ final class StatusBarUIManager {
                 image = renderer.createCompactDot(
                     percentage: sessionDisplay,
                     status: sessionStatus,
-                    profileInitial: config.showProfileLabel ? String(profile.name.prefix(1)) : nil,
+                    profileGlyph: config.showProfileLabel ? ProfileGlyph(profile: profile) : nil,
                     monochromeMode: useMonochrome,
                     isDarkMode: menuBarIsDark,
                     useSystemColor: false,

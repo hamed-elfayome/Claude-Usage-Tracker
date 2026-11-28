@@ -771,7 +771,7 @@ final class MenuBarIconRenderer {
     ///   - weekPercentage: Week usage percentage (0-100)
     ///   - sessionStatus: Status level for session (for coloring)
     ///   - weekStatus: Status level for week (for coloring)
-    ///   - profileInitial: Single character to display in center (e.g., "W" for Work)
+    ///   - profileGlyph: The profile's icon, drawn in the centre
     ///   - monochromeMode: If true, use foreground color for all elements
     ///   - isDarkMode: Whether the menu bar is in dark mode
     ///   - useSystemColor: If true, use system accent color instead of status colors
@@ -781,7 +781,7 @@ final class MenuBarIconRenderer {
         weekPercentage: Double,
         sessionStatus: UsageStatusLevel,
         weekStatus: UsageStatusLevel,
-        profileInitial: String,
+        profileGlyph: ProfileGlyph,
         monochromeMode: Bool,
         isDarkMode: Bool,
         useSystemColor: Bool = false,
@@ -897,17 +897,14 @@ final class MenuBarIconRenderer {
             drawPaceMarkerTick(tickPath, paceStatus: weekPaceStatus, showPaceMarker: showPaceMarker, isDarkMode: isDarkMode)
         }
 
-        // Profile initial in center
-        let initial = String(profileInitial.prefix(1)).uppercased()
-        let labelAttributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 8, weight: .bold),
-            .foregroundColor: textColor
-        ]
-        let labelString = initial as NSString
-        let labelSize = labelString.size(withAttributes: labelAttributes)
-        let labelX = center.x - labelSize.width / 2
-        let labelY = center.y - labelSize.height / 2
-        labelString.draw(at: NSPoint(x: labelX, y: labelY), withAttributes: labelAttributes)
+        // Profile glyph in center: inside the week ring when it is drawn
+        // (clear radius ~4.5pt), else inside the session ring (~8.5pt).
+        let glyphSide: CGFloat = showWeek ? 7 : 11
+        drawProfileGlyph(
+            profileGlyph,
+            in: NSRect(x: center.x - glyphSide / 2, y: center.y - glyphSide / 2, width: glyphSide, height: glyphSide),
+            color: textColor
+        )
 
         return image
     }
@@ -1160,7 +1157,7 @@ final class MenuBarIconRenderer {
     func createCompactDot(
         percentage: Double,
         status: UsageStatusLevel,
-        profileInitial: String?,
+        profileGlyph: ProfileGlyph?,
         monochromeMode: Bool,
         isDarkMode: Bool,
         useSystemColor: Bool = false,
@@ -1168,8 +1165,8 @@ final class MenuBarIconRenderer {
         showPaceMarker: Bool = false
     ) -> NSImage {
         let dotSize: CGFloat = 10
-        let labelHeight: CGFloat = profileInitial != nil ? 10 : 0
-        let spacing: CGFloat = profileInitial != nil ? 1 : 0
+        let labelHeight: CGFloat = profileGlyph != nil ? 10 : 0
+        let spacing: CGFloat = profileGlyph != nil ? 1 : 0
         let hasPaceDot = showPaceMarker && paceStatus != nil
         let paceDotExtra: CGFloat = hasPaceDot ? 6 : 0  // gap(2) + dot(4)
 
@@ -1206,16 +1203,13 @@ final class MenuBarIconRenderer {
             paceDotPath.fill()
         }
 
-        // Profile initial (if shown)
-        if let initial = profileInitial {
-            let labelAttributes: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 8, weight: .bold),
-                .foregroundColor: foregroundColor.withAlphaComponent(0.85)
-            ]
-            let labelString = initial.uppercased() as NSString
-            let labelSize = labelString.size(withAttributes: labelAttributes)
-            let labelX = (totalWidth - labelSize.width) / 2
-            labelString.draw(at: NSPoint(x: labelX, y: 0), withAttributes: labelAttributes)
+        // Profile glyph under the dot (if shown)
+        if let glyph = profileGlyph {
+            drawProfileGlyph(
+                glyph,
+                in: NSRect(x: (totalWidth - 8) / 2, y: 1, width: 8, height: 8),
+                color: foregroundColor.withAlphaComponent(0.85)
+            )
         }
 
         return image

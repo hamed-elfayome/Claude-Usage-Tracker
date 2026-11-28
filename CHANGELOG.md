@@ -5,6 +5,13 @@ All notable changes to Claude Usage Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Profile icons**: each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: the provider logo (new default), its initial letter, or one of 14 symbols. Click the icon in Manage Profiles to change it.
+- **Provider logos**: the Claude and OpenAI marks now ship in the app instead of SF Symbol stand-ins.
+
 ## [3.4.0] - 2026-11-13
 
 ### Added
