@@ -444,6 +444,15 @@ struct SmartHeader: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
+                // Provider, so the popover never relies on profile names to
+                // say whose usage this is
+                HStack(spacing: 4) {
+                    ProviderLogoView(provider: headerProvider, size: 10)
+                    Text(headerProvider.descriptor.displayName)
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .foregroundColor(.secondary)
+
                 ProfileSwitcherCompact(provider: headerProvider, onManageProfiles: onManageProfiles)
 
                 // Status (only for providers with a status page)
