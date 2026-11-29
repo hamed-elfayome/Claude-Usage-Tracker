@@ -61,5 +61,6 @@ Choose **Google Antigravity** as the provider to track Antigravity quota.
 - `agy` has one Google login, so every Antigravity profile shows that same account. Several Antigravity profiles share one `agy` call per refresh.
 - `agy` is found in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` or your login shell's `PATH`. Set `AGY_BIN` to point at a different binary.
 - Antigravity has no status page the app can read, so the popover shows no service status for these profiles.
+- The Antigravity logo is the mark from Google's [antigravity.google](https://antigravity.google) site icon, drawn in one colour. It is Google's trademark and only identifies the service.
 
 Adding another provider is documented in [ADDING_A_PROVIDER.md](ADDING_A_PROVIDER.md).
