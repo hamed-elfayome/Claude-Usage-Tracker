@@ -252,12 +252,9 @@ struct ProfileSwitcherCompact: View {
             menu
         } else if switching.allowsMultipleProfiles {
             // One profile: no switching, but offer to add another.
-            Menu {
+            alignedMenu {
                 addProfileButton
-            } label: { label }
-            .menuStyle(.borderlessButton)
-            .buttonStyle(.plain)
-            .focusEffectDisabledCompat()
+            }
         } else {
             label
         }
@@ -281,8 +278,25 @@ struct ProfileSwitcherCompact: View {
         }
     }
 
+    /// A borderless Menu draws its label as a pop-up button title, inset 3pt
+    /// from the leading edge, so a dropdown name sat right of the provider
+    /// line above it. Give the Menu an empty (hidden) title and draw the name
+    /// as plain text on top: it lines up exactly like the non-menu label, and
+    /// the whole row (with the Menu's chevron) still opens the menu.
+    private func alignedMenu<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ZStack(alignment: .leading) {
+            Menu(content: content) { label.hidden() }
+                .menuStyle(.borderlessButton)
+                .buttonStyle(.plain)
+                // The popover window can hand this Menu first-responder status on open,
+                // which draws an accent-colored focus ring around the header label.
+                .focusEffectDisabledCompat()
+            label.allowsHitTesting(false)
+        }
+    }
+
     private var menu: some View {
-        Menu {
+        alignedMenu {
             ForEach(providerProfiles) { profile in
                 Button(action: {
                     Task {
@@ -326,12 +340,7 @@ struct ProfileSwitcherCompact: View {
             Divider()
 
             addProfileButton
-        } label: { label }
-        .menuStyle(.borderlessButton)
-        .buttonStyle(.plain)
-        // The popover window can hand this Menu first-responder status on open,
-        // which draws an accent-colored focus ring around the header label.
-        .focusEffectDisabledCompat()
+        }
     }
 }
 
