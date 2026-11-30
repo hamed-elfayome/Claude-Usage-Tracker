@@ -547,6 +547,25 @@
 "profiles.name_label" = "プロファイル名（オプション）";
 "profiles.name_placeholder" = "ランダムな名前の場合は空白のまま";
 "profiles.name_hint" = "空白のままにすると、楽しいランダムな名前が生成されます！";
+"profile_icon.title" = "プロファイルアイコン";
+"profile_icon.hint" = "メニューバーの円とポップオーバーに表示されます。";
+"profile_icon.choose" = "プロファイルアイコンを選択";
+"profile_icon.initial" = "頭文字";
+"profile_icon.logo" = "%@ ロゴ";
+"profile_icon.symbol.work" = "仕事";
+"profile_icon.symbol.home" = "自宅";
+"profile_icon.symbol.leisure" = "レジャー";
+"profile_icon.symbol.study" = "勉強";
+"profile_icon.symbol.school" = "学校";
+"profile_icon.symbol.sideProject" = "サイドプロジェクト";
+"profile_icon.symbol.personal" = "個人";
+"profile_icon.symbol.favourite" = "お気に入り";
+"profile_icon.symbol.fast" = "高速";
+"profile_icon.symbol.nature" = "自然";
+"profile_icon.symbol.travel" = "旅行";
+"profile_icon.symbol.team" = "チーム";
+"profile_icon.symbol.client" = "クライアント";
+"profile_icon.symbol.code" = "コード";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

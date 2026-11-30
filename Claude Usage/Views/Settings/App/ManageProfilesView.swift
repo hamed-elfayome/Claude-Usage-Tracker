@@ -379,7 +379,7 @@ struct ProfileRow: View {
                 profileIconBadge
             }
             .buttonStyle(.plain)
-            .help("Choose profile icon")
+            .help("profile_icon.choose".localized)
             .popover(isPresented: $showingIconPicker, arrowEdge: .bottom) {
                 ProfileIconPicker(
                     provider: profile.provider,

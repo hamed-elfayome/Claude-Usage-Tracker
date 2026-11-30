@@ -76,6 +76,13 @@ final class ProfileIconTests: XCTestCase {
         }
     }
 
+    func testEverySymbolHasALocalisedLabel() {
+        for symbol in ProfileIconSymbol.allCases {
+            XCTAssertFalse(symbol.label.hasPrefix("profile_icon."), "\(symbol.rawValue) has no Localizable.strings entry")
+        }
+        XCTAssertFalse("profile_icon.logo".localized(with: "Claude").hasPrefix("profile_icon."))
+    }
+
     func testEveryProviderLogoResolves() {
         for provider in Provider.allCases {
             XCTAssertNotNil(ProfileIconImage.providerLogo(for: provider), "\(provider) has no logo")

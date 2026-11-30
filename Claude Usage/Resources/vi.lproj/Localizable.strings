@@ -525,6 +525,25 @@
 "profiles.name_label" = "Tên hồ sơ (tuỳ chọn)";
 "profiles.name_placeholder" = "Để trống để dùng tên ngẫu nhiên";
 "profiles.name_hint" = "Nếu để trống, một tên ngẫu nhiên thú vị sẽ được tạo ra!";
+"profile_icon.title" = "Biểu tượng hồ sơ";
+"profile_icon.hint" = "Hiển thị trong vòng tròn trên thanh menu và trong cửa sổ bật lên.";
+"profile_icon.choose" = "Chọn biểu tượng hồ sơ";
+"profile_icon.initial" = "Chữ cái đầu";
+"profile_icon.logo" = "Logo %@";
+"profile_icon.symbol.work" = "Công việc";
+"profile_icon.symbol.home" = "Nhà";
+"profile_icon.symbol.leisure" = "Giải trí";
+"profile_icon.symbol.study" = "Học tập";
+"profile_icon.symbol.school" = "Trường học";
+"profile_icon.symbol.sideProject" = "Dự án phụ";
+"profile_icon.symbol.personal" = "Cá nhân";
+"profile_icon.symbol.favourite" = "Yêu thích";
+"profile_icon.symbol.fast" = "Nhanh";
+"profile_icon.symbol.nature" = "Thiên nhiên";
+"profile_icon.symbol.travel" = "Du lịch";
+"profile_icon.symbol.team" = "Nhóm";
+"profile_icon.symbol.client" = "Khách hàng";
+"profile_icon.symbol.code" = "Mã";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

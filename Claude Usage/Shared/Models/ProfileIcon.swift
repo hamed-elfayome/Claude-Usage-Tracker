@@ -80,23 +80,9 @@ enum ProfileIconSymbol: String, CaseIterable {
         }
     }
 
-    /// Short English label used as the picker tooltip.
+    /// Localised name shown as the picker tooltip
+    /// (`profile_icon.symbol.<raw>` in Localizable.strings).
     var label: String {
-        switch self {
-        case .work: return "Work"
-        case .home: return "Home"
-        case .leisure: return "Leisure"
-        case .study: return "Study"
-        case .school: return "School"
-        case .sideProject: return "Side project"
-        case .personal: return "Personal"
-        case .favourite: return "Favourite"
-        case .fast: return "Fast"
-        case .nature: return "Nature"
-        case .travel: return "Travel"
-        case .team: return "Team"
-        case .client: return "Client"
-        case .code: return "Code"
-        }
+        "profile_icon.symbol.\(rawValue)".localized
     }
 }

@@ -18,7 +18,7 @@ struct ProfileIconPicker: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Profile icon")
+            Text("profile_icon.title".localized)
                 .font(.system(size: 12, weight: .semibold))
 
             LazyVGrid(columns: columns, spacing: 6) {
@@ -33,7 +33,7 @@ struct ProfileIconPicker: View {
                 }
             }
 
-            Text("Shown in the menu bar circle and the popover.")
+            Text("profile_icon.hint".localized)
                 .font(.system(size: 10))
                 .foregroundColor(.secondary)
         }
@@ -52,8 +52,8 @@ private struct ProfileIconCell: View {
 
     private var label: String {
         switch icon {
-        case .providerLogo: return "\(ProviderRegistry.descriptor(for: provider).displayName) logo"
-        case .initial: return "Initial letter"
+        case .providerLogo: return "profile_icon.logo".localized(with: ProviderRegistry.descriptor(for: provider).displayName)
+        case .initial: return "profile_icon.initial".localized
         case .symbol(let s): return s.label
         }
     }
