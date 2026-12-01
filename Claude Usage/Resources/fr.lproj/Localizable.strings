@@ -950,6 +950,22 @@
 "popover.overage_balance" = "Solde";
 "popover.no_limits_reported" = "Ce forfait ne communique aucune limite d'utilisation ; il n'y a donc rien à suivre ici.";
 
+"working_time.title" = "Horaires de travail";
+"working_time.description" = "Base le rythme et les prévisions d’épuisement sur vos jours et horaires de travail.";
+"working_time.days" = "Jours travaillés";
+"working_time.start" = "Début";
+"working_time.end" = "Fin";
+"working_time.end_of_day" = "Fin de journée";
+"appearance.exclude_weekends_superseded" = "Les horaires de travail remplacent l’exclusion des week-ends lorsqu’ils sont activés.";
+"metric.limiting_name" = "Quota limitant";
+"metric.limiting_description" = "Affiche le quota le plus susceptible de limiter votre travail, avec une prévision d’épuisement.";
+"popover.limiting.exhausted" = "Quota épuisé";
+"popover.limiting.predicted" = "Épuisement prévu";
+"popover.limiting.no_forecast" = "Aucun épuisement prévu avant la réinitialisation";
+"popover.limiting.reset_unavailable" = "Heure de réinitialisation indisponible ; aucune prévision d’épuisement";
+"popover.limiting.pacing_unavailable" = "Données de rythme indisponibles ; aucune prévision d’épuisement";
+"popover.limiting.reset_pending" = "En attente de données de réinitialisation actualisées";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Ce mois-ci";
 

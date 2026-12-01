@@ -968,6 +968,22 @@
 "popover.overage_balance" = "موجودی";
 "popover.no_limits_reported" = "این طرح هیچ سقف مصرفی گزارش نمی‌کند، بنابراین چیزی برای نمایش در اینجا وجود ندارد.";
 
+"working_time.title" = "ساعت کاری";
+"working_time.description" = "محاسبهٔ سرعت مصرف و پیش‌بینی اتمام سهمیه بر اساس روزها و ساعت کاری شما.";
+"working_time.days" = "روزهای کاری";
+"working_time.start" = "شروع";
+"working_time.end" = "پایان";
+"working_time.end_of_day" = "پایان روز";
+"appearance.exclude_weekends_superseded" = "هنگام فعال بودن ساعت کاری، این گزینه جای حذف آخر هفته را می‌گیرد.";
+"metric.limiting_name" = "سهمیهٔ محدودکننده";
+"metric.limiting_description" = "نمایش سهمیه‌ای که احتمالاً زودتر کار شما را محدود می‌کند، همراه با پیش‌بینی زمان اتمام آن.";
+"popover.limiting.exhausted" = "سهمیه تمام شده";
+"popover.limiting.predicted" = "پیش‌بینی اتمام سهمیه";
+"popover.limiting.no_forecast" = "اتمام سهمیه پیش از بازنشانی پیش‌بینی نمی‌شود";
+"popover.limiting.reset_unavailable" = "زمان بازنشانی در دسترس نیست؛ پیش‌بینی اتمام ممکن نیست";
+"popover.limiting.pacing_unavailable" = "دادهٔ سرعت مصرف در دسترس نیست؛ پیش‌بینی اتمام ممکن نیست";
+"popover.limiting.reset_pending" = "در انتظار دریافت اطلاعات به‌روز بازنشانی";
+
 // MARK: - Setup Wizard CLI Detection
 "setup.cli_detecting" = "در حال بررسی اعتبارنامه‌های CLI…";
 "setup.cli_detected.title" = "ابزار CLI شناسایی شد!";

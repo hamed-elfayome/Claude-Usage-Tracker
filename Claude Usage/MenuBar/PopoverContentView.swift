@@ -127,25 +127,62 @@ struct PopoverContentView: View {
         return manager.apiUsage
     }
 
+    private var viewingProfile: Profile? {
+        manager.clickedProfileId.flatMap { id in
+            profileManager.profiles.first(where: { $0.id == id })
+        } ?? profileManager.activeProfile
+    }
+
     /// Provider of the profile being viewed (clicked profile in multi-profile
     /// mode, else the active profile).
     private var displayProvider: Provider {
-        let viewingProfile = manager.clickedProfileId.flatMap { id in
-            profileManager.profiles.first(where: { $0.id == id })
-        } ?? profileManager.activeProfile
-        return viewingProfile?.provider ?? .anthropic
+        viewingProfile?.provider ?? .anthropic
     }
 
     /// Monthly spend target of the profile being viewed (clicked profile in
     /// multi-profile mode, else the active profile).
     private var displayMonthlySpendLimitCents: Double? {
-        let viewingProfile = manager.clickedProfileId.flatMap { id in
-            profileManager.profiles.first(where: { $0.id == id })
-        } ?? profileManager.activeProfile
-        return viewingProfile?.monthlySpendLimitCents
+        viewingProfile?.monthlySpendLimitCents
+    }
+
+    private var displayedActualUsage: ClaudeUsage? {
+        if profileManager.displayMode == .multi {
+            return viewingProfile?.claudeUsage
+        }
+        return profileManager.activeProfile?.claudeUsage
+    }
+
+    private var displayWorkingTimeSchedule: WorkingTimeSchedule? {
+        if profileManager.displayMode == .multi {
+            return profileManager.multiProfileConfig.workingTimeSchedule.active
+        }
+        return profileManager.activeProfile?.iconConfig.workingTimeSchedule.active
+    }
+
+    private var displayExcludeWeekends: Bool {
+        if profileManager.displayMode == .multi {
+            return profileManager.multiProfileConfig.excludeWeekendsFromWeeklyPace
+        }
+        return profileManager.activeProfile?.iconConfig.excludeWeekendsFromWeeklyPace ?? false
+    }
+
+    private var showLimitingQuota: Bool {
+        viewingProfile?.iconConfig.config(for: .limiting)?.isEnabled == true
+    }
+
+    private var limitingQuotaAssessment: QuotaAssessment? {
+        guard showLimitingQuota else { return nil }
+        return LimitingQuotaEvaluator.select(
+            usage: displayedActualUsage,
+            workingTimeSchedule: displayWorkingTimeSchedule,
+            excludeWeekends: displayExcludeWeekends
+        )
     }
 
     var body: some View {
+        let workingTimeSchedule = displayWorkingTimeSchedule
+        let limitingAssessment = limitingQuotaAssessment
+
         VStack(alignment: .leading, spacing: 0) {
             // Header
             SmartHeader(
@@ -255,8 +292,16 @@ struct PopoverContentView: View {
                 usage: displayUsage,
                 apiUsage: displayAPIUsage,
                 provider: displayProvider,
-                monthlySpendLimitCents: displayMonthlySpendLimitCents
+                monthlySpendLimitCents: displayMonthlySpendLimitCents,
+                workingTimeSchedule: workingTimeSchedule,
+                limitingQuotaKind: limitingAssessment?.candidate.kind
             )
+
+            if let limitingAssessment {
+                LimitingQuotaSummaryView(assessment: limitingAssessment)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 8)
+            }
 
             // Contextual Insights
             if showInsights {
@@ -888,6 +933,8 @@ struct SmartUsageDashboard: View {
     let apiUsage: APIUsage?
     var provider: Provider = .anthropic
     var monthlySpendLimitCents: Double? = nil
+    var workingTimeSchedule: WorkingTimeSchedule? = nil
+    var limitingQuotaKind: LimitingQuotaCandidate.Kind? = nil
     @StateObject private var profileManager = ProfileManager.shared
     private var capabilities: ProviderCapabilities {
         provider.descriptor.capabilities
@@ -946,6 +993,8 @@ struct SmartUsageDashboard: View {
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .session,
                     timeDisplay: timeDisplay
                 )
             }
@@ -958,7 +1007,13 @@ struct SmartUsageDashboard: View {
                     usedPercentage: usage.designWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.designWeeklyResetTime,
-                    periodDuration: nil,
+                    periodDuration: workingTimeSchedule == nil ? nil : Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .design,
                     timeDisplay: timeDisplay
                 )
             }
@@ -978,6 +1033,8 @@ struct SmartUsageDashboard: View {
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,
                     excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .allModels,
                     timeDisplay: timeDisplay
                 )
             } else if !usage.hasSessionLimit {
@@ -997,7 +1054,13 @@ struct SmartUsageDashboard: View {
                     usedPercentage: usage.fableWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.fableWeeklyResetTime,
-                    periodDuration: nil,
+                    periodDuration: workingTimeSchedule == nil ? nil : Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .fable,
                     timeDisplay: timeDisplay
                 )
             }
@@ -1009,8 +1072,15 @@ struct SmartUsageDashboard: View {
                     subtitle: nil,
                     usedPercentage: usage.opusWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
-                    resetTime: nil,
-                    periodDuration: nil
+                    resetTime: workingTimeSchedule == nil ? nil : usage.opusWeeklyResetTime,
+                    periodDuration: workingTimeSchedule == nil ? nil : Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .opus,
+                    timeDisplay: timeDisplay
                 )
             }
 
@@ -1021,7 +1091,13 @@ struct SmartUsageDashboard: View {
                     usedPercentage: usage.sonnetWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.sonnetWeeklyResetTime,
-                    periodDuration: nil,
+                    periodDuration: workingTimeSchedule == nil ? nil : Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .sonnet,
                     timeDisplay: timeDisplay
                 )
             }
@@ -1120,6 +1196,8 @@ struct UsageRow: View {
     var showPaceMarker: Bool = true
     var usePaceColoring: Bool = true
     var excludeWeekends: Bool = false
+    var workingTimeSchedule: WorkingTimeSchedule? = nil
+    var isLimitingQuota: Bool = false
     var timeDisplay: PopoverTimeDisplay = .resetTime
 
     private var displayPercentage: Double {
@@ -1142,7 +1220,8 @@ struct UsageRow: View {
             resetTime: resetTime,
             duration: periodDuration ?? 0,
             showRemaining: false,
-            excludingWeekends: excludeWeekends
+            excludingWeekends: excludeWeekends,
+            workingTimeSchedule: workingTimeSchedule
         )
     }
 
@@ -1185,6 +1264,13 @@ struct UsageRow: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
+                        if isLimitingQuota {
+                            Image(systemName: "speedometer")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundColor(.accentColor)
+                                .accessibilityHidden(true)
+                        }
+
                         Text(title)
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.primary)
@@ -1257,7 +1343,10 @@ struct UsageRow: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5)
+                .strokeBorder(
+                    isLimitingQuota ? Color.accentColor.opacity(0.55) : Color.primary.opacity(0.1),
+                    lineWidth: isLimitingQuota ? 1 : 0.5
+                )
         )
     }
 
@@ -1269,6 +1358,131 @@ struct UsageRow: View {
             return "menubar.resets_in".localized(with: reset.timeRemainingString())
         case .both:
             return "menubar.resets_both".localized(with: reset.timeRemainingString(), reset.resetTimeString())
+        }
+    }
+}
+
+enum LimitingQuotaPopoverFormatter {
+    static func quotaName(for kind: LimitingQuotaCandidate.Kind) -> String {
+        switch kind {
+        case .session: return "menubar.session_usage".localized
+        case .allModels: return "menubar.all_models".localized
+        case .opus: return "menubar.opus_usage".localized
+        case .sonnet: return "menubar.sonnet_usage".localized
+        case .design: return "menubar.design_usage".localized
+        case .fable: return "menubar.fable_usage".localized
+        }
+    }
+
+    static func statusText(for assessment: QuotaAssessment) -> String? {
+        switch assessment.state {
+        case .exhausted:
+            return "popover.limiting.exhausted".localized
+        case .predictedExhaustion:
+            return "popover.limiting.predicted".localized
+        case .noForecast:
+            switch assessment.noForecastReason {
+            case .missingReset:
+                return "popover.limiting.reset_unavailable".localized
+            case .pacingUnavailable, .noElapsedPacedTime, .noRemainingPacedTime:
+                return "popover.limiting.pacing_unavailable".localized
+            case .zeroUsage, .exhaustionAtReset, .notExhaustedBeforeReset, .none:
+                if let projection = assessment.projectedAtReset, projection.isFinite, projection >= 0 {
+                    return "popover.limiting.no_forecast".localized
+                }
+                return "popover.limiting.pacing_unavailable".localized
+            }
+        case .resetPending:
+            return "popover.limiting.reset_pending".localized
+        case .unavailable:
+            return nil
+        }
+    }
+
+    static func detailText(for assessment: QuotaAssessment, now: Date = Date()) -> String? {
+        switch assessment.state {
+        case .exhausted:
+            guard let reset = assessment.candidate.resetTime else { return nil }
+            return "menubar.resets_time".localized(with: reset.resetTimeString(from: now))
+        case let .predictedExhaustion(date):
+            return date.resetTimeString(from: now)
+        case .noForecast, .resetPending, .unavailable:
+            return nil
+        }
+    }
+}
+
+struct LimitingQuotaSummaryView: View {
+    let assessment: QuotaAssessment
+
+    private var statusColor: Color {
+        switch assessment.state {
+        case .exhausted: return .red
+        case .predictedExhaustion: return .orange
+        case .noForecast:
+            return assessment.projectedAtReset == nil ? .secondary : .adaptiveGreen
+        case .resetPending, .unavailable: return .secondary
+        }
+    }
+
+    private var iconName: String {
+        switch assessment.state {
+        case .exhausted: return "exclamationmark.circle.fill"
+        case .predictedExhaustion: return "clock.badge.exclamationmark"
+        case .noForecast: return "checkmark.circle.fill"
+        case .resetPending, .unavailable: return "arrow.clockwise"
+        }
+    }
+
+    var body: some View {
+        if let statusText = LimitingQuotaPopoverFormatter.statusText(for: assessment) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: iconName)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(statusColor)
+                    .padding(.top, 1)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 5) {
+                        Text(LimitingQuotaPopoverFormatter.quotaName(for: assessment.candidate.kind))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+
+                        Text("metric.limiting_name".localized)
+                            .font(.system(size: 8, weight: .medium))
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(Color.primary.opacity(0.07)))
+                            .lineLimit(1)
+                    }
+
+                    Text(statusText)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundColor(statusColor)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if let detailText = LimitingQuotaPopoverFormatter.detailText(for: assessment) {
+                        Text(detailText)
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(statusColor.opacity(0.07))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(statusColor.opacity(0.2), lineWidth: 0.5)
+                    )
+            )
         }
     }
 }

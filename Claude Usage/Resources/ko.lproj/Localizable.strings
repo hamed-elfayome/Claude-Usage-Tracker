@@ -983,6 +983,22 @@
 "popover.overage_balance" = "잔액";
 "popover.no_limits_reported" = "이 요금제는 사용량 한도를 보고하지 않아 여기에 표시할 내용이 없습니다.";
 
+"working_time.title" = "근무 시간";
+"working_time.description" = "근무일과 근무 시간을 기준으로 사용 속도와 한도 소진 예측을 계산합니다.";
+"working_time.days" = "근무일";
+"working_time.start" = "시작";
+"working_time.end" = "종료";
+"working_time.end_of_day" = "하루 종료";
+"appearance.exclude_weekends_superseded" = "근무 시간이 활성화되면 주말 제외 대신 근무 시간이 적용됩니다.";
+"metric.limiting_name" = "제한 쿼터";
+"metric.limiting_description" = "작업을 가장 먼저 제한할 가능성이 있는 쿼터와 예상 소진 시점을 표시합니다.";
+"popover.limiting.exhausted" = "쿼터 소진됨";
+"popover.limiting.predicted" = "예상 쿼터 소진";
+"popover.limiting.no_forecast" = "초기화 전 쿼터 소진이 예상되지 않음";
+"popover.limiting.reset_unavailable" = "초기화 시간이 없어 소진을 예측할 수 없음";
+"popover.limiting.pacing_unavailable" = "사용 속도 데이터가 없어 소진을 예측할 수 없음";
+"popover.limiting.reset_pending" = "업데이트된 초기화 정보를 기다리는 중";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "이번 달";
 

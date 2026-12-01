@@ -50,6 +50,105 @@ final class MenuBarIconConfigTests: XCTestCase {
         XCTAssertFalse(decodedMultiProfileConfig.excludeWeekendsFromWeeklyPace)
     }
 
+    // MARK: - Working Time Schedule
+
+    func testWorkingTimeScheduleIsOffAndUsesDefaultHoursByDefault() {
+        let expected = WorkingTimeSchedule()
+        XCTAssertEqual(MenuBarIconConfiguration.default.workingTimeSchedule, expected)
+        XCTAssertEqual(MultiProfileDisplayConfig.default.workingTimeSchedule, expected)
+        XCTAssertNil(MenuBarIconConfiguration.default.workingTimeSchedule.active)
+        XCTAssertNil(MultiProfileDisplayConfig.default.workingTimeSchedule.active)
+    }
+
+    func testWorkingTimeScheduleSurvivesEncodeDecode() throws {
+        let schedule = WorkingTimeSchedule(
+            isEnabled: true,
+            workingDays: [2, 4, 6],
+            startMinute: 540,
+            endMinute: 1020
+        )
+        var config = MenuBarIconConfiguration.default
+        config.workingTimeSchedule = schedule
+        var multiProfileConfig = MultiProfileDisplayConfig.default
+        multiProfileConfig.workingTimeSchedule = schedule
+
+        XCTAssertEqual(try JSONDecoder().decode(
+            MenuBarIconConfiguration.self,
+            from: JSONEncoder().encode(config)
+        ), config)
+        XCTAssertEqual(try JSONDecoder().decode(
+            MultiProfileDisplayConfig.self,
+            from: JSONEncoder().encode(multiProfileConfig)
+        ), multiProfileConfig)
+    }
+
+    func testDecodesSettingsSavedBeforeWorkingTimeScheduleExisted() throws {
+        var original = MenuBarIconConfiguration.default
+        original.excludeWeekendsFromWeeklyPace = true
+        original.colorMode = .singleColor
+        let legacyConfig = try removingKey(
+            "workingTimeSchedule",
+            from: JSONEncoder().encode(original)
+        )
+        let decodedConfig = try JSONDecoder().decode(MenuBarIconConfiguration.self, from: legacyConfig)
+        XCTAssertEqual(decodedConfig.workingTimeSchedule, WorkingTimeSchedule())
+        XCTAssertTrue(decodedConfig.excludeWeekendsFromWeeklyPace)
+        XCTAssertEqual(decodedConfig.colorMode, .singleColor)
+        XCTAssertEqual(decodedConfig.metrics, original.metrics)
+
+        var originalMultiProfile = MultiProfileDisplayConfig.default
+        originalMultiProfile.excludeWeekendsFromWeeklyPace = true
+        originalMultiProfile.showActiveProfileIndicator = true
+        let legacyMultiProfile = try removingKey(
+            "workingTimeSchedule",
+            from: JSONEncoder().encode(originalMultiProfile)
+        )
+        let decodedMultiProfile = try JSONDecoder().decode(
+            MultiProfileDisplayConfig.self,
+            from: legacyMultiProfile
+        )
+        XCTAssertEqual(decodedMultiProfile.workingTimeSchedule, WorkingTimeSchedule())
+        XCTAssertTrue(decodedMultiProfile.excludeWeekendsFromWeeklyPace)
+        XCTAssertTrue(decodedMultiProfile.showActiveProfileIndicator)
+    }
+
+    func testDecodesLegacySettingsWithoutScheduleOrLimitingMetric() throws {
+        var original = MenuBarIconConfiguration.default
+        original.excludeWeekendsFromWeeklyPace = true
+        if let sessionIndex = original.metrics.firstIndex(where: { $0.metricType == .session }) {
+            original.metrics[sessionIndex].iconStyle = .percentageOnly
+        }
+        if let weekIndex = original.metrics.firstIndex(where: { $0.metricType == .week }) {
+            original.metrics[weekIndex].isEnabled = true
+            original.metrics[weekIndex].weekDisplayMode = .tokens
+        }
+
+        var object = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(original)) as? [String: Any])
+        XCTAssertNotNil(object.removeValue(forKey: "workingTimeSchedule"))
+        var legacyMetrics = try XCTUnwrap(object["metrics"] as? [[String: Any]])
+        legacyMetrics.removeAll { $0["metricType"] as? String == MenuBarMetricType.limiting.rawValue }
+        object["metrics"] = legacyMetrics
+        let legacyConfig = try JSONSerialization.data(withJSONObject: object)
+
+        let legacyObject = try XCTUnwrap(JSONSerialization.jsonObject(with: legacyConfig) as? [String: Any])
+        XCTAssertNil(legacyObject["workingTimeSchedule"])
+        XCTAssertFalse(try XCTUnwrap(legacyObject["metrics"] as? [[String: Any]]).contains {
+            $0["metricType"] as? String == MenuBarMetricType.limiting.rawValue
+        })
+
+        let decoded = try JSONDecoder().decode(MenuBarIconConfiguration.self, from: legacyConfig)
+        let expectedExistingMetrics = original.metrics.filter { $0.metricType != .limiting }
+        XCTAssertEqual(decoded.metrics, expectedExistingMetrics + [.limitingDefault])
+        XCTAssertEqual(decoded.metrics.filter { $0.metricType == .limiting }.count, 1)
+        XCTAssertEqual(decoded.config(for: .limiting), .limitingDefault)
+        XCTAssertFalse(try XCTUnwrap(decoded.config(for: .limiting)).isEnabled)
+        XCTAssertEqual(decoded.config(for: .session)?.iconStyle, .percentageOnly)
+        XCTAssertEqual(decoded.config(for: .week)?.weekDisplayMode, .tokens)
+        XCTAssertTrue(decoded.excludeWeekendsFromWeeklyPace)
+        XCTAssertEqual(decoded.workingTimeSchedule, WorkingTimeSchedule())
+        XCTAssertFalse(decoded.workingTimeSchedule.isEnabled)
+    }
+
     // MARK: - Helpers
 
     /// Re-encodes JSON without `key`, asserting the key was present to begin with

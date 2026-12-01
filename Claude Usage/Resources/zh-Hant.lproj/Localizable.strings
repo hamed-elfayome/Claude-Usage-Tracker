@@ -970,6 +970,22 @@
 "popover.overage_balance" = "餘額";
 "popover.no_limits_reported" = "此方案未回報使用限額，因此這裡沒有可顯示的內容。";
 
+"working_time.title" = "工作時間";
+"working_time.description" = "根據您的工作日與工作時間計算使用節奏並預測配額耗盡時間。";
+"working_time.days" = "工作日";
+"working_time.start" = "開始";
+"working_time.end" = "結束";
+"working_time.end_of_day" = "當日結束";
+"appearance.exclude_weekends_superseded" = "啟用工作時間後，將以工作時間取代排除週末設定。";
+"metric.limiting_name" = "限制配額";
+"metric.limiting_description" = "顯示最可能限制您工作的配額，並預測其耗盡時間。";
+"popover.limiting.exhausted" = "配額已耗盡";
+"popover.limiting.predicted" = "預計配額耗盡";
+"popover.limiting.no_forecast" = "預計在重置前不會耗盡配額";
+"popover.limiting.reset_unavailable" = "重置時間無法取得，無法預測配額耗盡時間";
+"popover.limiting.pacing_unavailable" = "使用節奏資料無法取得，無法預測配額耗盡時間";
+"popover.limiting.reset_pending" = "正在等待更新後的重置資料";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "本月";
 

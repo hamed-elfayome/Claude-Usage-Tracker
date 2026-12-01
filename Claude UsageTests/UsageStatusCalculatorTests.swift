@@ -154,6 +154,162 @@ final class UsageStatusCalculatorTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testLimitingQuotaPopoverDistinguishesActualAndPredictedDates() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let reset = now.addingTimeInterval(4 * 3600)
+        let prediction = now.addingTimeInterval(90 * 60)
+        let candidate = LimitingQuotaCandidate(
+            kind: .session,
+            usedPercentage: 100,
+            resetTime: reset,
+            duration: Constants.sessionWindow,
+            isWeekly: false
+        )
+        let actual = QuotaAssessment(
+            candidate: candidate,
+            projectedAtReset: nil,
+            state: .exhausted,
+            timeline: nil,
+            noForecastReason: nil
+        )
+        let predicted = QuotaAssessment(
+            candidate: candidate,
+            projectedAtReset: 1.5,
+            state: .predictedExhaustion(prediction),
+            timeline: nil,
+            noForecastReason: nil
+        )
+
+        XCTAssertEqual(LimitingQuotaPopoverFormatter.statusText(for: actual), "popover.limiting.exhausted".localized)
+        XCTAssertEqual(
+            LimitingQuotaPopoverFormatter.detailText(for: actual, now: now),
+            "menubar.resets_time".localized(with: reset.resetTimeString(from: now))
+        )
+        XCTAssertEqual(LimitingQuotaPopoverFormatter.statusText(for: predicted), "popover.limiting.predicted".localized)
+        XCTAssertEqual(
+            LimitingQuotaPopoverFormatter.detailText(for: predicted, now: now),
+            prediction.resetTimeString(from: now)
+        )
+        XCTAssertNotEqual(
+            LimitingQuotaPopoverFormatter.detailText(for: predicted, now: now),
+            reset.resetTimeString(from: now)
+        )
+
+        let labels: [(LimitingQuotaCandidate.Kind, String)] = [
+            (.session, "menubar.session_usage"),
+            (.allModels, "menubar.all_models"),
+            (.opus, "menubar.opus_usage"),
+            (.sonnet, "menubar.sonnet_usage"),
+            (.design, "menubar.design_usage"),
+            (.fable, "menubar.fable_usage")
+        ]
+        for (kind, key) in labels {
+            XCTAssertEqual(LimitingQuotaPopoverFormatter.quotaName(for: kind), key.localized)
+        }
+    }
+
+    @MainActor
+    func testLimitingQuotaPopoverNoForecastRequiresProjection() {
+        let candidate = LimitingQuotaCandidate(
+            kind: .allModels,
+            usedPercentage: 40,
+            resetTime: nil,
+            duration: Constants.weeklyWindow,
+            isWeekly: true
+        )
+
+        for reason in [QuotaAssessment.NoForecastReason.zeroUsage, .exhaustionAtReset, .notExhaustedBeforeReset] {
+            let assessment = QuotaAssessment(
+                candidate: candidate,
+                projectedAtReset: 0.8,
+                state: .noForecast,
+                timeline: nil,
+                noForecastReason: reason
+            )
+            XCTAssertEqual(
+                LimitingQuotaPopoverFormatter.statusText(for: assessment),
+                "popover.limiting.no_forecast".localized
+            )
+            XCTAssertNil(LimitingQuotaPopoverFormatter.detailText(for: assessment))
+        }
+
+        let missingProjection = QuotaAssessment(
+            candidate: candidate,
+            projectedAtReset: nil,
+            state: .noForecast,
+            timeline: nil,
+            noForecastReason: .notExhaustedBeforeReset
+        )
+        XCTAssertEqual(
+            LimitingQuotaPopoverFormatter.statusText(for: missingProjection),
+            "popover.limiting.pacing_unavailable".localized
+        )
+    }
+
+    @MainActor
+    func testLimitingQuotaPopoverReportsMissingResetAndPacingData() {
+        let candidate = LimitingQuotaCandidate(
+            kind: .opus,
+            usedPercentage: 40,
+            resetTime: nil,
+            duration: Constants.weeklyWindow,
+            isWeekly: true
+        )
+        let reasons: [(QuotaAssessment.NoForecastReason, String)] = [
+            (.missingReset, "popover.limiting.reset_unavailable"),
+            (.pacingUnavailable, "popover.limiting.pacing_unavailable"),
+            (.noElapsedPacedTime, "popover.limiting.pacing_unavailable"),
+            (.noRemainingPacedTime, "popover.limiting.pacing_unavailable")
+        ]
+
+        for (reason, expectedKey) in reasons {
+            let assessment = QuotaAssessment(
+                candidate: candidate,
+                projectedAtReset: reason == .noRemainingPacedTime ? 0.8 : nil,
+                state: .noForecast,
+                timeline: nil,
+                noForecastReason: reason
+            )
+            XCTAssertEqual(LimitingQuotaPopoverFormatter.statusText(for: assessment), expectedKey.localized)
+            XCTAssertNil(LimitingQuotaPopoverFormatter.detailText(for: assessment))
+        }
+    }
+
+    @MainActor
+    func testLimitingQuotaPopoverNeverFormatsExpiredResetAsForecast() {
+        let expiredReset = Date(timeIntervalSince1970: 1)
+        let candidate = LimitingQuotaCandidate(
+            kind: .sonnet,
+            usedPercentage: 40,
+            resetTime: expiredReset,
+            duration: Constants.weeklyWindow,
+            isWeekly: true
+        )
+        let pending = QuotaAssessment(
+            candidate: candidate,
+            projectedAtReset: nil,
+            state: .resetPending,
+            timeline: nil,
+            noForecastReason: nil
+        )
+        let unavailable = QuotaAssessment(
+            candidate: candidate,
+            projectedAtReset: nil,
+            state: .unavailable,
+            timeline: nil,
+            noForecastReason: nil
+        )
+
+        XCTAssertEqual(
+            LimitingQuotaPopoverFormatter.statusText(for: pending),
+            "popover.limiting.reset_pending".localized
+        )
+        XCTAssertNil(LimitingQuotaPopoverFormatter.detailText(for: pending))
+        XCTAssertNil(LimitingQuotaPopoverFormatter.statusText(for: unavailable))
+        XCTAssertNil(LimitingQuotaPopoverFormatter.detailText(for: unavailable))
+    }
+
     // MARK: - Edge Cases
 
     func testBoundaryConditions_UsedMode() {
@@ -344,6 +500,397 @@ final class UsageStatusCalculatorTests: XCTestCase {
         XCTAssertEqual(UsageStatusCalculator.weekdayTime(from: mondayNoon, to: fridayNoon, calendar: calendar), 0)
     }
 
+    // MARK: - Working Time Schedule
+
+    func testWorkingTimeScheduleDefaultsAndValidation() throws {
+        let schedule = WorkingTimeSchedule()
+        XCTAssertFalse(schedule.isEnabled)
+        XCTAssertEqual(schedule.workingDays, [2, 3, 4, 5, 6])
+        XCTAssertEqual(schedule.startMinute, 480)
+        XCTAssertEqual(schedule.endMinute, 990)
+        XCTAssertTrue(schedule.isValid)
+        XCTAssertNil(schedule.active)
+
+        let decoded = try JSONDecoder().decode(WorkingTimeSchedule.self, from: Data("{}".utf8))
+        XCTAssertEqual(decoded, schedule)
+        XCTAssertEqual(try JSONDecoder().decode(
+            WorkingTimeSchedule.self,
+            from: JSONEncoder().encode(WorkingTimeSchedule(isEnabled: true))
+        ), WorkingTimeSchedule(isEnabled: true))
+
+        XCTAssertNil(WorkingTimeSchedule(isEnabled: true, workingDays: []).active)
+        XCTAssertNil(WorkingTimeSchedule(isEnabled: true, workingDays: [0, 2]).active)
+        XCTAssertNil(WorkingTimeSchedule(isEnabled: true, workingDays: [8]).active)
+        XCTAssertNil(WorkingTimeSchedule(isEnabled: true, startMinute: -1).active)
+        XCTAssertNil(WorkingTimeSchedule(isEnabled: true, startMinute: 990, endMinute: 480).active)
+        XCTAssertNil(WorkingTimeSchedule(isEnabled: true, startMinute: 480, endMinute: 480).active)
+        XCTAssertNil(WorkingTimeSchedule(isEnabled: true, endMinute: 1441).active)
+        XCTAssertNotNil(WorkingTimeSchedule(isEnabled: true, startMinute: 0, endMinute: 1440).active)
+    }
+
+    func testWorkingSeconds_BeforeStartBoundariesAndAfterHours() {
+        let calendar = makeCalendar()
+        let schedule = WorkingTimeSchedule(isEnabled: true)
+        let monday = makeDate(calendar, month: 9, day: 7)
+
+        XCTAssertEqual(schedule.workingSeconds(
+            from: makeDate(calendar, month: 9, day: 7, hour: 6),
+            to: makeDate(calendar, month: 9, day: 7, hour: 8),
+            calendar: calendar
+        ), 0)
+        XCTAssertEqual(schedule.workingSeconds(
+            from: makeDate(calendar, month: 9, day: 7, hour: 8),
+            to: makeDate(calendar, month: 9, day: 7, hour: 8, minute: 30),
+            calendar: calendar
+        ), 1800, accuracy: 1e-9)
+        XCTAssertEqual(schedule.workingSeconds(
+            from: makeDate(calendar, month: 9, day: 7, hour: 16),
+            to: makeDate(calendar, month: 9, day: 7, hour: 16, minute: 30),
+            calendar: calendar
+        ), 1800, accuracy: 1e-9)
+        XCTAssertEqual(schedule.workingSeconds(
+            from: makeDate(calendar, month: 9, day: 7, hour: 8),
+            to: makeDate(calendar, month: 9, day: 7, hour: 16, minute: 30),
+            calendar: calendar
+        ), 8.5 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(schedule.workingSeconds(
+            from: monday,
+            to: makeDate(calendar, month: 9, day: 7, hour: 18),
+            calendar: calendar
+        ), 8.5 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(schedule.workingSeconds(
+            from: makeDate(calendar, month: 9, day: 7, hour: 16, minute: 30),
+            to: makeDate(calendar, month: 9, day: 8, hour: 8),
+            calendar: calendar
+        ), 0)
+    }
+
+    func testWorkingSecondsAndAdvancement_FridayToMonday() {
+        let calendar = makeCalendar()
+        let schedule = WorkingTimeSchedule(isEnabled: true)
+        let friday16 = makeDate(calendar, month: 9, day: 11, hour: 16)
+        let monday9 = makeDate(calendar, month: 9, day: 14, hour: 9)
+
+        XCTAssertEqual(
+            schedule.workingSeconds(from: friday16, to: monday9, calendar: calendar),
+            1.5 * 3600,
+            accuracy: 1e-9
+        )
+
+        let friday15 = makeDate(calendar, month: 9, day: 11, hour: 15)
+        let expected = makeDate(calendar, month: 9, day: 14, hour: 8, minute: 30)
+        let sunday = makeDate(calendar, month: 9, day: 13)
+        XCTAssertEqual(schedule.dateByAdvancingWorkingSeconds(
+            2 * 3600,
+            from: friday15,
+            notAfter: expected,
+            calendar: calendar
+        ), expected)
+        XCTAssertNil(schedule.dateByAdvancingWorkingSeconds(
+            2 * 3600,
+            from: friday15,
+            notAfter: sunday,
+            calendar: calendar
+        ))
+    }
+
+    func testWorkingTimeSchedule_CustomDaysHoursAndMidnightEnd() throws {
+        let calendar = makeCalendar()
+        let custom = WorkingTimeSchedule(
+            isEnabled: true,
+            workingDays: [3, 5],
+            startMinute: 600,
+            endMinute: 720
+        )
+        XCTAssertEqual(custom.workingSeconds(
+            from: makeDate(calendar, month: 9, day: 7),
+            to: makeDate(calendar, month: 9, day: 12),
+            calendar: calendar
+        ), 4 * 3600, accuracy: 1e-9)
+        let timeline = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: makeDate(calendar, month: 9, day: 12),
+            duration: 5 * 86400,
+            now: makeDate(calendar, month: 9, day: 9, hour: 12),
+            calendar: calendar,
+            workingTimeSchedule: custom
+        ))
+        XCTAssertEqual(timeline.totalPacedSeconds, 4 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedPacedSeconds, 2 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedFraction, 0.5, accuracy: 1e-9)
+
+        let throughMidnight = WorkingTimeSchedule(
+            isEnabled: true,
+            workingDays: [2],
+            startMinute: 1320,
+            endMinute: 1440
+        )
+        XCTAssertEqual(throughMidnight.workingSeconds(
+            from: makeDate(calendar, month: 9, day: 7, hour: 21),
+            to: makeDate(calendar, month: 9, day: 8, hour: 8),
+            calendar: calendar
+        ), 2 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(throughMidnight.dateByAdvancingWorkingSeconds(
+            3600,
+            from: makeDate(calendar, month: 9, day: 7, hour: 22),
+            notAfter: makeDate(calendar, month: 9, day: 8),
+            calendar: calendar
+        ), makeDate(calendar, month: 9, day: 7, hour: 23))
+    }
+
+    func testWorkingTimeTimeline_ZeroScheduleOverlapUsesSafeLinearFallback() throws {
+        let calendar = makeCalendar()
+        let schedule = WorkingTimeSchedule(isEnabled: true, workingDays: [2])
+        let reset = makeDate(calendar, month: 9, day: 14)
+        let now = makeDate(calendar, month: 9, day: 13)
+        let timeline = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: reset,
+            duration: 2 * 86400,
+            now: now,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ))
+
+        XCTAssertEqual(timeline.mode, .workingTime)
+        XCTAssertFalse(timeline.isForecastable)
+        XCTAssertEqual(timeline.totalPacedSeconds, 0)
+        XCTAssertEqual(timeline.elapsedFraction, 0.5, accuracy: 1e-9)
+        XCTAssertEqual(UsageStatusCalculator.elapsedFraction(
+            resetTime: reset,
+            duration: 2 * 86400,
+            showRemaining: false,
+            now: now,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ), 0.5)
+        XCTAssertEqual(UsageStatusCalculator.elapsedFraction(
+            resetTime: reset,
+            duration: 2 * 86400,
+            showRemaining: true,
+            now: now,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ), 0.5)
+    }
+
+    func testWorkingTimeElapsedFractionBoundariesAndResetOutsideWorkingHours() throws {
+        let calendar = makeCalendar()
+        let schedule = WorkingTimeSchedule(isEnabled: true)
+        let reset = makeDate(calendar, month: 9, day: 7, hour: 18)
+        let duration = 12 * 3600.0
+        let cases = [
+            (makeDate(calendar, month: 9, day: 7, hour: 7), 0.0),
+            (makeDate(calendar, month: 9, day: 7, hour: 8), 0.0),
+            (makeDate(calendar, month: 9, day: 7, hour: 12, minute: 15), 0.5),
+            (makeDate(calendar, month: 9, day: 7, hour: 16, minute: 30), 1.0),
+            (makeDate(calendar, month: 9, day: 7, hour: 17), 1.0)
+        ]
+
+        for (now, expected) in cases {
+            let fraction = try XCTUnwrap(UsageStatusCalculator.elapsedFraction(
+                resetTime: reset,
+                duration: duration,
+                showRemaining: false,
+                now: now,
+                calendar: calendar,
+                workingTimeSchedule: schedule
+            ))
+            XCTAssertEqual(fraction, expected, accuracy: 1e-9)
+        }
+
+        let midday = makeDate(calendar, month: 9, day: 7, hour: 12, minute: 15)
+        let remainingFraction = try XCTUnwrap(UsageStatusCalculator.elapsedFraction(
+            resetTime: reset,
+            duration: duration,
+            showRemaining: true,
+            now: midday,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ))
+        XCTAssertEqual(remainingFraction, 0.5, accuracy: 1e-9)
+
+        let timeline = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: reset,
+            duration: duration,
+            now: midday,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ))
+        XCTAssertEqual(timeline.windowStart, makeDate(calendar, month: 9, day: 7, hour: 6))
+        XCTAssertEqual(timeline.totalPacedSeconds, 8.5 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedPacedSeconds, 4.25 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.remainingPacedSeconds, 4.25 * 3600, accuracy: 1e-9)
+        XCTAssertTrue(timeline.isForecastable)
+    }
+
+    func testWorkingTimeScheduleReplacesWeekendExclusion() throws {
+        let calendar = makeCalendar()
+        let schedule = WorkingTimeSchedule(isEnabled: true)
+        let reset = makeDate(calendar, month: 9, day: 16, hour: 12)
+        let saturdayMorning = makeDate(calendar, month: 9, day: 12, hour: 9)
+        let timeline = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: reset,
+            duration: 7 * 86400,
+            excludingWeekends: true,
+            now: saturdayMorning,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ))
+
+        XCTAssertEqual(timeline.mode, .workingTime)
+        XCTAssertEqual(timeline.totalPacedSeconds, 42.5 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedPacedSeconds, 21.5 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedFraction, 21.5 / 42.5, accuracy: 1e-9)
+        XCTAssertEqual(weeklyFraction(reset: reset, now: saturdayMorning, calendar: calendar), 0.5, accuracy: 1e-9)
+        XCTAssertEqual(UsageStatusCalculator.elapsedFraction(
+            resetTime: reset,
+            duration: 7 * 86400,
+            showRemaining: false,
+            excludingWeekends: false,
+            now: saturdayMorning,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ), timeline.elapsedFraction)
+    }
+
+    func testPacingTimelineAdvancementUsesSelectedModeAndCap() throws {
+        let calendar = makeCalendar()
+        let friday23 = makeDate(calendar, month: 9, day: 11, hour: 23)
+        let reset = makeDate(calendar, month: 9, day: 16, hour: 12)
+        let cap = friday23.addingTimeInterval(1800)
+        let linear = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: reset,
+            duration: 7 * 86400,
+            now: friday23,
+            calendar: calendar
+        ))
+        let weekdays = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: reset,
+            duration: 7 * 86400,
+            excludingWeekends: true,
+            now: friday23,
+            calendar: calendar
+        ))
+        let workingTime = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: reset,
+            duration: 7 * 86400,
+            now: friday23,
+            calendar: calendar,
+            workingTimeSchedule: WorkingTimeSchedule(isEnabled: true)
+        ))
+
+        XCTAssertEqual(linear.dateByAdvancingPacedSeconds(
+            2 * 3600,
+            notAfter: reset
+        ), makeDate(calendar, month: 9, day: 12, hour: 1))
+        XCTAssertEqual(weekdays.dateByAdvancingPacedSeconds(
+            2 * 3600,
+            notAfter: reset
+        ), makeDate(calendar, month: 9, day: 14, hour: 1))
+        XCTAssertEqual(workingTime.dateByAdvancingPacedSeconds(
+            2 * 3600,
+            notAfter: reset
+        ), makeDate(calendar, month: 9, day: 14, hour: 10))
+        XCTAssertNil(linear.dateByAdvancingPacedSeconds(2 * 3600, notAfter: cap))
+        XCTAssertNil(weekdays.dateByAdvancingPacedSeconds(2 * 3600, notAfter: cap))
+        XCTAssertNil(workingTime.dateByAdvancingPacedSeconds(2 * 3600, notAfter: cap))
+    }
+
+    func testWorkingTimeScheduleExpiredResetMatchesLegacyResultAndIsNotForecastable() throws {
+        let calendar = makeCalendar()
+        let reset = makeDate(calendar, month: 9, day: 7, hour: 18)
+        let now = makeDate(calendar, month: 9, day: 7, hour: 19)
+        let schedule = WorkingTimeSchedule(isEnabled: true)
+        let timeline = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: reset,
+            duration: 12 * 3600,
+            now: now,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ))
+
+        XCTAssertEqual(timeline.totalPacedSeconds, 8.5 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedPacedSeconds, 8.5 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.remainingPacedSeconds, 0)
+        XCTAssertFalse(timeline.isForecastable)
+        XCTAssertEqual(UsageStatusCalculator.elapsedFraction(
+            resetTime: reset,
+            duration: 12 * 3600,
+            showRemaining: false,
+            now: now,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ), 1)
+        XCTAssertEqual(UsageStatusCalculator.elapsedFraction(
+            resetTime: reset,
+            duration: 12 * 3600,
+            showRemaining: true,
+            now: now,
+            calendar: calendar,
+            workingTimeSchedule: schedule
+        ), 0)
+    }
+
+    func testDisabledWorkingTimeScheduleExactlyMatchesLegacyPacing() {
+        let calendar = makeCalendar()
+        let disabled = WorkingTimeSchedule()
+        let reset = makeDate(calendar, month: 9, day: 16, hour: 12)
+
+        for now in [
+            makeDate(calendar, month: 9, day: 12, hour: 9),
+            makeDate(calendar, month: 9, day: 14, hour: 12),
+            makeDate(calendar, month: 9, day: 17)
+        ] {
+            for excludingWeekends in [false, true] {
+                for showRemaining in [false, true] {
+                    XCTAssertEqual(UsageStatusCalculator.elapsedFraction(
+                        resetTime: reset,
+                        duration: 7 * 86400,
+                        showRemaining: showRemaining,
+                        excludingWeekends: excludingWeekends,
+                        now: now,
+                        calendar: calendar
+                    ), UsageStatusCalculator.elapsedFraction(
+                        resetTime: reset,
+                        duration: 7 * 86400,
+                        showRemaining: showRemaining,
+                        excludingWeekends: excludingWeekends,
+                        now: now,
+                        calendar: calendar,
+                        workingTimeSchedule: disabled
+                    ))
+                }
+            }
+        }
+    }
+
+    func testWorkingTimeScheduleAndTimelineObserveDSTDayIntervals() throws {
+        let calendar = makeCalendar()
+        let sundayOnly = WorkingTimeSchedule(
+            isEnabled: true,
+            workingDays: [1],
+            startMinute: 0,
+            endMinute: 1440
+        )
+        let sunday = makeDate(calendar, month: 10, day: 25)
+        let monday = makeDate(calendar, month: 10, day: 26)
+        XCTAssertEqual(
+            sundayOnly.workingSeconds(from: sunday, to: monday, calendar: calendar),
+            25 * 3600,
+            accuracy: 1e-9
+        )
+
+        let timeline = try XCTUnwrap(UsageStatusCalculator.pacingTimeline(
+            resetTime: monday,
+            duration: 2 * 86400,
+            now: makeDate(calendar, month: 10, day: 25, hour: 12),
+            calendar: calendar,
+            workingTimeSchedule: sundayOnly
+        ))
+        XCTAssertEqual(timeline.totalPacedSeconds, 25 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedPacedSeconds, 13 * 3600, accuracy: 1e-9)
+        XCTAssertEqual(timeline.elapsedFraction, 13.0 / 25.0, accuracy: 1e-9)
+    }
+
     // MARK: - Helpers
 
     /// Gregorian calendar pinned to a time zone and locale, so weekend days are deterministic
@@ -354,8 +901,8 @@ final class UsageStatusCalculatorTests: XCTestCase {
         return calendar
     }
 
-    private func makeDate(_ calendar: Calendar, month: Int, day: Int, hour: Int = 0) -> Date {
-        calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
+    private func makeDate(_ calendar: Calendar, month: Int, day: Int, hour: Int = 0, minute: Int = 0) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute))!
     }
 
     /// Elapsed fraction of a 7-day window, or NaN (which fails any comparison) when unavailable

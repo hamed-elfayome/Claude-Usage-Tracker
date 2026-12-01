@@ -972,6 +972,22 @@
 "popover.overage_balance" = "Guthaben";
 "popover.no_limits_reported" = "Dieser Plan meldet keine Nutzungslimits, daher gibt es hier nichts anzuzeigen.";
 
+"working_time.title" = "Arbeitszeiten";
+"working_time.description" = "Berechnet Tempo und voraussichtliches Erreichen des Limits anhand deiner Arbeitstage und -zeiten.";
+"working_time.days" = "Arbeitstage";
+"working_time.start" = "Beginn";
+"working_time.end" = "Ende";
+"working_time.end_of_day" = "Tagesende";
+"appearance.exclude_weekends_superseded" = "Aktivierte Arbeitszeiten ersetzen den Ausschluss der Wochenenden.";
+"metric.limiting_name" = "Limitierendes Kontingent";
+"metric.limiting_description" = "Zeigt das Kontingent, das deine Arbeit am ehesten begrenzt, mit Prognose zum Erreichen des Limits.";
+"popover.limiting.exhausted" = "Kontingent erschöpft";
+"popover.limiting.predicted" = "Voraussichtliches Erreichen des Limits";
+"popover.limiting.no_forecast" = "Kein Erreichen des Limits vor der Zurücksetzung prognostiziert";
+"popover.limiting.reset_unavailable" = "Keine Zurücksetzungszeit; keine Prognose zum Erreichen des Limits";
+"popover.limiting.pacing_unavailable" = "Keine Tempodaten; keine Prognose zum Erreichen des Limits";
+"popover.limiting.reset_pending" = "Warte auf aktualisierte Zurücksetzungsdaten";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Diesen Monat";
 

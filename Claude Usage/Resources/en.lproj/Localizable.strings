@@ -980,6 +980,22 @@
 "popover.overage_balance" = "Balance";
 "popover.no_limits_reported" = "This plan reports no usage limits, so there is nothing to track here.";
 
+"working_time.title" = "Working Hours";
+"working_time.description" = "Base pacing and exhaustion forecasts on your working days and hours.";
+"working_time.days" = "Working days";
+"working_time.start" = "Start";
+"working_time.end" = "End";
+"working_time.end_of_day" = "End of day";
+"appearance.exclude_weekends_superseded" = "Working Hours replaces weekend exclusion while enabled.";
+"metric.limiting_name" = "Limiting Quota";
+"metric.limiting_description" = "Show the quota most likely to limit your work, including predicted exhaustion.";
+"popover.limiting.exhausted" = "Exhausted";
+"popover.limiting.predicted" = "Predicted exhaustion";
+"popover.limiting.no_forecast" = "No exhaustion forecast before reset";
+"popover.limiting.reset_unavailable" = "Reset time unavailable; no exhaustion forecast";
+"popover.limiting.pacing_unavailable" = "Pacing data unavailable; no exhaustion forecast";
+"popover.limiting.reset_pending" = "Waiting for refreshed reset data";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "This month";
 
