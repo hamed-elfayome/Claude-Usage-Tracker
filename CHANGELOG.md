@@ -5,6 +5,23 @@ All notable changes to Claude Usage Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Each provider's popover shows its own service status**: in multi mode the OpenAI popover shows OpenAI's status page, no longer the primary provider's.
+- **Each provider keeps its own active profile**: switching your Claude profile no longer changes your Codex profile, and the reverse. Auto-switch at 100% session usage and the next-profile shortcut now stay within one provider.
+- **Menu bar appearance belongs to the provider**: all profiles of a provider share one icon configuration.
+- **Menu bar and popover per provider**: Multi-Profile Display is now Multi-Provider Display, with one menu bar item per shown provider; its popover has a profile switcher for that provider only. In single mode the menu bar shows a primary provider of your choice, and the popover also shows the full usage of every other provider, each with its own switcher. Every provider's active profile refreshes at its own interval. The active-profile underline and its setting are gone, since every menu bar item now shows its provider's active profile.
+- **Settings sidebar lists providers and their profiles**: picking a profile there edits it without switching to it; "Set as active" in its context menu switches. Manage Profiles is grouped by provider.
+- **Widgets know about providers**: a widget can follow the active profile of a chosen provider, and the overview widget lists every profile of each provider shown in the menu bar, grouped by provider.
+- **Claude Code integration follows the Claude profile**: the statusline and the claude.ai client use the active Claude profile even when another provider is primary.
+- **Status row follows the provider**: it opens the provider's own status page and is hidden for providers without one.
+
+### Bug Fixes
+
+- **Profiles can no longer be lost after an upgrade**: one unreadable profile no longer drops every other profile, unreadable data is never overwritten by a new default profile, and each new app version keeps a backup of the stored profiles (with passwords and keys removed).
+
 ## [3.4.0] - 2026-11-13
 
 ### Added

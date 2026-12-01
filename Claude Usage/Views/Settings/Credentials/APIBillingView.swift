@@ -203,7 +203,7 @@ struct APIBillingView: View {
             loadExistingConfiguration()
             loadCurrentCredentials()
         }
-        .onChangeCompat(of: profileManager.activeProfile?.id) { _ in
+        .onChangeCompat(of: profileManager.settingsProfile?.id) { _ in
             // Reload when profile changes
             loadExistingConfiguration()
             loadCurrentCredentials()
@@ -223,7 +223,7 @@ struct APIBillingView: View {
     }
 
     private func loadExistingConfiguration() {
-        guard let profile = profileManager.activeProfile else { return }
+        guard let profile = profileManager.settingsProfile else { return }
 
         // Load existing credentials for comparison
         if let creds = try? ProfileStore.shared.loadProfileCredentials(profile.id) {
@@ -233,7 +233,7 @@ struct APIBillingView: View {
     }
 
     private func loadCurrentCredentials() {
-        guard let profile = profileManager.activeProfile else { return }
+        guard let profile = profileManager.settingsProfile else { return }
         currentCredentials = try? ProfileStore.shared.loadProfileCredentials(profile.id)
     }
 
@@ -245,7 +245,7 @@ struct APIBillingView: View {
     }
 
     private func removeCredentials() {
-        guard let profileId = profileManager.activeProfile?.id else {
+        guard let profileId = profileManager.settingsProfile?.id else {
             LoggingService.shared.logError("APIBillingView: No active profile for removal")
             return
         }
@@ -690,7 +690,7 @@ struct APIConfirmStep: View {
     }
 
     private func saveConfiguration() {
-        guard let profileId = ProfileManager.shared.activeProfile?.id else { return }
+        guard let profileId = ProfileManager.shared.settingsProfile?.id else { return }
 
         isSaving = true
 
@@ -704,7 +704,7 @@ struct APIConfirmStep: View {
                 try ProfileStore.shared.saveProfileCredentials(profileId, credentials: creds)
 
                 // Also update the Profile model with the new credentials
-                if var profile = ProfileManager.shared.activeProfile {
+                if var profile = ProfileManager.shared.settingsProfile {
                     profile.apiSessionKey = wizardState.apiSessionKey
                     profile.apiOrganizationId = wizardState.selectedOrgId
                     profile.apiSessionKeyExpiry = wizardState.sessionKeyExpiryDate

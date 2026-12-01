@@ -476,8 +476,8 @@
 "appearance.exclude_weekends_title" = "每週節奏排除週末";
 "appearance.exclude_weekends_description" = "每週時間標記與節奏只在工作日推進，週末暫停。適合主要在工作日使用 Claude 的使用者。";
 "appearance.multiprofile_locked_title" = "外觀設定已鎖定";
-"appearance.multiprofile_locked_description" = "當多設定檔顯示啟用時，這些設定會被停用。在多設定檔模式下，每個設定檔使用自己的外觀。";
-"appearance.disable_multiprofile" = "關閉多設定檔顯示";
+"appearance.multiprofile_locked_description" = "當多供應商顯示啟用時，這些設定會被停用。在多供應商模式下，每個供應商使用自己的外觀。";
+"appearance.disable_multiprofile" = "關閉多供應商顯示";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -528,16 +528,16 @@
 "profiles.name_hint" = "如果留空，將生成一個有趣的隨機名稱！";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "多設定檔顯示";
-"multiprofile.subtitle" = "在選單列中顯示多個設定檔";
-"multiprofile.enable_title" = "顯示多個設定檔";
-"multiprofile.enable_description" = "將選定的設定檔並排顯示為緊湊圖示";
+"multiprofile.title" = "多供應商顯示";
+"multiprofile.subtitle" = "在選單列中顯示多個供應商";
+"multiprofile.enable_title" = "顯示多個供應商";
+"multiprofile.enable_description" = "將選定的供應商並排顯示為緊湊圖示";
 "multiprofile.select_profiles" = "選擇要顯示的設定檔：";
-"multiprofile.info" = "每個設定檔顯示使用情況，色彩表示狀態（綠色/橙色/紅色）";
+"multiprofile.info" = "每個供應商顯示其使用中設定檔的使用情況，色彩表示狀態（綠色/橙色/紅色）";
 "multiprofile.active_badge" = "使用中";
-"multiprofile.at_least_one" = "至少必須選擇一個設定檔";
+"multiprofile.at_least_one" = "至少必須選擇一個供應商";
 "multiprofile.icon_style" = "圖示樣式";
 "multiprofile.style_circles" = "圓圈";
 "multiprofile.style_bars" = "長條形";
@@ -1143,3 +1143,19 @@
 "keep_awake.consent_confirm" = "加入掛鉤並開啟";
 "keep_awake.problem_hooks" = "自動模式無法偵測到 Claude Code：~/.claude/settings.json 中缺少掛鉤。關閉後再重新開啟自動模式即可重新安裝。";
 "keep_awake.problem_listener" = "自動模式無法偵測到 Claude Code：本機監聽連接埠被其他 App 或另一個 Claude Usage 佔用。";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "新增 %@ 設定檔";
+"popover.provider_updated_ago" = "更新於 %@";
+"popover.provider_no_data" = "尚無使用資料";
+"multiprofile.primary_provider" = "主要供應商";
+"multiprofile.primary_provider_description" = "在單一模式下顯示於選單列，並由「下一個設定檔」快捷鍵切換。";
+"multiprofile.select_providers" = "要顯示的供應商：";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "此供應商的選單列外觀";
+"settings.tree.add_profile" = "新增設定檔";
+"settings.tree.add_provider" = "新增供應商";
+"settings.tree.active" = "此供應商的使用中設定檔";
+"settings.tree.set_active" = "設為使用中";
+"profiles.single_profile_provider" = "僅限一個設定檔";

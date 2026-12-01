@@ -102,10 +102,10 @@ struct SetupWizardView: View {
     /// Sets the chosen provider on the active profile (the wizard always
     /// configures the active profile).
     private func applyProvider(_ provider: Provider) {
-        guard var profile = ProfileManager.shared.activeProfile,
+        guard let profile = ProfileManager.shared.activeProfile,
               profile.provider != provider else { return }
-        profile.provider = provider
-        ProfileManager.shared.updateProfile(profile)
+        // Carries the per-provider active profile, primary and menu bar state along
+        ProfileManager.shared.changeProvider(of: profile.id, to: provider)
     }
 
     /// Detects CLI credentials and sets the appropriate setup mode

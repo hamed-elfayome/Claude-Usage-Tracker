@@ -20,7 +20,7 @@ struct AppearanceSettingsView: View {
     /// The active profile's last fetched usage reports no 5-hour session limit
     /// (e.g. Ultra). `false` until usage has been fetched once.
     private var isSessionLimitAbsent: Bool {
-        profileManager.activeProfile?.claudeUsage?.hasSessionLimit == false
+        profileManager.settingsProfile?.claudeUsage?.hasSessionLimit == false
     }
 
     var body: some View {
@@ -206,7 +206,7 @@ struct AppearanceSettingsView: View {
                         }
 
                         // Fable weekly limit (Claude profiles only, #318)
-                        if profileManager.activeProfile?.provider == .anthropic,
+                        if profileManager.settingsProfile?.provider == .anthropic,
                            let fableIndex = configuration.metrics.firstIndex(where: { $0.metricType == .fable }) {
                             MetricIconCard(
                                 metricType: .fable,
@@ -221,7 +221,7 @@ struct AppearanceSettingsView: View {
                         }
 
                         // API Credits (console-billing providers only)
-                        if profileManager.activeProfile?.provider.descriptor.capabilities.consoleBilling ?? true,
+                        if profileManager.settingsProfile?.provider.descriptor.capabilities.consoleBilling ?? true,
                            let apiIndex = configuration.metrics.firstIndex(where: { $0.metricType == .api }) {
                             MetricIconCard(
                                 metricType: .api,
@@ -245,13 +245,13 @@ struct AppearanceSettingsView: View {
         }
         .onAppear {
             // Load configuration from active profile
-            if let activeProfile = profileManager.activeProfile {
+            if let activeProfile = profileManager.settingsProfile {
                 configuration = activeProfile.iconConfig
             }
         }
-        .onChangeCompat(of: profileManager.activeProfile?.id) { newProfileId in
+        .onChangeCompat(of: profileManager.settingsProfile?.id) { newProfileId in
             // Reload configuration when profile changes
-            if let activeProfile = profileManager.activeProfile {
+            if let activeProfile = profileManager.settingsProfile {
                 configuration = activeProfile.iconConfig
             }
         }
@@ -264,7 +264,7 @@ struct AppearanceSettingsView: View {
         // No minimum enforcement needed
 
         // Save to active profile
-        guard let profileId = profileManager.activeProfile?.id else {
+        guard let profileId = profileManager.settingsProfile?.id else {
             LoggingService.shared.logError("Cannot save appearance: no active profile")
             return
         }

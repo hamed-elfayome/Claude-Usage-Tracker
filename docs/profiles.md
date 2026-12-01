@@ -1,20 +1,24 @@
 # Profiles
 
-A profile is one account: its credentials, its appearance, its notifications and its usage history. You can have as many as you like.
+A profile is one account of one provider (Claude or OpenAI Codex): its credentials, its notifications and its usage history. Each provider has its own profiles and its own **active profile**, so switching your Claude profile never changes your Codex profile.
 
 ## Create and switch
 
-1. **Settings → Manage Profiles → Create New Profile.** It gets a generated name you can change.
-2. Select the profile in the sidebar and add credentials under **Claude.ai**, **API Console**, **CLI Account** or **Codex Account**.
-3. Switch from the popover's dropdown or the sidebar.
+1. **Settings → Manage Profiles → Create New Profile**, and choose the provider. It gets a generated name you can change.
+2. In the Settings sidebar, pick the profile under its provider and add credentials under **Claude.ai**, **API Console**, **CLI Account** or **Codex Account**. Picking a profile there only selects it for editing.
+3. Switch a provider's active profile from the popover's dropdown (it lists only that provider's profiles), from **Set as active** in the sidebar's context menu, or in Manage Profiles.
 
-Each profile keeps its own icon style, refresh interval, auto-start setting and notification thresholds.
+The menu bar appearance belongs to the provider; each profile keeps its own refresh interval, auto-start setting, spend target and notification thresholds.
 
-## One profile or all of them in the menu bar
+How many profiles a provider allows depends on the provider. Claude profiles switch Claude Code's login. Codex profiles only change which account's usage is shown. A provider with a single global login allows one profile.
 
-**Manage Profiles → Show Multiple Profiles** puts every selected profile in the menu bar at once. Click a profile's icon to open its numbers. With it off, only the active profile is shown.
+## One provider or all of them in the menu bar
 
-In this mode you choose one compact style for all profiles (rings, bar, percentage or dot), and each profile refreshes on its own credentials.
+With **Show Multiple Profiles** off, the menu bar shows the **primary provider's** active profile (choose it in Manage Profiles; Claude by default). The popover lists every other provider below it, each with its own profile switcher, and all of them refresh in the background at their own intervals.
+
+**Manage Profiles → Show Multiple Profiles** puts one item per selected provider in the menu bar, each showing that provider's active profile. Click an item to open that provider's numbers, with its profile switcher at the top.
+
+In this mode you choose one compact style for all items (rings, bar, percentage or dot).
 
 ## Claude Code follows the active profile
 
@@ -24,7 +28,7 @@ If a profile's saved login can no longer be refreshed, the switch is cancelled a
 
 ## Auto-switch
 
-**Manage Profiles → Auto-Switch Profile** moves to the next profile with room when the active one reaches its session limit.
+**Manage Profiles → Auto-Switch Profile** moves to the next Claude profile with room when the active one reaches its session limit. It never moves to another provider. The next-profile shortcut cycles the primary provider's profiles.
 
 ## Terminal launchers
 

@@ -17,6 +17,8 @@ class ProfileStore {
     private enum Keys {
         static let profiles = "profiles_v3"
         static let activeProfileId = "activeProfileId"
+        static let activeProfileIdByProvider = "activeProfileIdByProvider"
+        static let profilesBackupPrefix = "profiles_v3_backup_"
         static let displayMode = "profileDisplayMode"
         static let multiProfileConfig = "multiProfileDisplayConfig"
     }
@@ -25,9 +27,15 @@ class ProfileStore {
     /// builds is logged once, not on every save cycle.
     private static var loggedNoKeychainStoreOnce = false
 
-    init() {
+    /// Raw JSON of stored profile entries that failed to decode on the last
+    /// load, keyed by their index in the stored array. Saves splice them back
+    /// in so an entry this build can't read is never dropped from storage.
+    private var undecodableEntries: [(index: Int, raw: Data)] = []
+
+    /// `defaults` is injectable for tests; the app uses `.standard`.
+    init(defaults: UserDefaults = .standard) {
         // Use standard UserDefaults (app container)
-        self.defaults = UserDefaults.standard
+        self.defaults = defaults
         LoggingService.shared.log("ProfileStore: Using standard app container storage")
     }
 
@@ -60,7 +68,13 @@ class ProfileStore {
                     LoggingService.shared.logError("ProfileStore: Keychain write failed — keeping credentials in plist for this save (will retry)")
                 }
             }
-            let data = try encoder.encode(profiles)
+            var data = try encoder.encode(profiles)
+            if !undecodableEntries.isEmpty {
+                // Some stored entries could not be decoded by this build: keep
+                // their raw JSON in place instead of silently dropping them.
+                data = try Self.splice(undecodableEntries, into: data)
+                LoggingService.shared.log("ProfileStore: kept \(undecodableEntries.count) undecodable profile entr(y/ies) intact on save")
+            }
             defaults.set(data, forKey: Keys.profiles)
 
             // Verify save
@@ -74,14 +88,39 @@ class ProfileStore {
         }
     }
 
+    /// Outcome of reading `profiles_v3`.
+    struct LoadResult {
+        var profiles: [Profile]
+        /// Entries present in storage that this build could not decode.
+        var failedCount: Int
+        /// Whether `profiles_v3` held any data at all. `false` means a true
+        /// first launch; `true` with no profiles means unreadable data that
+        /// must not be overwritten by a fresh default profile.
+        var hadStoredData: Bool
+        /// The stored data is not even a JSON array (nothing can be spliced back).
+        var unreadable: Bool = false
+    }
+
     func loadProfiles() -> [Profile] {
+        loadProfilesResult().profiles
+    }
+
+    func loadProfilesResult() -> LoadResult {
         guard let data = defaults.data(forKey: Keys.profiles) else {
             LoggingService.shared.log("ProfileStore: No profiles found in storage")
-            return []
+            undecodableEntries = []
+            return LoadResult(profiles: [], failedCount: 0, hadStoredData: false)
         }
 
         do {
-            var profiles = try JSONDecoder().decode([Profile].self, from: data)
+            // Decode each entry on its own: one malformed profile must not
+            // drop every other profile (previously any error returned []).
+            let lossy = try Self.decodeLossy(data)
+            undecodableEntries = lossy.failed
+            if !lossy.failed.isEmpty {
+                LoggingService.shared.logError("ProfileStore: \(lossy.failed.count) stored profile entr(y/ies) could not be decoded (indices \(lossy.failed.map { $0.index })); keeping them in storage untouched")
+            }
+            var profiles = lossy.profiles
 
             // Hydrate credential fields from the Keychain. A value still present in
             // the plist wins (it is either pre-migration, or was written by an older
@@ -118,12 +157,58 @@ class ProfileStore {
             }
 
             LoggingService.shared.log("ProfileStore: Loaded \(profiles.count) profiles from storage")
-            return profiles
+            return LoadResult(profiles: profiles, failedCount: lossy.failed.count, hadStoredData: true)
         } catch {
+            // Not even a JSON array. Nothing can be spliced back, so saves
+            // must not run over it: callers see hadStoredData with no profiles.
             LoggingService.shared.logStorageError("loadProfiles", error: error)
-            LoggingService.shared.logError("ProfileStore: Failed to decode profiles, returning empty array")
-            return []
+            LoggingService.shared.logError("ProfileStore: Stored profiles are unreadable; leaving them untouched")
+            undecodableEntries = []
+            return LoadResult(profiles: [], failedCount: 1, hadStoredData: true, unreadable: true)
         }
+    }
+
+    /// Moves stored profile data that is not even a JSON array out of the way
+    /// (to `profiles_v3_unreadable_<timestamp>`) so the app can start with a
+    /// fresh default profile without overwriting it. Nothing is deleted.
+    func quarantineUnreadableProfiles() {
+        guard let data = defaults.data(forKey: Keys.profiles) else { return }
+        let key = "profiles_v3_unreadable_\(Int(Date().timeIntervalSince1970))"
+        defaults.set(data, forKey: key)
+        guard defaults.data(forKey: key) == data else {
+            LoggingService.shared.logError("ProfileStore: could not set unreadable profiles aside; leaving them in place")
+            return
+        }
+        defaults.removeObject(forKey: Keys.profiles)
+        LoggingService.shared.logError("ProfileStore: unreadable profiles moved to \(key)")
+    }
+
+    // MARK: - Upgrade backup
+
+    /// Once per app version, before anything saves, copies `profiles_v3` with
+    /// all secrets removed to `profiles_v3_backup_<version>`, keeping the newest
+    /// `keep` backups. Data that is not a JSON array is not backed up (it may
+    /// hold secrets that cannot be stripped).
+    func backupRawProfilesIfNeeded(appVersion: String, keep: Int = 2) {
+        let key = Keys.profilesBackupPrefix + appVersion
+        guard defaults.object(forKey: key) == nil,
+              let data = defaults.data(forKey: Keys.profiles) else { return }
+        guard let stripped = Self.strippedOfSecrets(data) else {
+            LoggingService.shared.logError("ProfileStore: profiles are not a JSON array; skipping upgrade backup")
+            return
+        }
+        defaults.set(stripped, forKey: key)
+        defaults.set(Date(), forKey: key + ".date")
+
+        let backups = defaults.dictionaryRepresentation().keys
+            .filter { $0.hasPrefix(Keys.profilesBackupPrefix) && !$0.hasSuffix(".date") }
+            .sorted { (defaults.object(forKey: $0 + ".date") as? Date ?? .distantPast)
+                    > (defaults.object(forKey: $1 + ".date") as? Date ?? .distantPast) }
+        for old in backups.dropFirst(keep) {
+            defaults.removeObject(forKey: old)
+            defaults.removeObject(forKey: old + ".date")
+        }
+        LoggingService.shared.log("ProfileStore: backed up profiles for \(appVersion) (secrets removed), \(min(backups.count, keep)) backup(s) kept")
     }
 
     /// Writes a profile's credential fields to the Keychain (nil deletes the item so a
@@ -161,6 +246,26 @@ class ProfileStore {
             return nil
         }
         return UUID(uuidString: uuidString)
+    }
+
+    // MARK: - Per-provider active profile
+
+    /// Active profile per provider. Unknown providers and malformed UUIDs are
+    /// skipped, so data from a newer build (or garbage) never breaks loading.
+    func loadActiveProfileIds() -> [Provider: UUID] {
+        guard let data = defaults.data(forKey: Keys.activeProfileIdByProvider) else { return [:] }
+        return Self.decodeActiveProfileIds(data)
+    }
+
+    func saveActiveProfileIds(_ ids: [Provider: UUID]) {
+        // Preserve entries for providers this build doesn't know (newer build).
+        var raw = (defaults.data(forKey: Keys.activeProfileIdByProvider))
+            .flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
+        for provider in Provider.allCases { raw.removeValue(forKey: provider.rawValue) }
+        for (provider, id) in ids { raw[provider.rawValue] = id.uuidString }
+        if let data = try? JSONEncoder().encode(raw) {
+            defaults.set(data, forKey: Keys.activeProfileIdByProvider)
+        }
     }
 
     func saveDisplayMode(_ mode: ProfileDisplayMode) {

@@ -1067,7 +1067,14 @@ class ClaudeCodeSyncService {
         // its next refresh fail with invalid_grant ("Please run /login"). Instead,
         // READ the system credentials (Claude keeps them fresh) and mirror them into
         // the profile when they belong to the same account.
-        if customSvc == nil, ProfileStore.shared.loadActiveProfileId() == profileId {
+        // "Active" is per provider now: the legacy single id follows the
+        // primary provider, which may be Codex while this Claude profile is the
+        // one Claude Code is logged into.
+        let activeIds = ProfileStore.shared.loadActiveProfileIds()
+        let isActiveForProvider = activeIds.isEmpty
+            ? ProfileStore.shared.loadActiveProfileId() == profileId
+            : activeIds[profile.provider] == profileId
+        if customSvc == nil, isActiveForProvider {
             if let systemJSON = try? readSystemCredentials() {
                 let systemIdentity = accountIdentity(fromOAuthAccountJSON: readOAuthAccount())
                 let profileIdentity = accountIdentity(fromOAuthAccountJSON: profile.oauthAccountJSON)

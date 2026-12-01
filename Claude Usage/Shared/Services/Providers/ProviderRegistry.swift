@@ -32,7 +32,8 @@ enum ProviderRegistry {
                 autoStartSession: true,
                 overageChecks: true,
                 personalSpend: true,
-                credits: false
+                credits: false,
+                profileSwitching: .cliSwap
             ),
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
             primaryWindowLabelKey: "usage.window.session",
@@ -52,7 +53,8 @@ enum ProviderRegistry {
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
-                credits: true
+                credits: true,
+                profileSwitching: .trackingOnly
             ),
             credentialSections: [.codexAccount],
             primaryWindowLabelKey: "usage.window.session",

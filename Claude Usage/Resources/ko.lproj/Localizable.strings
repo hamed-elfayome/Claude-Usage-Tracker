@@ -126,16 +126,16 @@
 "profiles.name_hint" = "비워두면 재미있는 무작위 이름이 생성됩니다!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "다중 프로필 표시";
-"multiprofile.subtitle" = "메뉴 바에 여러 프로필 표시";
-"multiprofile.enable_title" = "여러 프로필 표시";
-"multiprofile.enable_description" = "선택한 프로필을 나란히 작은 아이콘으로 표시";
+"multiprofile.title" = "다중 제공자 표시";
+"multiprofile.subtitle" = "메뉴 바에 여러 제공자 표시";
+"multiprofile.enable_title" = "여러 제공자 표시";
+"multiprofile.enable_description" = "선택한 제공자를 나란히 작은 아이콘으로 표시";
 "multiprofile.select_profiles" = "표시할 프로필 선택:";
-"multiprofile.info" = "각 프로필은 세션(내부 링)과 주간(외부 링)을 프로필 이름과 함께 표시";
+"multiprofile.info" = "각 제공자는 활성 프로필의 사용량을 상태 색상(녹색/주황색/빨간색)과 함께 표시";
 "multiprofile.active_badge" = "활성";
-"multiprofile.at_least_one" = "최소한 하나의 프로필이 선택되어야 합니다";
+"multiprofile.at_least_one" = "최소한 하나의 제공자가 선택되어야 합니다";
 "multiprofile.icon_style" = "아이콘 스타일";
 "multiprofile.style_circles" = "원";
 "multiprofile.style_bars" = "막대";
@@ -206,8 +206,8 @@
 "appearance.exclude_weekends_title" = "주간 속도에서 주말 제외";
 "appearance.exclude_weekends_description" = "주간 시간 마커와 속도가 평일에만 진행되고 주말에는 멈춥니다. 주로 평일에 Claude를 사용하는 경우에 유용합니다.";
 "appearance.multiprofile_locked_title" = "모양 설정 잠김";
-"appearance.multiprofile_locked_description" = "다중 프로필 표시가 활성화된 동안 이 설정은 비활성화됩니다. 다중 프로필 모드에서는 각 프로필이 자체 모양을 사용합니다.";
-"appearance.disable_multiprofile" = "다중 프로필 표시 끄기";
+"appearance.multiprofile_locked_description" = "다중 제공자 표시가 활성화된 동안 이 설정은 비활성화됩니다. 다중 제공자 모드에서는 각 제공자가 자체 모양을 사용합니다.";
+"appearance.disable_multiprofile" = "다중 제공자 표시 끄기";
 "appearance.all_metrics_off_title" = "앱 로고 모드";
 "appearance.all_metrics_off_description" = "모든 메트릭이 꺼져 있습니다. 메뉴 바에 앱 로고가 표시됩니다. 클릭하여 프로필 및 설정에 액세스하세요.";
 "appearance.menu_bar_icons" = "메뉴 바 아이콘";
@@ -1166,3 +1166,19 @@
 "keep_awake.consent_confirm" = "훅 추가 후 켜기";
 "keep_awake.problem_hooks" = "자동 모드가 Claude Code를 감지할 수 없습니다: ~/.claude/settings.json에 훅이 없습니다. 자동 모드를 껐다가 다시 켜면 다시 설치됩니다.";
 "keep_awake.problem_listener" = "자동 모드가 Claude Code를 감지할 수 없습니다: 로컬 리스너 포트를 다른 앱이나 다른 Claude Usage가 사용 중입니다.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@ 프로필 추가";
+"popover.provider_updated_ago" = "%@ 업데이트됨";
+"popover.provider_no_data" = "아직 사용량 데이터가 없습니다";
+"multiprofile.primary_provider" = "기본 제공자";
+"multiprofile.primary_provider_description" = "단일 모드에서 메뉴 막대에 표시되며 다음 프로필 단축키로 전환됩니다.";
+"multiprofile.select_providers" = "표시할 제공자:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "이 제공자의 메뉴 막대 모양";
+"settings.tree.add_profile" = "프로필 추가";
+"settings.tree.add_provider" = "제공자 추가";
+"settings.tree.active" = "이 제공자의 활성 프로필";
+"settings.tree.set_active" = "활성으로 설정";
+"profiles.single_profile_provider" = "프로필 하나만 가능";

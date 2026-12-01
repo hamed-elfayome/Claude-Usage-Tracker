@@ -33,7 +33,7 @@ class ClaudeAPIService: APIServiceProtocol {
     private func readSessionKey() throws -> String {
         do {
             // Load from active profile only
-            guard let activeProfile = ProfileManager.shared.activeProfile else {
+            guard let activeProfile = ProfileManager.shared.cliSwapProfile else {
                 LoggingService.shared.logError("ClaudeAPIService.readSessionKey: No active profile")
                 throw AppError.sessionKeyNotFound()
             }
@@ -74,7 +74,7 @@ class ClaudeAPIService: APIServiceProtocol {
     /// Priority: 1) claude.ai session → 2) saved CLI OAuth → 3) system Keychain CLI OAuth
     /// Note: Console API session is NOT used as fallback (it only provides billing data, not usage)
     private func getAuthentication() throws -> AuthenticationType {
-        guard let activeProfile = ProfileManager.shared.activeProfile else {
+        guard let activeProfile = ProfileManager.shared.cliSwapProfile else {
             LoggingService.shared.logError("ClaudeAPIService.getAuthentication: No active profile")
             throw AppError.sessionKeyNotFound()
         }
@@ -231,7 +231,7 @@ class ClaudeAPIService: APIServiceProtocol {
             // Validate the key before saving
             let validatedKey = try sessionKeyValidator.validate(key)
 
-            guard let profileId = ProfileManager.shared.activeProfile?.id else {
+            guard let profileId = ProfileManager.shared.cliSwapProfile?.id else {
                 throw AppError(
                     code: .storageWriteFailed,
                     message: "No active profile found",
@@ -244,7 +244,7 @@ class ClaudeAPIService: APIServiceProtocol {
             // Check if key actually changed (for smart org clearing)
             var shouldClearOrg = true
             if preserveOrgIfUnchanged {
-                let existingKey = ProfileManager.shared.activeProfile?.claudeSessionKey
+                let existingKey = ProfileManager.shared.cliSwapProfile?.claudeSessionKey
                 shouldClearOrg = (existingKey != validatedKey)
             }
 
@@ -478,7 +478,7 @@ class ClaudeAPIService: APIServiceProtocol {
         let sessionKey = try sessionKey ?? self.readSessionKey()
 
         // Check for stored organization ID in active profile first
-        if let storedOrgId = ProfileManager.shared.activeProfile?.organizationId {
+        if let storedOrgId = ProfileManager.shared.cliSwapProfile?.organizationId {
             LoggingService.shared.logInfo("Using stored organization ID from profile: \(storedOrgId)")
             return storedOrgId
         }
@@ -498,7 +498,7 @@ class ClaudeAPIService: APIServiceProtocol {
         LoggingService.shared.logInfo("Auto-selected organization: \(selectedOrg.name) (ID: \(selectedOrg.uuid))")
 
         // Store the selected org ID in active profile
-        if let profileId = ProfileManager.shared.activeProfile?.id {
+        if let profileId = ProfileManager.shared.cliSwapProfile?.id {
             ProfileManager.shared.updateOrganizationId(selectedOrg.uuid, for: profileId)
         }
 
@@ -581,7 +581,7 @@ class ClaudeAPIService: APIServiceProtocol {
             async let usageDataTask = performRequest(endpoint: "/organizations/\(orgId)/usage", sessionKey: sessionKey)
 
             // Use active profile's checkOverageLimitEnabled setting
-            let checkOverage = ProfileManager.shared.activeProfile?.checkOverageLimitEnabled ?? true
+            let checkOverage = ProfileManager.shared.cliSwapProfile?.checkOverageLimitEnabled ?? true
             async let overageDataTask: Data? = checkOverage ? performRequest(endpoint: "/organizations/\(orgId)/overage_spend_limit", sessionKey: sessionKey) : nil
             async let creditGrantTask: Data? = checkOverage ? performRequest(endpoint: "/organizations/\(orgId)/overage_credit_grant", sessionKey: sessionKey) : nil
             async let personalSpendTask = fetchPersonalSpend(organizationId: orgId, sessionKey: sessionKey)

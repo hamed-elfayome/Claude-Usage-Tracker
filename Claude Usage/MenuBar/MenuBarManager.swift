@@ -8,6 +8,14 @@ class MenuBarManager: NSObject, ObservableObject {
     private var refreshTimer: Timer?
     @Published private(set) var usage: ClaudeUsage = .empty
     @Published private(set) var status: ClaudeStatus = .unknown
+    /// Service status per provider, so each provider's popover shows its own
+    /// status page rather than the primary provider's. `status` stays the
+    /// primary provider's.
+    @Published private(set) var providerStatuses: [Provider: ClaudeStatus] = [:]
+
+    func status(for provider: Provider) -> ClaudeStatus {
+        providerStatuses[provider] ?? .unknown
+    }
     @Published private(set) var apiUsage: APIUsage?
     @Published private(set) var isRefreshing: Bool = false
 
@@ -111,6 +119,14 @@ class MenuBarManager: NSObject, ObservableObject {
 
 
     private var multiProfileConfigObserver: NSObjectProtocol?
+
+    // Last seen per-provider active profiles (to re-key multi-mode items)
+    private var lastActiveProfileIds: [Provider: UUID] = [:]
+
+    // Single mode: background refresh of the other providers' active profiles
+    private var secondaryRefreshTimer: Timer?
+    private var lastSecondaryRefresh: [UUID: Date] = [:]
+    private var secondaryRefreshInFlight: Set<UUID> = []
 
     // MARK: - Image Caching (CPU Optimization)
     private var cachedImage: NSImage?
@@ -216,6 +232,7 @@ class MenuBarManager: NSObject, ObservableObject {
 
         // Start auto-refresh timer with active profile's interval
         startAutoRefresh()
+        startSecondaryProviderRefresh()
 
         // Start auto-start session service (5-minute cycle for all profiles)
         autoStartService.start()
@@ -262,6 +279,8 @@ class MenuBarManager: NSObject, ObservableObject {
         ShortcutManager.shared.stopListening()
         refreshTimer?.invalidate()
         refreshTimer = nil
+        secondaryRefreshTimer?.invalidate()
+        secondaryRefreshTimer = nil
         networkMonitor.stopMonitoring()
         autoStartService.stop()
         cancellables.removeAll()  // Clean up Combine subscriptions
@@ -359,6 +378,52 @@ class MenuBarManager: NSObject, ObservableObject {
             .store(in: &cancellables)
 
         LoggingService.shared.log("MenuBarManager: Observing profile changes (initial: \(initialProfileId?.uuidString ?? "nil"))")
+
+        // A provider's active profile changed without changing the primary
+        // provider's (switching inside Codex while Claude is primary, say).
+        lastActiveProfileIds = profileManager.activeProfileIds
+        profileManager.$activeProfileIds
+            .removeDuplicates()
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] ids in
+                self?.handleProviderActiveProfilesChanged(ids)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func handleProviderActiveProfilesChanged(_ ids: [Provider: UUID]) {
+        // Keep each provider's multi-mode item: move it to the new profile id
+        // instead of removing it and creating another.
+        for (provider, newId) in ids {
+            if let oldId = lastActiveProfileIds[provider], oldId != newId {
+                statusBarUIManager?.rekeyMultiProfileItem(from: oldId, to: newId)
+            }
+        }
+        lastActiveProfileIds = ids
+
+        // Keep an open multi-mode popover on the same provider, now showing
+        // that provider's new active profile.
+        if let clickedId = clickedProfileId,
+           let clicked = profileManager.profiles.first(where: { $0.id == clickedId }),
+           let newId = ids[clicked.provider], newId != clickedId,
+           let newProfile = profileManager.profiles.first(where: { $0.id == newId }) {
+            clickedProfileId = newId
+            if newId != profileManager.activeProfile?.id {
+                clickedProfileUsage = newProfile.claudeUsage ?? .empty
+                clickedProfileAPIUsage = newProfile.apiUsage
+            } else {
+                clickedProfileUsage = nil
+                clickedProfileAPIUsage = nil
+            }
+        }
+
+        if profileManager.displayMode == .multi {
+            updateMultiProfileDisplay()
+            refreshAllSelectedProfiles()
+        } else {
+            refreshSecondaryProvidersIfDue(force: true)
+        }
     }
 
     private func handleProfileSwitch(to profile: Profile) async {
@@ -705,7 +770,7 @@ class MenuBarManager: NSObject, ObservableObject {
             statusBarUIManager?.updateMultiProfileButtons(
                 profiles: profileManager.profiles,
                 config: config,
-                activeProfileId: profileManager.activeProfile?.id
+                activeProfileId: nil  // every item is an active profile: no underline
             )
         } else {
             // Single profile mode - use the standard update
@@ -823,7 +888,9 @@ class MenuBarManager: NSObject, ObservableObject {
                     // usage linger until the widget's stale threshold.
                     WidgetSnapshotService.shared.publish(
                         profiles: self.profileManager.profiles,
-                        activeProfileId: self.profileManager.activeProfile?.id
+                        activeProfileId: self.profileManager.activeProfile?.id,
+                        activeProfileIds: self.profileManager.activeProfileIds,
+                        shownProviders: self.profileManager.shownProviders
                     )
                     return
                 }
@@ -971,7 +1038,7 @@ class MenuBarManager: NSObject, ObservableObject {
         // Defer icon update to next run loop iteration to let NSStatusBar finalize layout
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.statusBarUIManager?.updateMultiProfileButtons(profiles: self.profileManager.profiles, config: config, activeProfileId: self.profileManager.activeProfile?.id)
+            self.statusBarUIManager?.updateMultiProfileButtons(profiles: self.profileManager.profiles, config: config, activeProfileId: nil)
         }
 
         LoggingService.shared.log("MenuBarManager: Multi-profile mode enabled with \(selectedProfiles.count) profiles, style=\(config.iconStyle.rawValue)")
@@ -997,7 +1064,7 @@ class MenuBarManager: NSObject, ObservableObject {
         // This prevents potential flicker or layout issues during incremental updates.
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
-            self.statusBarUIManager?.updateMultiProfileButtons(profiles: self.profileManager.profiles, config: config, activeProfileId: self.profileManager.activeProfile?.id)
+            self.statusBarUIManager?.updateMultiProfileButtons(profiles: self.profileManager.profiles, config: config, activeProfileId: nil)
         }
 
         LoggingService.shared.log("MenuBarManager: Multi-profile display updated incrementally with \(selectedProfiles.count) profiles")
@@ -1024,110 +1091,13 @@ class MenuBarManager: NSObject, ObservableObject {
                 self.isRefreshing = true
             }
 
-            // Fetch Claude status (same as single profile mode)
-            do {
-                let newStatus = try await statusServiceForActiveProfile.fetchStatus()
-                await MainActor.run {
-                    self.status = newStatus
-                }
-            } catch {
-                let appError = AppError.wrap(error)
-                LoggingService.shared.log("MenuBarManager: Failed to fetch status - [\(appError.code.rawValue)] \(appError.message)")
-            }
+            // Fetch the status of every provider with a menu bar item, so each
+            // provider's popover shows its own status page
+            await self.refreshProviderStatuses(for: selectedProfiles.map(\.provider))
 
             // Fetch usage for each selected profile
             for profile in selectedProfiles {
-                LoggingService.shared.log("MenuBarManager: Fetching usage for profile '\(profile.name)'")
-
-                // Capture previous usage for reset detection
-                let previousUsage = profile.claudeUsage
-
-                do {
-                    let newUsage = try await fetchUsageForProfile(profile)
-
-                    // A provider with no usable live credential hands back the
-                    // profile's cached reading unchanged. It stays on display, but
-                    // it is not a new sample: feeding it to reset detection and the
-                    // history charts would record stale points as if they were live.
-                    let isCachedReading = previousUsage.map { $0 == newUsage } ?? false
-                    if isCachedReading {
-                        LoggingService.shared.log("MenuBarManager: No live reading for profile '\(profile.name)' - keeping the cached one")
-                    }
-
-                    await MainActor.run {
-                        guard !isCachedReading else { return }
-
-                        // Check for resets before updating usage
-                        self.checkAndRecordSessionReset(
-                            profileId: profile.id,
-                            previousUsage: previousUsage,
-                            newUsage: newUsage
-                        )
-                        self.checkAndRecordWeeklyReset(
-                            profileId: profile.id,
-                            previousUsage: previousUsage,
-                            newUsage: newUsage
-                        )
-
-                        // Record periodic snapshots for history charts (skip if reset just occurred)
-                        let flags = self.resetJustRecorded[profile.id] ?? (session: false, weekly: false)
-
-                        if !flags.session {
-                            UsageHistoryService.shared.recordSessionPeriodic(for: profile.id, usage: newUsage, provider: profile.provider)
-                        }
-
-                        if !flags.weekly {
-                            UsageHistoryService.shared.recordWeeklyPeriodic(for: profile.id, usage: newUsage, provider: profile.provider)
-                        }
-
-                        // Clear reset flags for next cycle
-                        self.resetJustRecorded[profile.id] = (session: false, weekly: false)
-
-                        // Save to profile
-                        self.profileManager.saveClaudeUsage(newUsage, for: profile.id)
-                        LoggingService.shared.log("MenuBarManager: Saved usage for profile '\(profile.name)' - session: \(newUsage.sessionPercentage)%")
-
-                        // If this is the active profile, also update the manager's usage
-                        if profile.id == self.profileManager.activeProfile?.id {
-                            self.usage = newUsage
-
-                            // Write statusline cache for instant CLI rendering (Claude Code only)
-                            if profile.provider.descriptor.capabilities.cliAccountSync,
-                               StatuslineService.shared.isInstalled {
-                                StatuslineService.shared.writeUsageCache(
-                                    usage: newUsage,
-                                    profileName: profile.name
-                                )
-                            }
-                        }
-                    }
-                } catch {
-                    LoggingService.shared.logError("Failed to refresh profile '\(profile.name)': \(error.localizedDescription)")
-                }
-
-                // Fetch API usage if this profile's provider has console billing
-                // and the profile has API console credentials
-                if profile.provider.descriptor.capabilities.consoleBilling,
-                   let apiSessionKey = profile.apiSessionKey,
-                   let orgId = profile.apiOrganizationId {
-                    do {
-                        let previousAPIUsage = profile.apiUsage
-                        let newAPIUsage = try await apiService.fetchAPIUsageData(organizationId: orgId, apiSessionKey: apiSessionKey)
-                        await MainActor.run {
-                            self.checkAndRecordBillingCycleReset(
-                                profileId: profile.id,
-                                previousUsage: previousAPIUsage,
-                                newUsage: newAPIUsage
-                            )
-                            self.profileManager.saveAPIUsage(newAPIUsage, for: profile.id)
-                            if profile.id == self.profileManager.activeProfile?.id {
-                                self.apiUsage = newAPIUsage
-                            }
-                        }
-                    } catch {
-                        LoggingService.shared.logError("Failed to refresh API usage for profile '\(profile.name)': \(error.localizedDescription)")
-                    }
-                }
+                await self.refreshUsageInBackground(for: profile)
             }
 
             // Update all icons once after all profiles are refreshed
@@ -1136,7 +1106,7 @@ class MenuBarManager: NSObject, ObservableObject {
                 self.statusBarUIManager?.updateMultiProfileButtons(
                     profiles: self.profileManager.profiles,
                     config: config,
-                    activeProfileId: self.profileManager.activeProfile?.id
+                    activeProfileId: nil
                 )
                 self.consecutiveRefreshFailures = 0
                 self.lastRefreshError = nil
@@ -1146,7 +1116,9 @@ class MenuBarManager: NSObject, ObservableObject {
 
                 WidgetSnapshotService.shared.publish(
                     profiles: self.profileManager.profiles,
-                    activeProfileId: self.profileManager.activeProfile?.id
+                    activeProfileId: self.profileManager.activeProfile?.id,
+                    activeProfileIds: self.profileManager.activeProfileIds,
+                    shownProviders: self.profileManager.shownProviders
                 )
 
                 // Check auto-switch for the active profile
@@ -1154,6 +1126,187 @@ class MenuBarManager: NSObject, ObservableObject {
                    let activeUsage = activeProfile.claudeUsage {
                     self.checkAutoSwitchIfNeeded(usage: activeUsage, currentProfile: activeProfile)
                 }
+            }
+        }
+    }
+
+    /// Fetches and stores usage (and API usage) for one profile without
+    /// touching the single-mode refresh state. Used for every multi-mode item
+    /// and, in single mode, for the other providers' active profiles.
+    private func refreshUsageInBackground(for profile: Profile) async {
+        LoggingService.shared.log("MenuBarManager: Fetching usage for profile '\(profile.name)'")
+
+        // Capture previous usage for reset detection
+        let previousUsage = profile.claudeUsage
+
+        do {
+            let newUsage = try await fetchUsageForProfile(profile)
+
+            // A provider with no usable live credential hands back the
+            // profile's cached reading unchanged. It stays on display, but
+            // it is not a new sample: feeding it to reset detection and the
+            // history charts would record stale points as if they were live.
+            let isCachedReading = previousUsage.map { $0 == newUsage } ?? false
+            if isCachedReading {
+                LoggingService.shared.log("MenuBarManager: No live reading for profile '\(profile.name)' - keeping the cached one")
+            }
+
+            await MainActor.run {
+                guard !isCachedReading else { return }
+
+                // Check for resets before updating usage
+                self.checkAndRecordSessionReset(
+                    profileId: profile.id,
+                    previousUsage: previousUsage,
+                    newUsage: newUsage
+                )
+                self.checkAndRecordWeeklyReset(
+                    profileId: profile.id,
+                    previousUsage: previousUsage,
+                    newUsage: newUsage
+                )
+
+                // Record periodic snapshots for history charts (skip if reset just occurred)
+                let flags = self.resetJustRecorded[profile.id] ?? (session: false, weekly: false)
+
+                if !flags.session {
+                    UsageHistoryService.shared.recordSessionPeriodic(for: profile.id, usage: newUsage, provider: profile.provider)
+                }
+
+                if !flags.weekly {
+                    UsageHistoryService.shared.recordWeeklyPeriodic(for: profile.id, usage: newUsage, provider: profile.provider)
+                }
+
+                // Clear reset flags for next cycle
+                self.resetJustRecorded[profile.id] = (session: false, weekly: false)
+
+                // Save to profile
+                self.profileManager.saveClaudeUsage(newUsage, for: profile.id)
+                LoggingService.shared.log("MenuBarManager: Saved usage for profile '\(profile.name)' - session: \(newUsage.sessionPercentage)%")
+
+                // If this is the active profile, also update the manager's usage
+                if profile.id == self.profileManager.activeProfile?.id {
+                    self.usage = newUsage
+                }
+
+                // Write statusline cache for instant CLI rendering (Claude Code only):
+                // the profile the CLI is logged in as, even when another provider is primary
+                if profile.id == self.profileManager.cliSwapProfile?.id,
+                   profile.provider.descriptor.capabilities.cliAccountSync,
+                   StatuslineService.shared.isInstalled {
+                    StatuslineService.shared.writeUsageCache(
+                        usage: newUsage,
+                        profileName: profile.name
+                    )
+                }
+            }
+        } catch {
+            LoggingService.shared.logError("Failed to refresh profile '\(profile.name)': \(error.localizedDescription)")
+        }
+
+        // Fetch API usage if this profile's provider has console billing
+        // and the profile has API console credentials
+        if profile.provider.descriptor.capabilities.consoleBilling,
+           let apiSessionKey = profile.apiSessionKey,
+           let orgId = profile.apiOrganizationId {
+            do {
+                let previousAPIUsage = profile.apiUsage
+                let newAPIUsage = try await apiService.fetchAPIUsageData(organizationId: orgId, apiSessionKey: apiSessionKey)
+                await MainActor.run {
+                    self.checkAndRecordBillingCycleReset(
+                        profileId: profile.id,
+                        previousUsage: previousAPIUsage,
+                        newUsage: newAPIUsage
+                    )
+                    self.profileManager.saveAPIUsage(newAPIUsage, for: profile.id)
+                    if profile.id == self.profileManager.activeProfile?.id {
+                        self.apiUsage = newAPIUsage
+                    }
+                }
+            } catch {
+                LoggingService.shared.logError("Failed to refresh API usage for profile '\(profile.name)': \(error.localizedDescription)")
+            }
+        }
+
+        // Threshold notifications for every profile the single-mode refresh
+        // doesn't cover (it notifies for the primary provider's active profile).
+        await MainActor.run {
+            let coveredBySingleRefresh = self.profileManager.displayMode == .single
+                && profile.id == self.profileManager.activeProfile?.id
+            guard !coveredBySingleRefresh,
+                  let fresh = self.profileManager.profiles.first(where: { $0.id == profile.id }),
+                  let freshUsage = fresh.claudeUsage else { return }
+            NotificationManager.shared.checkAndNotify(
+                usage: freshUsage,
+                profileName: fresh.name,
+                settings: fresh.notificationSettings
+            )
+
+            // Auto-switch for the CLI-swapping provider when it isn't primary
+            // (the primary provider's active profile is checked by its own refresh).
+            if fresh.id == self.profileManager.cliSwapProfile?.id,
+               fresh.id != self.profileManager.activeProfile?.id {
+                self.checkAutoSwitchIfNeeded(usage: freshUsage, currentProfile: fresh)
+            }
+        }
+    }
+
+    // MARK: - Other providers in single mode
+
+    /// In single mode the menu bar shows only the primary provider, but the
+    /// popover lists every provider: their active profiles refresh in the
+    /// background, each at its own refresh interval.
+    private func startSecondaryProviderRefresh() {
+        secondaryRefreshTimer?.invalidate()
+        secondaryRefreshTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in
+            self?.refreshSecondaryProvidersIfDue()
+        }
+        secondaryRefreshTimer?.tolerance = 3
+    }
+
+    /// Fetches each given provider's status page (providers without one are
+    /// skipped and keep showing none). A failed fetch keeps the last status.
+    private func refreshProviderStatuses(for providers: [Provider]) async {
+        var seen = Set<Provider>()
+        let withPages = providers.filter { seen.insert($0).inserted }.compactMap { provider -> (Provider, URL)? in
+            provider.descriptor.statusPageURL.map { (provider, $0) }
+        }
+        await withTaskGroup(of: (Provider, ClaudeStatus?).self) { group in
+            for (provider, url) in withPages {
+                group.addTask {
+                    do {
+                        return (provider, try await ClaudeStatusService(statusURL: url).fetchStatus())
+                    } catch {
+                        let appError = AppError.wrap(error)
+                        LoggingService.shared.log("MenuBarManager: Failed to fetch \(provider.rawValue) status - [\(appError.code.rawValue)] \(appError.message)")
+                        return (provider, nil)
+                    }
+                }
+            }
+            for await (provider, status) in group {
+                guard let status else { continue }
+                self.providerStatuses[provider] = status
+                if provider == self.profileManager.activeProfile?.provider {
+                    self.status = status
+                }
+            }
+        }
+    }
+
+    private func refreshSecondaryProvidersIfDue(force: Bool = false) {
+        guard profileManager.displayMode == .single else { return }
+        let now = Date()
+        for provider in profileManager.providersWithProfiles where provider != profileManager.activeProfile?.provider {
+            guard let profile = profileManager.activeProfile(for: provider),
+                  profile.hasAnyCredentials,
+                  !secondaryRefreshInFlight.contains(profile.id) else { continue }
+            let last = lastSecondaryRefresh[profile.id] ?? .distantPast
+            guard force || now.timeIntervalSince(last) >= profile.refreshInterval else { continue }
+            lastSecondaryRefresh[profile.id] = now
+            secondaryRefreshInFlight.insert(profile.id)
+            Task { @MainActor in
+                await self.refreshUsageInBackground(for: profile)
+                self.secondaryRefreshInFlight.remove(profile.id)
             }
         }
     }
@@ -1205,7 +1358,11 @@ class MenuBarManager: NSObject, ObservableObject {
             return
         }
 
-        // Single profile mode - refresh only active profile
+        // Single profile mode - the other providers' active profiles refresh in
+        // the background at their own intervals (the popover lists them all)
+        refreshSecondaryProvidersIfDue()
+
+        // Then the primary provider's active profile
         guard let profile = profileManager.activeProfile else {
             LoggingService.shared.log("MenuBarManager.refreshUsage: No active profile")
             return
@@ -1252,6 +1409,14 @@ class MenuBarManager: NSObject, ObservableObject {
                 let newUsage = try await usageResult
 
                 await MainActor.run {
+                    // The primary provider (or its active profile) changed while
+                    // fetching: the reading still belongs to the profile it was
+                    // fetched for, never to whatever is active now.
+                    guard self.profileManager.activeProfile?.id == profile.id else {
+                        self.profileManager.saveClaudeUsage(newUsage, for: profile.id)
+                        return
+                    }
+
                     // Check for resets before updating usage
                     if let profileId = currentProfileId {
                         self.checkAndRecordSessionReset(
@@ -1272,10 +1437,7 @@ class MenuBarManager: NSObject, ObservableObject {
 
                     self.usage = newUsage
 
-                    // Save to active profile instead of global DataStore
-                    if let profileId = self.profileManager.activeProfile?.id {
-                        self.profileManager.saveClaudeUsage(newUsage, for: profileId)
-                    }
+                    self.profileManager.saveClaudeUsage(newUsage, for: profile.id)
 
                     // The session icon is shown or hidden by the plan's limits, so
                     // rebuild the status items when the session limit appears or goes away
@@ -1321,7 +1483,9 @@ class MenuBarManager: NSObject, ObservableObject {
 
                     WidgetSnapshotService.shared.publish(
                         profiles: self.profileManager.profiles,
-                        activeProfileId: self.profileManager.activeProfile?.id
+                        activeProfileId: self.profileManager.activeProfile?.id,
+                        activeProfileIds: self.profileManager.activeProfileIds,
+                        shownProviders: self.profileManager.shownProviders
                     )
                 }
 
@@ -1359,6 +1523,9 @@ class MenuBarManager: NSObject, ObservableObject {
                 let newStatus = try await statusResult
                 await MainActor.run {
                     self.status = newStatus
+                    if profile.provider.descriptor.statusPageURL != nil {
+                        self.providerStatuses[profile.provider] = newStatus
+                    }
                 }
             } catch {
                 // Convert to AppError and log
@@ -1387,11 +1554,10 @@ class MenuBarManager: NSObject, ObservableObject {
                             )
                         }
 
-                        self.apiUsage = newAPIUsage
-
-                        // Save to active profile instead of global DataStore
-                        if let profileId = self.profileManager.activeProfile?.id {
-                            self.profileManager.saveAPIUsage(newAPIUsage, for: profileId)
+                        // Always saved to the profile it was fetched for
+                        self.profileManager.saveAPIUsage(newAPIUsage, for: profile.id)
+                        if self.profileManager.activeProfile?.id == profile.id {
+                            self.apiUsage = newAPIUsage
                         }
                     }
                 } catch {
@@ -1427,9 +1593,10 @@ class MenuBarManager: NSObject, ObservableObject {
         // Guard: feature must be enabled
         guard SharedDataStore.shared.loadAutoSwitchProfileEnabled() else { return }
 
-        // Guard: need more than 1 profile
-        let profiles = profileManager.profiles
-        guard profiles.count > 1 else { return }
+        // Guard: only providers whose switch moves the CLI login gain anything
+        // from auto-switching, and only within that provider.
+        guard currentProfile.provider.descriptor.capabilities.profileSwitching.swapsCLI else { return }
+        guard profileManager.profiles(for: currentProfile.provider).count > 1 else { return }
 
         let profileId = currentProfile.id
 
@@ -1462,7 +1629,7 @@ class MenuBarManager: NSObject, ObservableObject {
         let notificationSettings = currentProfile.notificationSettings
         Task {
             // A cancelled switch (e.g. the target's saved CLI login is dead) must not be announced
-            guard await profileManager.activateProfile(nextProfile.id) else {
+            guard await profileManager.activateProfile(nextProfile.id, setsPrimary: false) else {
                 LoggingService.shared.log("AutoSwitch: switch to '\(toName)' did not complete, staying on '\(fromName)'")
                 return
             }
@@ -1481,10 +1648,15 @@ class MenuBarManager: NSObject, ObservableObject {
         }
     }
 
-    /// Finds the next profile with available session capacity, wrapping around
+    /// Finds the next profile of the same provider with available session capacity, wrapping around
     private func findNextAvailableProfile(after currentProfile: Profile) -> Profile? {
-        let profiles = profileManager.profiles
-        guard let currentIndex = profiles.firstIndex(where: { $0.id == currentProfile.id }) else { return nil }
+        Self.nextAvailableProfile(after: currentProfile, in: profileManager.profiles)
+    }
+
+    /// Pure form of `findNextAvailableProfile` for tests. Never crosses providers.
+    static func nextAvailableProfile(after currentProfile: Profile, in allProfiles: [Profile]) -> Profile? {
+        let profiles = allProfiles.filter { $0.provider == currentProfile.provider }
+        guard profiles.count > 1, let currentIndex = profiles.firstIndex(where: { $0.id == currentProfile.id }) else { return nil }
 
         let count = profiles.count
         for offset in 1..<count {
@@ -1664,10 +1836,13 @@ class MenuBarManager: NSObject, ObservableObject {
         }
     }
 
+    /// Cycles the primary provider's profiles (never crosses providers).
     private func switchToNextProfile() {
-        let profiles = profileManager.profiles
+        let provider = profileManager.primaryProvider
+        guard provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles else { return }
+        let profiles = profileManager.profiles(for: provider)
         guard profiles.count > 1,
-              let currentId = profileManager.activeProfile?.id,
+              let currentId = profileManager.activeProfile(for: provider)?.id,
               let currentIndex = profiles.firstIndex(where: { $0.id == currentId }) else {
             return
         }
@@ -1676,7 +1851,7 @@ class MenuBarManager: NSObject, ObservableObject {
         let nextProfile = profiles[nextIndex]
 
         Task {
-            await profileManager.activateProfile(nextProfile.id)
+            await profileManager.activateProfile(nextProfile.id, setsPrimary: false)
         }
     }
 

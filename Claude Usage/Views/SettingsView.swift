@@ -370,36 +370,9 @@ struct ProfileSectionContainer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Profile Switcher
-            VStack(alignment: .leading, spacing: 4) {
-                Text("section.active_profile".localized)
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundColor(.secondary)
-
-                Picker("", selection: Binding(
-                    get: { profileManager.activeProfile?.id ?? UUID() },
-                    set: { newId in
-                        Task {
-                            await profileManager.activateProfile(newId)
-                        }
-                    }
-                )) {
-                    ForEach(profileManager.profiles) { profile in
-                        HStack {
-                            Text(profile.name)
-                            if profile.hasCliAccount {
-                                Image(systemName: "checkmark.seal.fill")
-                                    .font(.system(size: 9))
-                                    .foregroundColor(.green)
-                            }
-                        }
-                        .tag(profile.id)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-            }
-            .padding(8)
+            // Provider → profile tree: pick the profile to edit
+            ProviderProfileTree(selectedSection: $selectedSection)
+                .padding(8)
 
             Divider()
                 .padding(.horizontal, 8)
@@ -894,7 +867,7 @@ struct ProfileCredentialCardsRow: View {
     /// Credential sections come from the active profile's provider descriptor,
     /// so each provider shows only its own credential cards.
     private var credentialSections: [SettingsSection] {
-        (profileManager.activeProfile?.provider ?? .anthropic).descriptor.credentialSections
+        (profileManager.settingsProfile?.provider ?? .anthropic).descriptor.credentialSections
     }
 
     var body: some View {
@@ -916,7 +889,7 @@ struct ProfileCredentialCardsRow: View {
         .onAppear {
             loadCredentials()
         }
-        .onChangeCompat(of: profileManager.activeProfile?.id) { _ in
+        .onChangeCompat(of: profileManager.settingsProfile?.id) { _ in
             loadCredentials()
             // A credential section from another provider may still be selected
             // after a profile switch — snap back to a section that exists.
@@ -940,14 +913,14 @@ struct ProfileCredentialCardsRow: View {
         switch section {
         case .claudeAI: return credentials?.hasClaudeAI ?? false
         case .apiConsole: return credentials?.apiSessionKey != nil
-        case .cliAccount: return profileManager.activeProfile?.hasCliAccount ?? false
-        case .codexAccount: return profileManager.activeProfile?.hasUsageCredentials ?? false
+        case .cliAccount: return profileManager.settingsProfile?.hasCliAccount ?? false
+        case .codexAccount: return profileManager.settingsProfile?.hasUsageCredentials ?? false
         default: return false
         }
     }
 
     private func loadCredentials() {
-        guard let profile = profileManager.activeProfile else { return }
+        guard let profile = profileManager.settingsProfile else { return }
         credentials = try? ProfileStore.shared.loadProfileCredentials(profile.id)
     }
 }

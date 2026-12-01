@@ -25,7 +25,7 @@ struct GeneralSettingsView: View {
                     subtitle: "general.subtitle".localized
                 )
 
-                if let profile = profileManager.activeProfile {
+                if let profile = profileManager.settingsProfile {
                     // Refresh Interval
                     SettingsSectionCard(
                         title: "general.refresh_title".localized,

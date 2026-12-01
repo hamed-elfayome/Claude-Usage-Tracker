@@ -452,8 +452,8 @@
 "appearance.exclude_weekends_title" = "Escludi i weekend dal ritmo settimanale";
 "appearance.exclude_weekends_description" = "Il marcatore del tempo e il ritmo settimanali avanzano solo nei giorni feriali e si fermano nel weekend. Utile se usi Claude soprattutto durante la settimana lavorativa.";
 "appearance.multiprofile_locked_title" = "Impostazioni Aspetto Bloccate";
-"appearance.multiprofile_locked_description" = "Queste impostazioni sono disabilitate mentre la Visualizzazione Multi-Profilo è attiva. Ogni profilo usa la propria apparenza in modalità multi-profilo.";
-"appearance.disable_multiprofile" = "Disattiva Visualizzazione Multi-Profilo";
+"appearance.multiprofile_locked_description" = "Queste impostazioni sono disabilitate mentre la Visualizzazione Multi-Provider è attiva. Ogni provider usa la propria apparenza in modalità multi-provider.";
+"appearance.disable_multiprofile" = "Disattiva Visualizzazione Multi-Provider";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -547,16 +547,16 @@
 "profiles.name_hint" = "Se lasciato vuoto, verrà generato un nome casuale divertente!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Visualizzazione Multi-Profilo";
-"multiprofile.subtitle" = "Mostra più profili nella barra dei menu";
-"multiprofile.enable_title" = "Mostra Più Profili";
-"multiprofile.enable_description" = "Mostra i profili selezionati come icone compatte affiancate";
+"multiprofile.title" = "Visualizzazione Multi-Provider";
+"multiprofile.subtitle" = "Mostra più provider nella barra dei menu";
+"multiprofile.enable_title" = "Mostra Più Provider";
+"multiprofile.enable_description" = "Mostra i provider selezionati come icone compatte affiancate";
 "multiprofile.select_profiles" = "Seleziona i profili da mostrare:";
-"multiprofile.info" = "Ogni profilo mostra sessione (anello interno) e settimana (anello esterno) con il nome del profilo";
+"multiprofile.info" = "Ogni provider mostra l'utilizzo del suo profilo attivo, con un colore che indica lo stato (verde/arancione/rosso)";
 "multiprofile.active_badge" = "Attivo";
-"multiprofile.at_least_one" = "Almeno un profilo deve essere selezionato";
+"multiprofile.at_least_one" = "Almeno un provider deve essere selezionato";
 "multiprofile.icon_style" = "Stile Icona";
 "multiprofile.style_circles" = "Cerchi";
 "multiprofile.style_bars" = "Barre";
@@ -1157,3 +1157,19 @@
 "keep_awake.consent_confirm" = "Aggiungi hook e attiva";
 "keep_awake.problem_hooks" = "La modalità automatica non vede Claude Code: i suoi hook mancano in ~/.claude/settings.json. Disattiva e riattiva la modalità automatica per reinstallarli.";
 "keep_awake.problem_listener" = "La modalità automatica non vede Claude Code: la porta del listener locale è usata da un'altra app o da un'altra copia di Claude Usage.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Aggiungi profilo %@";
+"popover.provider_updated_ago" = "Aggiornato %@";
+"popover.provider_no_data" = "Ancora nessun dato di utilizzo";
+"multiprofile.primary_provider" = "Provider principale";
+"multiprofile.primary_provider_description" = "Mostrato nella barra dei menu in modalità singola e cambiato con la scorciatoia del profilo successivo.";
+"multiprofile.select_providers" = "Provider da mostrare:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Aspetto nella barra dei menu per questo provider";
+"settings.tree.add_profile" = "Aggiungi profilo";
+"settings.tree.add_provider" = "Aggiungi provider";
+"settings.tree.active" = "Profilo attivo di questo provider";
+"settings.tree.set_active" = "Imposta come attivo";
+"profiles.single_profile_provider" = "Un solo profilo";
