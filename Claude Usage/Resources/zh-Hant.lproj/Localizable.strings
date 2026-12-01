@@ -526,6 +526,25 @@
 "profiles.name_label" = "設定檔名稱（可選）";
 "profiles.name_placeholder" = "留空以使用隨機名稱";
 "profiles.name_hint" = "如果留空，將生成一個有趣的隨機名稱！";
+"profile_icon.title" = "設定檔圖示";
+"profile_icon.hint" = "顯示在選單列圓圈與彈出視窗中。";
+"profile_icon.choose" = "選擇設定檔圖示";
+"profile_icon.initial" = "首字母";
+"profile_icon.logo" = "%@ 標誌";
+"profile_icon.symbol.work" = "工作";
+"profile_icon.symbol.home" = "家";
+"profile_icon.symbol.leisure" = "休閒";
+"profile_icon.symbol.study" = "學習";
+"profile_icon.symbol.school" = "學校";
+"profile_icon.symbol.sideProject" = "副業專案";
+"profile_icon.symbol.personal" = "個人";
+"profile_icon.symbol.favourite" = "最愛";
+"profile_icon.symbol.fast" = "快速";
+"profile_icon.symbol.nature" = "自然";
+"profile_icon.symbol.travel" = "旅行";
+"profile_icon.symbol.team" = "團隊";
+"profile_icon.symbol.client" = "客戶";
+"profile_icon.symbol.code" = "程式碼";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

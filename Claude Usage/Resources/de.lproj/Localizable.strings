@@ -547,6 +547,25 @@
 "profiles.name_label" = "Profilname (optional)";
 "profiles.name_placeholder" = "Leer lassen für zufälligen Namen";
 "profiles.name_hint" = "Wenn leer gelassen, wird ein lustiger zufälliger Name generiert!";
+"profile_icon.title" = "Profil-Icon";
+"profile_icon.hint" = "Wird im Menüleisten-Kreis und im Popover angezeigt.";
+"profile_icon.choose" = "Profil-Icon wählen";
+"profile_icon.initial" = "Anfangsbuchstabe";
+"profile_icon.logo" = "%@-Logo";
+"profile_icon.symbol.work" = "Arbeit";
+"profile_icon.symbol.home" = "Zuhause";
+"profile_icon.symbol.leisure" = "Freizeit";
+"profile_icon.symbol.study" = "Lernen";
+"profile_icon.symbol.school" = "Schule";
+"profile_icon.symbol.sideProject" = "Nebenprojekt";
+"profile_icon.symbol.personal" = "Privat";
+"profile_icon.symbol.favourite" = "Favorit";
+"profile_icon.symbol.fast" = "Schnell";
+"profile_icon.symbol.nature" = "Natur";
+"profile_icon.symbol.travel" = "Reisen";
+"profile_icon.symbol.team" = "Team";
+"profile_icon.symbol.client" = "Kunde";
+"profile_icon.symbol.code" = "Code";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

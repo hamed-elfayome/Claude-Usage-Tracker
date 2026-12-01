@@ -124,6 +124,25 @@
 "profiles.name_label" = "프로필 이름 (선택사항)";
 "profiles.name_placeholder" = "무작위 이름은 비워두기";
 "profiles.name_hint" = "비워두면 재미있는 무작위 이름이 생성됩니다!";
+"profile_icon.title" = "프로필 아이콘";
+"profile_icon.hint" = "메뉴 막대 원과 팝오버에 표시됩니다.";
+"profile_icon.choose" = "프로필 아이콘 선택";
+"profile_icon.initial" = "첫 글자";
+"profile_icon.logo" = "%@ 로고";
+"profile_icon.symbol.work" = "업무";
+"profile_icon.symbol.home" = "집";
+"profile_icon.symbol.leisure" = "여가";
+"profile_icon.symbol.study" = "공부";
+"profile_icon.symbol.school" = "학교";
+"profile_icon.symbol.sideProject" = "사이드 프로젝트";
+"profile_icon.symbol.personal" = "개인";
+"profile_icon.symbol.favourite" = "즐겨찾기";
+"profile_icon.symbol.fast" = "빠름";
+"profile_icon.symbol.nature" = "자연";
+"profile_icon.symbol.travel" = "여행";
+"profile_icon.symbol.team" = "팀";
+"profile_icon.symbol.client" = "고객";
+"profile_icon.symbol.code" = "코드";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

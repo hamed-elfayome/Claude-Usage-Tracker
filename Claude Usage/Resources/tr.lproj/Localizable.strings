@@ -525,6 +525,25 @@
 "profiles.name_label" = "Profil Adı (isteğe bağlı)";
 "profiles.name_placeholder" = "Rastgele ad için boş bırakın";
 "profiles.name_hint" = "Boş bırakılırsa eğlenceli rastgele bir ad oluşturulur!";
+"profile_icon.title" = "Profil simgesi";
+"profile_icon.hint" = "Menü çubuğu dairesinde ve açılır pencerede gösterilir.";
+"profile_icon.choose" = "Profil simgesini seç";
+"profile_icon.initial" = "Baş harf";
+"profile_icon.logo" = "%@ logosu";
+"profile_icon.symbol.work" = "İş";
+"profile_icon.symbol.home" = "Ev";
+"profile_icon.symbol.leisure" = "Eğlence";
+"profile_icon.symbol.study" = "Ders";
+"profile_icon.symbol.school" = "Okul";
+"profile_icon.symbol.sideProject" = "Yan proje";
+"profile_icon.symbol.personal" = "Kişisel";
+"profile_icon.symbol.favourite" = "Favori";
+"profile_icon.symbol.fast" = "Hızlı";
+"profile_icon.symbol.nature" = "Doğa";
+"profile_icon.symbol.travel" = "Seyahat";
+"profile_icon.symbol.team" = "Ekip";
+"profile_icon.symbol.client" = "Müşteri";
+"profile_icon.symbol.code" = "Kod";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

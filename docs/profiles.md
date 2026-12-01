@@ -16,6 +16,16 @@ Each profile keeps its own icon style, refresh interval, auto-start setting and 
 
 In this mode you choose one compact style for all profiles (rings, bar, percentage or dot), and each profile refreshes on its own credentials.
 
+## Profile icon
+
+Each profile has an icon. It shows in the centre of its menu bar ring (with **Show profile label** off), under its compact dot (with the label on), and in the popover. Click the icon next to the profile's name in **Manage Profiles** to choose:
+
+- **Provider logo** (the default): the Claude or OpenAI mark.
+- **Initial letter**: the first letter of the profile name, as in earlier versions.
+- **A symbol**: work, home, leisure, study, school, side project, personal, favourite, fast, nature, travel, team, client or code.
+
+The provider logos come from [Simple Icons](https://simpleicons.org) (CC0). The marks are trademarks of their owners and only identify the service.
+
 ## Claude Code follows the active profile
 
 Under **CLI Account**, **Sync from Claude Code** copies the login Claude Code is using into the profile. From then on, switching to that profile switches Claude Code's login too.

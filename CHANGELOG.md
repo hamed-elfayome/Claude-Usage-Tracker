@@ -5,6 +5,17 @@ All notable changes to Claude Usage Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Profile icons**: each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: the provider logo (new default), its initial letter, or one of 14 symbols. Click the icon in Manage Profiles to change it.
+- **Provider logos**: the Claude and OpenAI marks now ship in the app instead of SF Symbol stand-ins.
+
+### Fixed
+
+- **Menu bar spacing with multiple profiles**: each profile's item is now as wide as a standard menu bar item. Before, AppKit's own padding came on top of the app's margin, so the items had about 1.5 times the space of their neighbours.
+
 ## [3.4.0] - 2026-11-13
 
 ### Added

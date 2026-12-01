@@ -526,6 +526,25 @@
 "profiles.name_label" = "配置文件名称（可选）";
 "profiles.name_placeholder" = "留空以使用随机名称";
 "profiles.name_hint" = "如果留空，将生成一个有趣的随机名称！";
+"profile_icon.title" = "配置文件图标";
+"profile_icon.hint" = "显示在菜单栏圆圈和弹出窗口中。";
+"profile_icon.choose" = "选择配置文件图标";
+"profile_icon.initial" = "首字母";
+"profile_icon.logo" = "%@ 标志";
+"profile_icon.symbol.work" = "工作";
+"profile_icon.symbol.home" = "家";
+"profile_icon.symbol.leisure" = "休闲";
+"profile_icon.symbol.study" = "学习";
+"profile_icon.symbol.school" = "学校";
+"profile_icon.symbol.sideProject" = "副业项目";
+"profile_icon.symbol.personal" = "个人";
+"profile_icon.symbol.favourite" = "收藏";
+"profile_icon.symbol.fast" = "快速";
+"profile_icon.symbol.nature" = "自然";
+"profile_icon.symbol.travel" = "旅行";
+"profile_icon.symbol.team" = "团队";
+"profile_icon.symbol.client" = "客户";
+"profile_icon.symbol.code" = "代码";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

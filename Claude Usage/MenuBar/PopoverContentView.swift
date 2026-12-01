@@ -103,16 +103,6 @@ struct PopoverContentView: View {
     @State private var appeared = false
     @StateObject private var profileManager = ProfileManager.shared
 
-    private func profileInitials(for name: String) -> String {
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
-        }
-        return "?"
-    }
-
     // Computed properties for multi-profile mode support
     private var displayUsage: ClaudeUsage {
         manager.clickedProfileUsage ?? manager.usage
@@ -211,8 +201,7 @@ struct PopoverContentView: View {
                             .fill(Color.accentColor.opacity(0.15))
                             .frame(width: 20, height: 20)
 
-                        Text(profileInitials(for: viewingProfile.name))
-                            .font(.system(size: 8, weight: .bold, design: .rounded))
+                        ProfileBadgeView(profile: viewingProfile, glyphSize: 11, initialsFontSize: 8)
                             .foregroundColor(.accentColor)
                     }
 
@@ -221,7 +210,7 @@ struct PopoverContentView: View {
                         .foregroundColor(.primary)
                         .lineLimit(1)
 
-                    if viewingProfile.provider != .anthropic {
+                    if viewingProfile.provider != .anthropic && viewingProfile.icon != .providerLogo {
                         ProviderLogoView(provider: viewingProfile.provider, size: 10)
                             .foregroundColor(.secondary)
                     }
@@ -435,9 +424,14 @@ struct ProfileSwitcherBar: View {
                         .fill(Color.accentColor)
                         .frame(width: 28, height: 28)
 
-                    Text(profileInitials)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
+                    if let active = profileManager.activeProfile {
+                        ProfileBadgeView(profile: active, glyphSize: 15, initialsFontSize: 11)
+                            .foregroundColor(.white)
+                    } else {
+                        Text("?")
+                            .font(.system(size: 11, weight: .semibold, design: .rounded))
+                            .foregroundColor(.white)
+                    }
                 }
 
                 VStack(alignment: .leading, spacing: 1) {
@@ -490,16 +484,6 @@ struct ProfileSwitcherBar: View {
         }
     }
 
-    private var profileInitials: String {
-        guard let name = profileManager.activeProfile?.name else { return "?" }
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
-        }
-        return "?"
-    }
 }
 
 // MARK: - Smart Header Component

@@ -525,6 +525,25 @@
 "profiles.name_label" = "Назва профілю (необов'язково)";
 "profiles.name_placeholder" = "Залиште порожнім для випадкової назви";
 "profiles.name_hint" = "Якщо залишити порожнім, буде згенеровано веселу випадкову назву!";
+"profile_icon.title" = "Іконка профілю";
+"profile_icon.hint" = "Показується в колі на панелі меню та у спливному вікні.";
+"profile_icon.choose" = "Вибрати іконку профілю";
+"profile_icon.initial" = "Перша літера";
+"profile_icon.logo" = "Логотип %@";
+"profile_icon.symbol.work" = "Робота";
+"profile_icon.symbol.home" = "Дім";
+"profile_icon.symbol.leisure" = "Дозвілля";
+"profile_icon.symbol.study" = "Навчання";
+"profile_icon.symbol.school" = "Школа";
+"profile_icon.symbol.sideProject" = "Сторонній проєкт";
+"profile_icon.symbol.personal" = "Особисте";
+"profile_icon.symbol.favourite" = "Улюблене";
+"profile_icon.symbol.fast" = "Швидко";
+"profile_icon.symbol.nature" = "Природа";
+"profile_icon.symbol.travel" = "Подорожі";
+"profile_icon.symbol.team" = "Команда";
+"profile_icon.symbol.client" = "Клієнт";
+"profile_icon.symbol.code" = "Код";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */
