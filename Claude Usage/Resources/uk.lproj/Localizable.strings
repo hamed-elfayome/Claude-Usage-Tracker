@@ -929,6 +929,22 @@
 "popover.overage_balance" = "Баланс";
 "popover.no_limits_reported" = "Цей план не повідомляє лімітів використання, тому тут нічого відстежувати.";
 
+"working_time.title" = "Робочий час";
+"working_time.description" = "Обчислює темп використання та прогноз вичерпання за вашими робочими днями й годинами.";
+"working_time.days" = "Робочі дні";
+"working_time.start" = "Початок";
+"working_time.end" = "Кінець";
+"working_time.end_of_day" = "Кінець дня";
+"appearance.exclude_weekends_superseded" = "Увімкнений робочий час замінює виключення вихідних.";
+"metric.limiting_name" = "Обмежувальна квота";
+"metric.limiting_description" = "Показує квоту, яка найімовірніше обмежить вашу роботу, із прогнозом вичерпання.";
+"popover.limiting.exhausted" = "Квоту вичерпано";
+"popover.limiting.predicted" = "Прогнозоване вичерпання";
+"popover.limiting.no_forecast" = "Вичерпання до скидання не прогнозується";
+"popover.limiting.reset_unavailable" = "Час скидання недоступний; прогноз вичерпання неможливий";
+"popover.limiting.pacing_unavailable" = "Дані про темп недоступні; прогноз вичерпання неможливий";
+"popover.limiting.reset_pending" = "Очікування оновлених даних скидання";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Цей місяць";
 

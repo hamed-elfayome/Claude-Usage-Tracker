@@ -972,6 +972,22 @@
 "popover.overage_balance" = "残高";
 "popover.no_limits_reported" = "このプランは使用量の上限を報告しないため、ここに表示できるものはありません。";
 
+"working_time.title" = "勤務時間";
+"working_time.description" = "勤務日と勤務時間に基づいて、使用ペースと上限到達予測を計算します。";
+"working_time.days" = "勤務日";
+"working_time.start" = "開始";
+"working_time.end" = "終了";
+"working_time.end_of_day" = "日の終わり";
+"appearance.exclude_weekends_superseded" = "勤務時間が有効な間は、週末除外の代わりに勤務時間が使用されます。";
+"metric.limiting_name" = "制限クォータ";
+"metric.limiting_description" = "作業を最も制限しやすいクォータと、その上限到達予測を表示します。";
+"popover.limiting.exhausted" = "上限に到達";
+"popover.limiting.predicted" = "上限到達予測";
+"popover.limiting.no_forecast" = "リセット前の上限到達予測はありません";
+"popover.limiting.reset_unavailable" = "リセット時刻が不明なため、上限到達を予測できません";
+"popover.limiting.pacing_unavailable" = "ペースデータが不足しているため、上限到達を予測できません";
+"popover.limiting.reset_pending" = "更新されたリセット情報を待っています";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "今月";
 

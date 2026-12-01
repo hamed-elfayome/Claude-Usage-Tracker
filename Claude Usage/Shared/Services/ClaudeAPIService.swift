@@ -942,6 +942,11 @@ class ClaudeAPIService: APIServiceProtocol {
             // ISO8601DateFormatter construction is expensive.
             let resetTimeFormatter = ISO8601DateFormatter()
             resetTimeFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let resetTimeFormatterWithoutFractions = ISO8601DateFormatter()
+            resetTimeFormatterWithoutFractions.formatOptions = [.withInternetDateTime]
+            func parseResetTime(_ value: String) -> Date? {
+                resetTimeFormatter.date(from: value) ?? resetTimeFormatterWithoutFractions.date(from: value)
+            }
 
             // Extract session usage (five_hour)
             var sessionPercentage = 0.0
@@ -952,7 +957,7 @@ class ClaudeAPIService: APIServiceProtocol {
                     sessionPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = fiveHour["resets_at"] as? String {
-                    sessionResetTime = resetTimeFormatter.date(from: resetsAt) ?? sessionResetTime
+                    sessionResetTime = parseResetTime(resetsAt) ?? sessionResetTime
                 }
             }
 
@@ -964,15 +969,19 @@ class ClaudeAPIService: APIServiceProtocol {
                     weeklyPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDay["resets_at"] as? String {
-                    weeklyResetTime = resetTimeFormatter.date(from: resetsAt) ?? weeklyResetTime
+                    weeklyResetTime = parseResetTime(resetsAt) ?? weeklyResetTime
                 }
             }
 
             // Extract Opus weekly usage (seven_day_opus)
             var opusPercentage = 0.0
+            var opusResetTime: Date? = nil
             if let sevenDayOpus = json["seven_day_opus"] as? [String: Any] {
                 if let utilization = sevenDayOpus["utilization"] {
                     opusPercentage = parseUtilization(utilization)
+                }
+                if let resetsAt = sevenDayOpus["resets_at"] as? String {
+                    opusResetTime = parseResetTime(resetsAt)
                 }
             }
 
@@ -984,7 +993,7 @@ class ClaudeAPIService: APIServiceProtocol {
                     sonnetPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDaySonnet["resets_at"] as? String {
-                    sonnetResetTime = resetTimeFormatter.date(from: resetsAt)
+                    sonnetResetTime = parseResetTime(resetsAt)
                 }
             }
 
@@ -996,7 +1005,7 @@ class ClaudeAPIService: APIServiceProtocol {
                     designPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDayDesign["resets_at"] as? String {
-                    designResetTime = resetTimeFormatter.date(from: resetsAt)
+                    designResetTime = parseResetTime(resetsAt)
                 }
             }
 
@@ -1008,7 +1017,7 @@ class ClaudeAPIService: APIServiceProtocol {
                     fablePercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDayFable["resets_at"] as? String {
-                    fableResetTime = resetTimeFormatter.date(from: resetsAt)
+                    fableResetTime = parseResetTime(resetsAt)
                 }
             }
 
@@ -1033,7 +1042,7 @@ class ClaudeAPIService: APIServiceProtocol {
                           let model = scope["model"] as? [String: Any],
                           let percentValue = limit["percent"] else { continue }
                     let percent = parseUtilization(percentValue)
-                    let resetTime = (limit["resets_at"] as? String).flatMap { resetTimeFormatter.date(from: $0) }
+                    let resetTime = (limit["resets_at"] as? String).flatMap(parseResetTime)
 
                     // Match on the stable model id when the API provides one;
                     // display_name is a rename-prone human label kept as fallback.
@@ -1045,15 +1054,16 @@ class ClaudeAPIService: APIServiceProtocol {
 
                     if matches("fable", "mythos") {
                         fablePercentage = percent
-                        fableResetTime = resetTime ?? fableResetTime
+                        fableResetTime = resetTime
                     } else if matches("opus") {
                         opusPercentage = percent
+                        opusResetTime = resetTime
                     } else if matches("sonnet") {
                         sonnetPercentage = percent
-                        sonnetResetTime = resetTime ?? sonnetResetTime
+                        sonnetResetTime = resetTime
                     } else if matches("design", "omelette") {
                         designPercentage = percent
-                        designResetTime = resetTime ?? designResetTime
+                        designResetTime = resetTime
                     }
                 }
             }
@@ -1064,11 +1074,11 @@ class ClaudeAPIService: APIServiceProtocol {
             // Calculate token counts from percentages (using weekly limit as reference)
             let sessionTokens = 0  // Can't calculate without knowing plan
             let sessionLimit = 0   // Unknown without plan
-            let weeklyTokens = Int(Double(weeklyLimit) * (weeklyPercentage / 100.0))
-            let opusTokens = Int(Double(weeklyLimit) * (opusPercentage / 100.0))
-            let sonnetTokens = Int(Double(weeklyLimit) * (sonnetPercentage / 100.0))
-            let designTokens = Int(Double(weeklyLimit) * (designPercentage / 100.0))
-            let fableTokens = Int(Double(weeklyLimit) * (fablePercentage / 100.0))
+            let weeklyTokens = try tokenCount(for: weeklyPercentage, limit: weeklyLimit)
+            let opusTokens = try tokenCount(for: opusPercentage, limit: weeklyLimit)
+            let sonnetTokens = try tokenCount(for: sonnetPercentage, limit: weeklyLimit)
+            let designTokens = try tokenCount(for: designPercentage, limit: weeklyLimit)
+            let fableTokens = try tokenCount(for: fablePercentage, limit: weeklyLimit)
 
             let usage = ClaudeUsage(
                 sessionTokensUsed: sessionTokens,
@@ -1084,6 +1094,7 @@ class ClaudeAPIService: APIServiceProtocol {
                 weeklyResetTime: weeklyResetTime,
                 opusWeeklyTokensUsed: opusTokens,
                 opusWeeklyPercentage: opusPercentage,
+                opusWeeklyResetTime: opusResetTime,
                 sonnetWeeklyTokensUsed: sonnetTokens,
                 sonnetWeeklyPercentage: sonnetPercentage,
                 sonnetWeeklyResetTime: sonnetResetTime,
@@ -1164,7 +1175,8 @@ class ClaudeAPIService: APIServiceProtocol {
 
         // Per-model breakdowns not available in rate limit headers
         let weeklyLimit = Constants.weeklyLimit
-        let weeklyTokens = Int(Double(weeklyLimit) * (weeklyPercentage / 100.0))
+        let weeklyTokens = try? tokenCount(for: weeklyPercentage, limit: weeklyLimit)
+        let hasWeeklyLimit = weeklyTokens != nil
 
         LoggingService.shared.log("ClaudeAPIService: Parsed usage from headers - session: \(String(format: "%.1f", sessionPercentage))%, weekly: \(String(format: "%.1f", weeklyPercentage))%")
 
@@ -1174,9 +1186,10 @@ class ClaudeAPIService: APIServiceProtocol {
             sessionPercentage: sessionPercentage,
             sessionResetTime: sessionResetTime,
             hasSessionLimit: hasSessionLimit,
-            weeklyTokensUsed: weeklyTokens,
+            hasWeeklyLimit: hasWeeklyLimit,
+            weeklyTokensUsed: weeklyTokens ?? 0,
             weeklyLimit: weeklyLimit,
-            weeklyPercentage: weeklyPercentage,
+            weeklyPercentage: hasWeeklyLimit ? weeklyPercentage : 0,
             weeklyResetTime: weeklyResetTime,
             opusWeeklyTokensUsed: 0,
             opusWeeklyPercentage: 0,
@@ -1200,6 +1213,25 @@ class ClaudeAPIService: APIServiceProtocol {
     }
 
     // MARK: - Parsing Helpers
+
+    private func tokenCount(for percentage: Double, limit: Int) throws -> Int {
+        guard percentage.isFinite else {
+            throw AppError(
+                code: .apiParsingFailed,
+                message: "Utilization is not finite",
+                isRecoverable: true
+            )
+        }
+        let product = Double(limit) * (percentage / 100.0)
+        guard product.isFinite, let tokens = Int(exactly: product.rounded(.towardZero)) else {
+            throw AppError(
+                code: .apiParsingFailed,
+                message: "Utilization is out of range",
+                isRecoverable: true
+            )
+        }
+        return tokens
+    }
 
     /// Robust utilization parser that handles Int, Double, or String types
     /// - Parameter value: The utilization value from API (can be Int, Double, or String)

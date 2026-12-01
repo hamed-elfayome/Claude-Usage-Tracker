@@ -91,6 +91,7 @@ final class ClaudeUsageTests: XCTestCase {
 
         XCTAssertEqual(decoded.sessionTokensUsed, 100)
         XCTAssertEqual(decoded.opusWeeklyPercentage, 5)
+        XCTAssertNil(decoded.opusWeeklyResetTime)
         XCTAssertEqual(decoded.designWeeklyTokensUsed, 0)
         XCTAssertEqual(decoded.designWeeklyPercentage, 0)
         XCTAssertNil(decoded.designWeeklyResetTime)
@@ -123,6 +124,16 @@ final class ClaudeUsageTests: XCTestCase {
         XCTAssertEqual(decoded.fableWeeklyTokensUsed, 123_456)
         XCTAssertEqual(decoded.fableWeeklyPercentage, 42.5)
         XCTAssertEqual(decoded.fableWeeklyResetTime, original.fableWeeklyResetTime)
+    }
+
+    func testEncodeDecodeOpusResetTime() throws {
+        var original = createUsage(sessionPercentage: 10)
+        original.opusWeeklyResetTime = Date(timeIntervalSince1970: 1_800_000_000)
+
+        let decoded = try JSONDecoder().decode(ClaudeUsage.self, from: JSONEncoder().encode(original))
+        XCTAssertEqual(decoded.opusWeeklyResetTime, original.opusWeeklyResetTime)
+        XCTAssertEqual(decoded, original)
+        XCTAssertNil(ClaudeUsage.empty.opusWeeklyResetTime)
     }
 
     // MARK: - Helpers

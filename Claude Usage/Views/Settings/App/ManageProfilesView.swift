@@ -227,7 +227,9 @@ struct ManageProfilesView: View {
                             // Exclude Weekends from Weekly Pace Toggle
                             SettingToggle(
                                 title: "appearance.exclude_weekends_title".localized,
-                                description: "appearance.exclude_weekends_description".localized,
+                                description: profileManager.multiProfileConfig.workingTimeSchedule.active == nil
+                                    ? "appearance.exclude_weekends_description".localized
+                                    : "appearance.exclude_weekends_superseded".localized,
                                 isOn: Binding(
                                     get: { profileManager.multiProfileConfig.excludeWeekendsFromWeeklyPace },
                                     set: { excludeWeekends in
@@ -237,6 +239,18 @@ struct ManageProfilesView: View {
                                         NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
                                     }
                                 )
+                            )
+                            .disabled(profileManager.multiProfileConfig.workingTimeSchedule.active != nil)
+                            .opacity(profileManager.multiProfileConfig.workingTimeSchedule.active == nil ? 1 : 0.55)
+
+                            Divider()
+
+                            WorkingTimeScheduleEditor(
+                                schedule: Binding(
+                                    get: { profileManager.multiProfileConfig.workingTimeSchedule },
+                                    set: updateMultiProfileSchedule
+                                ),
+                                onChange: {}
                             )
 
                             // Show Remaining Percentage Toggle
@@ -351,6 +365,13 @@ struct ManageProfilesView: View {
                 }
             )
         }
+    }
+
+    private func updateMultiProfileSchedule(_ schedule: WorkingTimeSchedule) {
+        var config = profileManager.multiProfileConfig
+        config.workingTimeSchedule = schedule
+        profileManager.updateMultiProfileConfig(config)
+        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
     }
 
     private func createNewProfile() {

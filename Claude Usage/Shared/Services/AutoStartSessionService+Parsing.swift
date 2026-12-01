@@ -28,21 +28,14 @@ extension AutoStartSessionService {
         usage.weeklyLimit = Constants.weeklyLimit
         usage.weeklyPercentage = try parseWeeklyUtilization(sevenDay?["utilization"])
         usage.weeklyResetTime = parseResetTime(sevenDay?["resets_at"]) ?? usage.weeklyResetTime
-        let tokens = (Double(usage.weeklyLimit) * (usage.weeklyPercentage / 100.0)).rounded(.towardZero)
-        guard let weeklyTokens = Int(exactly: tokens) else {
-            throw AppError(
-                code: .apiParsingFailed,
-                message: "Weekly utilization is out of range; auto-start skipped",
-                isRecoverable: true
-            )
-        }
-        usage.weeklyTokensUsed = weeklyTokens
+        usage.weeklyTokensUsed = try tokenCount(for: usage.weeklyPercentage, limit: usage.weeklyLimit)
         let opus = parseModelWeeklyUsage(json["seven_day_opus"] as? [String: Any])
         usage.opusWeeklyPercentage = opus.percentage
-        usage.opusWeeklyTokensUsed = Int(Double(usage.weeklyLimit) * (opus.percentage / 100.0))
+        usage.opusWeeklyTokensUsed = try tokenCount(for: opus.percentage, limit: usage.weeklyLimit)
+        usage.opusWeeklyResetTime = opus.resetTime
         let sonnet = parseModelWeeklyUsage(json["seven_day_sonnet"] as? [String: Any])
         usage.sonnetWeeklyPercentage = sonnet.percentage
-        usage.sonnetWeeklyTokensUsed = Int(Double(usage.weeklyLimit) * (sonnet.percentage / 100.0))
+        usage.sonnetWeeklyTokensUsed = try tokenCount(for: sonnet.percentage, limit: usage.weeklyLimit)
         usage.sonnetWeeklyResetTime = sonnet.resetTime
         return (usage, window.hasOpenWindow)
     }
@@ -71,7 +64,9 @@ extension AutoStartSessionService {
         guard let value = value as? String else { return nil }
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let date = formatter.date(from: value)
+        let formatterWithoutFractions = ISO8601DateFormatter()
+        formatterWithoutFractions.formatOptions = [.withInternetDateTime]
+        let date = formatter.date(from: value) ?? formatterWithoutFractions.date(from: value)
         if date == nil {
             LoggingService.shared.logWarning(
                 "Invalid auto-start reset timestamp; retaining the existing reset fallback"
@@ -98,6 +93,25 @@ extension AutoStartSessionService {
             )
         }
         return percentage
+    }
+
+    private func tokenCount(for percentage: Double, limit: Int) throws -> Int {
+        guard percentage.isFinite else {
+            throw AppError(
+                code: .apiParsingFailed,
+                message: "Weekly utilization is out of range; auto-start skipped",
+                isRecoverable: true
+            )
+        }
+        let product = Double(limit) * (percentage / 100.0)
+        guard product.isFinite, let tokens = Int(exactly: product.rounded(.towardZero)) else {
+            throw AppError(
+                code: .apiParsingFailed,
+                message: "Weekly utilization is out of range; auto-start skipped",
+                isRecoverable: true
+            )
+        }
+        return tokens
     }
 
     private func parseUtilization(_ value: Any) -> Double {

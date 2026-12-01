@@ -970,6 +970,22 @@
 "popover.overage_balance" = "Saldo";
 "popover.no_limits_reported" = "Este plano não comunica limites de utilização, por isso não há nada para acompanhar aqui.";
 
+"working_time.title" = "Horário de trabalho";
+"working_time.description" = "Calcula o ritmo e a previsão de esgotamento com base nos seus dias e horas de trabalho.";
+"working_time.days" = "Dias de trabalho";
+"working_time.start" = "Início";
+"working_time.end" = "Fim";
+"working_time.end_of_day" = "Fim do dia";
+"appearance.exclude_weekends_superseded" = "O horário de trabalho substitui a exclusão de fins de semana quando está ativo.";
+"metric.limiting_name" = "Cota limitante";
+"metric.limiting_description" = "Mostra a cota com maior probabilidade de limitar o seu trabalho, incluindo o esgotamento previsto.";
+"popover.limiting.exhausted" = "Cota esgotada";
+"popover.limiting.predicted" = "Esgotamento previsto";
+"popover.limiting.no_forecast" = "Sem previsão de esgotamento antes do reinício";
+"popover.limiting.reset_unavailable" = "Hora de reinício indisponível; sem previsão de esgotamento";
+"popover.limiting.pacing_unavailable" = "Dados de ritmo indisponíveis; sem previsão de esgotamento";
+"popover.limiting.reset_pending" = "A aguardar dados de reinício atualizados";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Este mês";
 

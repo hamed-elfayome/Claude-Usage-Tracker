@@ -122,7 +122,9 @@ struct AppearanceSettingsView: View {
 
                         SettingToggle(
                             title: "appearance.exclude_weekends_title".localized,
-                            description: "appearance.exclude_weekends_description".localized,
+                            description: configuration.workingTimeSchedule.active == nil
+                                ? "appearance.exclude_weekends_description".localized
+                                : "appearance.exclude_weekends_superseded".localized,
                             isOn: Binding(
                                 get: { configuration.excludeWeekendsFromWeeklyPace },
                                 set: { newValue in
@@ -130,6 +132,18 @@ struct AppearanceSettingsView: View {
                                     saveConfiguration()
                                 }
                             )
+                        )
+                        .disabled(configuration.workingTimeSchedule.active != nil)
+                        .opacity(configuration.workingTimeSchedule.active == nil ? 1 : 0.55)
+
+                        Divider()
+
+                        WorkingTimeScheduleEditor(
+                            schedule: Binding(
+                                get: { configuration.workingTimeSchedule },
+                                set: { configuration.workingTimeSchedule = $0 }
+                            ),
+                            onChange: saveConfiguration
                         )
                     }
                 }
@@ -206,6 +220,19 @@ struct AppearanceSettingsView: View {
                         }
 
                         // Fable weekly limit (Claude profiles only, #318)
+                        if let limitingIndex = configuration.metrics.firstIndex(where: { $0.metricType == .limiting }) {
+                            MetricIconCard(
+                                metricType: .limiting,
+                                config: Binding(
+                                    get: { configuration.metrics[limitingIndex] },
+                                    set: { newValue in
+                                        configuration.metrics[limitingIndex] = newValue
+                                    }
+                                ),
+                                onConfigChanged: { saveConfiguration() }
+                            )
+                        }
+
                         if profileManager.activeProfile?.provider == .anthropic,
                            let fableIndex = configuration.metrics.firstIndex(where: { $0.metricType == .fable }) {
                             MetricIconCard(

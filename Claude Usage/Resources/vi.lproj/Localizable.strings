@@ -980,6 +980,22 @@
 "popover.overage_balance" = "Số dư";
 "popover.no_limits_reported" = "Gói này không báo cáo giới hạn sử dụng nên không có gì để theo dõi ở đây.";
 
+"working_time.title" = "Giờ làm việc";
+"working_time.description" = "Tính nhịp sử dụng và dự đoán thời điểm hết hạn mức theo ngày và giờ làm việc của bạn.";
+"working_time.days" = "Ngày làm việc";
+"working_time.start" = "Bắt đầu";
+"working_time.end" = "Kết thúc";
+"working_time.end_of_day" = "Cuối ngày";
+"appearance.exclude_weekends_superseded" = "Giờ làm việc thay thế tùy chọn loại trừ cuối tuần khi được bật.";
+"metric.limiting_name" = "Hạn mức giới hạn";
+"metric.limiting_description" = "Hiển thị hạn mức có khả năng giới hạn công việc của bạn sớm nhất, kèm thời điểm cạn kiệt dự kiến.";
+"popover.limiting.exhausted" = "Đã hết hạn mức";
+"popover.limiting.predicted" = "Dự kiến hết hạn mức";
+"popover.limiting.no_forecast" = "Không dự kiến hết hạn mức trước khi đặt lại";
+"popover.limiting.reset_unavailable" = "Không có thời gian đặt lại; không thể dự đoán lúc hết hạn mức";
+"popover.limiting.pacing_unavailable" = "Không có dữ liệu nhịp sử dụng; không thể dự đoán lúc hết hạn mức";
+"popover.limiting.reset_pending" = "Đang chờ dữ liệu đặt lại được cập nhật";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Tháng này";
 

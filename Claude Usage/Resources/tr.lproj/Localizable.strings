@@ -976,6 +976,22 @@
 "popover.overage_balance" = "Bakiye";
 "popover.no_limits_reported" = "Bu plan kullanım sınırı bildirmiyor; bu yüzden burada izlenecek bir şey yok.";
 
+"working_time.title" = "Çalışma saatleri";
+"working_time.description" = "Kullanım hızını ve tahmini kota tükenmesini çalışma günlerinize ve saatlerinize göre hesaplar.";
+"working_time.days" = "Çalışma günleri";
+"working_time.start" = "Başlangıç";
+"working_time.end" = "Bitiş";
+"working_time.end_of_day" = "Gün sonu";
+"appearance.exclude_weekends_superseded" = "Çalışma saatleri etkinken hafta sonu hariç tutma yerine bu zamanlama kullanılır.";
+"metric.limiting_name" = "Sınırlayıcı kota";
+"metric.limiting_description" = "Çalışmanızı en olası şekilde sınırlayacak kotayı ve tahmini tükenme zamanını gösterir.";
+"popover.limiting.exhausted" = "Kota tükendi";
+"popover.limiting.predicted" = "Tahmini kota tükenmesi";
+"popover.limiting.no_forecast" = "Sıfırlamadan önce kota tükenmesi öngörülmüyor";
+"popover.limiting.reset_unavailable" = "Sıfırlama zamanı yok; tükenme tahmini yapılamıyor";
+"popover.limiting.pacing_unavailable" = "Kullanım hızı verisi yok; tükenme tahmini yapılamıyor";
+"popover.limiting.reset_pending" = "Güncel sıfırlama verileri bekleniyor";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Bu ay";
 
