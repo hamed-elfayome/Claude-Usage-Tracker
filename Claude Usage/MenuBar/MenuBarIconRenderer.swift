@@ -385,8 +385,8 @@ final class MenuBarIconRenderer {
             }
         }
         switch quotaKind {
-        case .session: return "5H"
-        case .allModels: return "7D"
+        case .session: return "Session"
+        case .allModels: return "Week"
         case .opus: return "Opus"
         case .sonnet: return "Sonnet"
         case .design: return "Design"
