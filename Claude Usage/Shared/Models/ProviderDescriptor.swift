@@ -31,6 +31,12 @@ struct ProviderDescriptor {
     /// Credential settings sections this provider exposes in the sidebar.
     let credentialSections: [SettingsSection]
 
+    /// App-wide pages for this provider's own tools (Claude Code's statusline,
+    /// its notch display). The sidebar lists them under the provider while one
+    /// of its profiles is being edited, and under "App" only when no profile
+    /// uses the provider.
+    let toolSections: [SettingsSection]
+
     /// Localization keys for the two usage-window section labels.
     let primaryWindowLabelKey: String
     let secondaryWindowLabelKey: String

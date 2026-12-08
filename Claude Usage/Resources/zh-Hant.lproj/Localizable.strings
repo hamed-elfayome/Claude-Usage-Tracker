@@ -474,10 +474,12 @@
 "appearance.pace_coloring_title" = "基於節奏的進度條色彩";
 "appearance.pace_coloring_description" = "根據預測節奏而非目前使用程度為進度條著色。預測您是否會在週期結束前達到限制。";
 "appearance.exclude_weekends_title" = "每週節奏排除週末";
-"appearance.exclude_weekends_description" = "每週時間標記與節奏只在工作日推進，週末暫停。適合主要在工作日使用 Claude 的使用者。";
+"appearance.exclude_weekends_description" = "每週時間標記與節奏只在工作日推進，週末暫停。適合主要在工作日工作的使用者。";
 "appearance.multiprofile_locked_title" = "外觀設定已鎖定";
 "appearance.multiprofile_locked_description" = "當多供應商顯示啟用時，這些設定會被停用。在多供應商模式下，每個供應商使用自己的外觀。";
 "appearance.disable_multiprofile" = "關閉多供應商顯示";
+"appearance.multiprovider_locked_where" = "多個供應商共用選單列時，其外觀在「管理設定檔 → 多供應商顯示」中設定。只顯示一個供應商時，這些設定會再次生效。";
+"appearance.open_multiprovider_settings" = "編輯多供應商顯示";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -922,8 +924,8 @@
 /* ==================== */
 "section.popover_title" = "彈出視窗";
 "section.popover_desc" = "自訂彈出視窗顯示";
-"section.app_settings_title" = "設定";
-"section.app_settings_desc" = "軟體設定和啟動";
+"section.app_settings_title" = "啟動";
+"section.app_settings_desc" = "登入時開啟 App";
 "popover.title" = "彈出視窗";
 "popover.subtitle" = "自訂彈出視窗如何顯示使用資訊";
 "popover.display_section" = "顯示";
@@ -964,6 +966,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "憑證已過期。請在設定中更新。";
 "popover.banner.refresh_failed" = "重新整理失敗 %d 次";
+"popover.status_open_help" = "開啟 %@";
 "popover.banner.updated_ago" = "%d 分鐘前更新";
 
 // MARK: - Overage Balance
@@ -1159,3 +1162,6 @@
 "settings.tree.active" = "此供應商的使用中設定檔";
 "settings.tree.set_active" = "設為使用中";
 "profiles.single_profile_provider" = "僅限一個設定檔";
+"section.app_all_profiles" = "App · 所有設定檔";
+"section.provider_all_profiles" = "%@ · 所有設定檔";
+"settings.scope.active" = "使用中";

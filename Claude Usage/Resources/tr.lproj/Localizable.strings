@@ -473,10 +473,12 @@
 "appearance.show_pace_marker_title" = "İşaretçiyi Tempoya Göre Renklendir";
 "appearance.show_pace_marker_description" = "Zaman işaretçisini tahmini kullanım temposuna göre renklendir (yeşil → mor). Oturum ve haftalık metriklere uygulanır.";
 "appearance.exclude_weekends_title" = "Haftalık Tempodan Hafta Sonlarını Hariç Tut";
-"appearance.exclude_weekends_description" = "Haftalık zaman işaretçisi ve tempo yalnızca hafta içi ilerler, hafta sonu durur. Claude'u çoğunlukla iş haftası boyunca kullanıyorsanız kullanışlıdır.";
+"appearance.exclude_weekends_description" = "Haftalık zaman işaretçisi ve tempo yalnızca hafta içi ilerler, hafta sonu durur. Çoğunlukla hafta içi çalışıyorsanız kullanışlıdır.";
 "appearance.multiprofile_locked_title" = "Görünüm Ayarları Kilitli";
 "appearance.multiprofile_locked_description" = "Çoklu Sağlayıcı Görünümü etkinken bu ayarlar devre dışıdır. Çoklu sağlayıcı modunda her sağlayıcı kendi görünümünü kullanır.";
 "appearance.disable_multiprofile" = "Çoklu Sağlayıcı Görünümünü Kapat";
+"appearance.multiprovider_locked_where" = "Birden fazla sağlayıcı menü çubuğunu paylaşırken görünümü Profilleri Yönet → Çoklu Sağlayıcı Görünümü bölümünden ayarlanır. Tek sağlayıcı gösterildiğinde bu ayarlar yeniden geçerli olur.";
+"appearance.open_multiprovider_settings" = "Çoklu Sağlayıcı Görünümünü Düzenle";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -928,8 +930,8 @@
 /* ==================== */
 "section.popover_title" = "Açılır Pencere";
 "section.popover_desc" = "Açılır pencere görünümünü özelleştir";
-"section.app_settings_title" = "Ayarlar";
-"section.app_settings_desc" = "Uygulama ayarları ve başlangıç";
+"section.app_settings_title" = "Başlangıç";
+"section.app_settings_desc" = "Oturum açınca uygulamayı aç";
 "popover.title" = "Açılır Pencere";
 "popover.subtitle" = "Açılır pencerenin kullanım bilgilerini nasıl gösterdiğini özelleştirin";
 "popover.display_section" = "Görüntüleme";
@@ -970,6 +972,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Kimlik bilgileri süresi doldu. Ayarlar'dan güncelleyin.";
 "popover.banner.refresh_failed" = "Yenileme %d kez başarısız oldu";
+"popover.status_open_help" = "%@ adresini aç";
 "popover.banner.updated_ago" = "%d dk önce güncellendi";
 
 // MARK: - Overage Balance
@@ -1165,3 +1168,6 @@
 "settings.tree.active" = "Bu sağlayıcının etkin profili";
 "settings.tree.set_active" = "Etkin yap";
 "profiles.single_profile_provider" = "Yalnızca bir profil";
+"section.app_all_profiles" = "UYGULAMA · TÜM PROFİLLER";
+"section.provider_all_profiles" = "%@ · TÜM PROFİLLER";
+"settings.scope.active" = "Etkin";

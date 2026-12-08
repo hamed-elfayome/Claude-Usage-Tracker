@@ -8,13 +8,22 @@
 import SwiftUI
 
 struct ManageProfilesView: View {
+    /// When true, the page scrolls to Multi-Provider Display (then resets it).
+    @Binding var revealMultiProviderSettings: Bool
     @StateObject private var profileManager = ProfileManager.shared
     @State private var showingCreateProfile = false
     @State private var newProfileName = ""
     @State private var newProfileProvider: Provider = .anthropic
     @State private var errorMessage: String?
 
+    init(revealMultiProviderSettings: Binding<Bool> = .constant(false)) {
+        _revealMultiProviderSettings = revealMultiProviderSettings
+    }
+
+    private static let multiProviderAnchor = "multiProviderDisplay"
+
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.section) {
                 // Page Header
@@ -58,6 +67,7 @@ struct ManageProfilesView: View {
                 }
 
                 // Multi-Provider Display Section
+                Color.clear.frame(height: 0).id(Self.multiProviderAnchor)
                 SettingsSectionCard(
                     title: "multiprofile.title".localized,
                     subtitle: "multiprofile.subtitle".localized
@@ -366,6 +376,9 @@ struct ManageProfilesView: View {
             }
             .padding()
         }
+        .onAppear { revealIfAsked(proxy) }
+        .onChangeCompat(of: revealMultiProviderSettings) { _ in revealIfAsked(proxy) }
+        }
         .sheet(isPresented: $showingCreateProfile) {
             CreateProfileSheet(
                 profileName: $newProfileName,
@@ -379,6 +392,17 @@ struct ManageProfilesView: View {
                     newProfileProvider = .anthropic
                 }
             )
+        }
+    }
+
+    private func revealIfAsked(_ proxy: ScrollViewProxy) {
+        guard revealMultiProviderSettings else { return }
+        revealMultiProviderSettings = false
+        // After layout, so the anchor has a position to scroll to
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.25)) {
+                proxy.scrollTo(Self.multiProviderAnchor, anchor: .top)
+            }
         }
     }
 

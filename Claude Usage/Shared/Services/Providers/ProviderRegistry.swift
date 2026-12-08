@@ -36,6 +36,7 @@ enum ProviderRegistry {
                 profileSwitching: .cliSwap
             ),
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
+            toolSections: [.claudeCode, .notchHUD],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly"
         ),
@@ -57,6 +58,7 @@ enum ProviderRegistry {
                 profileSwitching: .trackingOnly
             ),
             credentialSections: [.codexAccount],
+            toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly"
         ),

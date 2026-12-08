@@ -473,10 +473,12 @@
 "appearance.pace_coloring_title" = "Pace-Aware Bar Colors";
 "appearance.pace_coloring_description" = "Color progress bars based on projected pace instead of current usage level. Projects whether you'll hit limits by the end of the period.";
 "appearance.exclude_weekends_title" = "Exclude Weekends from Weekly Pace";
-"appearance.exclude_weekends_description" = "The weekly time marker and pace only advance on weekdays and pause over the weekend. Useful if you mostly use Claude during the work week.";
+"appearance.exclude_weekends_description" = "The weekly time marker and pace only advance on weekdays and pause over the weekend. Useful if you mostly work on weekdays.";
 "appearance.multiprofile_locked_title" = "Appearance Settings Locked";
 "appearance.multiprofile_locked_description" = "These settings are disabled while Multi-Provider Display is active. Each provider uses its own appearance in multi-provider mode.";
 "appearance.disable_multiprofile" = "Turn Off Multi-Provider Display";
+"appearance.multiprovider_locked_where" = "While several providers share the menu bar, its look is set in Manage Profiles → Multi-Provider Display. These settings apply again when one provider is shown.";
+"appearance.open_multiprovider_settings" = "Edit Multi-Provider Display";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -932,8 +934,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Customize popover display";
-"section.app_settings_title" = "Settings";
-"section.app_settings_desc" = "App settings and startup";
+"section.app_settings_title" = "Startup";
+"section.app_settings_desc" = "Open the app when you log in";
 "popover.title" = "Popover";
 "popover.subtitle" = "Customize how the popover displays usage information";
 "popover.display_section" = "Display";
@@ -974,6 +976,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Credentials expired. Update in Settings.";
 "popover.banner.refresh_failed" = "Refresh failed %d times";
+"popover.status_open_help" = "Open %@";
 "popover.banner.updated_ago" = "Updated %dm ago";
 
 // MARK: - Overage Balance
@@ -1169,3 +1172,6 @@
 "settings.tree.active" = "Active profile for this provider";
 "settings.tree.set_active" = "Set as active";
 "profiles.single_profile_provider" = "One profile only";
+"section.app_all_profiles" = "APP · ALL PROFILES";
+"section.provider_all_profiles" = "%@ · ALL PROFILES";
+"settings.scope.active" = "Active";

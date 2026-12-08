@@ -13,6 +13,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Settings sidebar fits any number of providers**: the window buttons and the bottom bar stay put while the rest scrolls; only the provider you are editing lists its profiles, the others fold to one row; the sponsor card moved to the bottom.
+- **Setup wizard shows providers in a two-column grid** of equal cards, so more providers fit the window instead of being cut off at its edges.
+- **Claude Code pages sit under Anthropic in Settings**: Claude CLI (statusline) and Dynamic Island are listed in the provider box as "Anthropic · All profiles" while you edit a Claude profile, and under "App" only when you have no Claude profile. The sponsor card is back between the provider box and the app settings.
+- **Usage levels no longer rely on colour alone**: popover bars at warning or critical level show a "!" circle or a triangle beside the percentage, and VoiceOver reads the level.
+- **⌘R refreshes and ⌘, opens Settings** while the popover has focus; the button tooltips show the shortcuts.
+- **The app-wide "Settings" page is now "Startup"**: it only holds Launch at Login, and its old name clashed with the profile's Settings group.
+- **Switching the popover between providers no longer animates one provider's bar into the other's.**
+- **Less noise in the Settings profile list**: "Active" and the green dot show only when a provider has more than one profile, and a profile named after its provider is no longer shown as "Codex › Codex".
+- **Popover header buttons have names**: Refresh and Settings show a tooltip and are read by VoiceOver; the keep-awake button reports its state to VoiceOver.
+- **History shows API Billing only for providers with a billing console**, and the weekend-pace hint no longer assumes you use Claude.
+- **Multi-provider display no longer opens Settings on a locked page**: picking a profile opens its account page instead of the locked Appearance page, whose banner now says where the menu bar look is set and links there; turning multi-provider display off is a secondary link.
+- **Settings show which profile you are editing**: every profile page starts with the provider and profile name. Picking a profile in the sidebar while an app-wide page is open now opens that profile's last viewed page instead of doing nothing visible; on app-wide pages the profile highlight turns grey, and their sidebar group is labelled "App · All profiles".
 - **Each provider's popover shows its own service status**: in multi mode the OpenAI popover shows OpenAI's status page, no longer the primary provider's.
 - **Each provider keeps its own active profile**: switching your Claude profile no longer changes your Codex profile, and the reverse. Auto-switch at 100% session usage and the next-profile shortcut now stay within one provider.
 - **Menu bar appearance belongs to the provider**: all profiles of a provider share one icon configuration.

@@ -450,10 +450,12 @@
 "appearance.pace_coloring_title" = "Cores de barra por ritmo";
 "appearance.pace_coloring_description" = "Colorir barras de progresso com base no ritmo projetado em vez do nível de uso atual. Projeta se você atingirá os limites até o final do período.";
 "appearance.exclude_weekends_title" = "Excluir fins de semana do ritmo semanal";
-"appearance.exclude_weekends_description" = "O marcador de tempo e o ritmo semanais só avançam em dias úteis e ficam pausados no fim de semana. Útil se você usa o Claude principalmente durante a semana de trabalho.";
+"appearance.exclude_weekends_description" = "O marcador de tempo e o ritmo semanais só avançam em dias úteis e ficam pausados no fim de semana. Útil se você trabalha principalmente em dias úteis.";
 "appearance.multiprofile_locked_title" = "Configurações de Aparência Bloqueadas";
 "appearance.multiprofile_locked_description" = "Estas configurações estão desativadas enquanto a Exibição Multi-Provedor está ativa. Cada provedor usa sua própria aparência no modo multi-provedor.";
 "appearance.disable_multiprofile" = "Desativar Exibição Multi-Provedor";
+"appearance.multiprovider_locked_where" = "Enquanto vários provedores dividem a barra de menus, a aparência dela é definida em Gerenciar perfis → Exibição de vários provedores. Estes ajustes voltam a valer quando um só provedor é exibido.";
+"appearance.open_multiprovider_settings" = "Editar exibição de vários provedores";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -918,8 +920,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Personalizar exibição do popover";
-"section.app_settings_title" = "Configurações";
-"section.app_settings_desc" = "Configurações do app e inicialização";
+"section.app_settings_title" = "Inicialização";
+"section.app_settings_desc" = "Abrir o app ao fazer login";
 "popover.title" = "Popover";
 "popover.subtitle" = "Personalize como o popover exibe as informações de uso";
 "popover.display_section" = "Exibição";
@@ -960,6 +962,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Credenciais expiradas. Atualize em Configurações.";
 "popover.banner.refresh_failed" = "Atualização falhou %d vezes";
+"popover.status_open_help" = "Abrir %@";
 "popover.banner.updated_ago" = "Atualizado há %dm";
 
 // MARK: - Overage Balance
@@ -1173,3 +1176,6 @@
 "settings.tree.active" = "Perfil ativo deste provedor";
 "settings.tree.set_active" = "Definir como ativo";
 "profiles.single_profile_provider" = "Apenas um perfil";
+"section.app_all_profiles" = "APLICATIVO · TODOS OS PERFIS";
+"section.provider_all_profiles" = "%@ · TODOS OS PERFIS";
+"settings.scope.active" = "Ativo";

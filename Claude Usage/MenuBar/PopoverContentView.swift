@@ -120,10 +120,13 @@ struct PopoverContentView: View {
     /// Provider of the profile being viewed (clicked profile in multi-profile
     /// mode, else the active profile).
     private var displayProvider: Provider {
-        let viewingProfile = manager.clickedProfileId.flatMap { id in
+        viewingProfile?.provider ?? .anthropic
+    }
+
+    private var viewingProfile: Profile? {
+        manager.clickedProfileId.flatMap { id in
             profileManager.profiles.first(where: { $0.id == id })
         } ?? profileManager.activeProfile
-        return viewingProfile?.provider ?? .anthropic
     }
 
     /// Monthly spend target of the profile being viewed (clicked profile in
@@ -196,6 +199,10 @@ struct PopoverContentView: View {
                 provider: displayProvider,
                 monthlySpendLimitCents: displayMonthlySpendLimitCents
             )
+            // One identity per viewed profile: switching between providers
+            // redraws the rows instead of animating one provider's bar into
+            // the other's (the long-window row is shared by every provider).
+            .id(viewingProfile?.id)
 
             // Single mode: every other provider, each with its own switcher
             if profileManager.displayMode == .single {
@@ -419,7 +426,7 @@ struct SmartHeader: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .help("Click to open \(statusPage.host ?? "")")
+                .help("popover.status_open_help".localized(with: statusPage.host ?? ""))
                 }
             }
 
@@ -432,6 +439,8 @@ struct SmartHeader: View {
                 // Refresh
                 HeaderIconButton(
                     icon: "arrow.clockwise",
+                    label: "common.refresh".localized,
+                    shortcut: "r",
                     isRefreshing: isRefreshing,
                     action: onRefresh
                 )
@@ -440,6 +449,8 @@ struct SmartHeader: View {
                 // Settings
                 HeaderIconButton(
                     icon: "gearshape.fill",
+                    label: "common.settings".localized,
+                    shortcut: ",",
                     fontSize: 12,
                     action: onPreferences
                 )
@@ -453,6 +464,10 @@ struct SmartHeader: View {
 // MARK: - Header Icon Button
 struct HeaderIconButton: View {
     let icon: String
+    /// Tooltip and VoiceOver name: the button shows only an icon.
+    let label: String
+    /// ⌘-key shortcut, shown in the tooltip ("Refresh (⌘R)").
+    var shortcut: Character? = nil
     var fontSize: CGFloat = 10.5
     var isRefreshing: Bool = false
     let action: () -> Void
@@ -481,10 +496,26 @@ struct HeaderIconButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .modifier(CommandShortcut(key: shortcut))
+        .help(shortcut.map { "\(label) (⌘\(String($0).uppercased()))" } ?? label)
+        .accessibilityLabel(label)
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.15)) {
                 isHovered = hovering
             }
+        }
+    }
+}
+
+/// `.keyboardShortcut(key, modifiers: .command)` when a key is given.
+private struct CommandShortcut: ViewModifier {
+    let key: Character?
+
+    func body(content: Content) -> some View {
+        if let key {
+            content.keyboardShortcut(KeyEquivalent(key), modifiers: .command)
+        } else {
+            content
         }
     }
 }
@@ -569,6 +600,11 @@ struct KeepAwakeHeaderButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // The hover card is not read by VoiceOver: name the button and its state
+        .accessibilityLabel("section.keep_awake_title".localized)
+        .accessibilityValue(isActive || isArmed
+            ? (isActive ? "keep_awake.status_active".localized : "keep_awake.state_auto_armed".localized)
+            : "keep_awake.state_off".localized)
         .contextMenu {
             if isActive {
                 Button("keep_awake.menu_off".localized) { service.smartToggle() }
@@ -1069,14 +1105,18 @@ struct UsageRow: View {
 
                 // Number stays prominent; the Used/Remaining word is smaller so
                 // the title keeps its room in the 280pt popover.
-                (Text("\(Int(displayPercentage))%")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                 + Text(" \(percentageLabel)")
-                    .font(.system(size: 10, weight: .medium)))
-                    .foregroundColor(statusColor)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .accessibilityLabel(percentageText)
+                HStack(spacing: 3) {
+                    UsageLevelSymbol(level: statusLevel, color: statusColor)
+                    (Text("\(Int(displayPercentage))%")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                     + Text(" \(percentageLabel)")
+                        .font(.system(size: 10, weight: .medium)))
+                        .foregroundColor(statusColor)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(UsageLevelSymbol.spoken(percentageText, level: statusLevel))
             }
 
             // Progress bar
@@ -1125,6 +1165,47 @@ struct UsageRow: View {
         case .both:
             return "menubar.resets_both".localized(with: reset.timeRemainingString(), reset.resetTimeString())
         }
+    }
+}
+
+// MARK: - Usage Level Symbol
+
+/// A shape beside a coloured percentage, so the warning and critical levels
+/// do not rely on colour alone: nothing when safe, a circled "!" at warning,
+/// a triangle at critical.
+struct UsageLevelSymbol: View {
+    let level: UsageStatusLevel
+    let color: Color
+
+    var body: some View {
+        if let symbol = Self.symbol(for: level) {
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundColor(color)
+                .help(Self.word(for: level) ?? "")
+        }
+    }
+
+    static func symbol(for level: UsageStatusLevel) -> String? {
+        switch level {
+        case .safe: return nil
+        case .moderate: return "exclamationmark.circle.fill"
+        case .critical: return "exclamationmark.triangle.fill"
+        }
+    }
+
+    static func word(for level: UsageStatusLevel) -> String? {
+        switch level {
+        case .safe: return nil
+        case .moderate: return "notifications.threshold.warning".localized
+        case .critical: return "notifications.threshold.critical".localized
+        }
+    }
+
+    /// "80% used, Warning" for VoiceOver.
+    static func spoken(_ text: String, level: UsageStatusLevel) -> String {
+        guard let word = word(for: level) else { return text }
+        return "\(text), \(word)"
     }
 }
 
@@ -1323,7 +1404,7 @@ struct ClaudeStatusRow: View {
                 isHovered = hovering
             }
         }
-        .help("Click to open status.claude.com")
+        .help("popover.status_open_help".localized(with: "status.claude.com"))
     }
 }
 
@@ -1624,9 +1705,14 @@ struct APIUsageCard: View {
 
                 Spacer()
 
-                Text("\(Int(displayPercentage))%")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(usageColor)
+                HStack(spacing: 3) {
+                    UsageLevelSymbol(level: statusLevel, color: usageColor)
+                    Text("\(Int(displayPercentage))%")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundColor(usageColor)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(UsageLevelSymbol.spoken("\(Int(displayPercentage))%", level: statusLevel))
             }
 
             // Progress bar

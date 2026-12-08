@@ -452,10 +452,12 @@
 "appearance.pace_coloring_title" = "Tempobasierte Balkenfarben";
 "appearance.pace_coloring_description" = "Fortschrittsbalken basierend auf dem prognostizierten Tempo statt dem aktuellen Nutzungsniveau einfärben. Prognostiziert, ob Limits bis zum Ende des Zeitraums erreicht werden.";
 "appearance.exclude_weekends_title" = "Wochenenden beim Wochentempo ausschließen";
-"appearance.exclude_weekends_description" = "Die wöchentliche Zeitmarkierung und das Tempo laufen nur an Arbeitstagen weiter und pausieren am Wochenende. Praktisch, wenn Sie Claude hauptsächlich unter der Woche nutzen.";
+"appearance.exclude_weekends_description" = "Die wöchentliche Zeitmarkierung und das Tempo laufen nur an Arbeitstagen weiter und pausieren am Wochenende. Praktisch, wenn Sie hauptsächlich unter der Woche arbeiten.";
 "appearance.multiprofile_locked_title" = "Darstellungseinstellungen gesperrt";
 "appearance.multiprofile_locked_description" = "Diese Einstellungen sind deaktiviert, während die Mehrfach-Anbieter-Anzeige aktiv ist. Jeder Anbieter verwendet im Mehrfach-Anbieter-Modus seine eigene Darstellung.";
 "appearance.disable_multiprofile" = "Mehrfach-Anbieter-Anzeige ausschalten";
+"appearance.multiprovider_locked_where" = "Solange mehrere Anbieter die Menüleiste teilen, wird ihr Aussehen unter Profile verwalten → Multi-Anbieter-Anzeige festgelegt. Diese Einstellungen gelten wieder, sobald nur ein Anbieter angezeigt wird.";
+"appearance.open_multiprovider_settings" = "Multi-Anbieter-Anzeige bearbeiten";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -924,8 +926,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Popover-Anzeige anpassen";
-"section.app_settings_title" = "Einstellungen";
-"section.app_settings_desc" = "App-Einstellungen und Autostart";
+"section.app_settings_title" = "Start";
+"section.app_settings_desc" = "App beim Anmelden öffnen";
 "popover.title" = "Popover";
 "popover.subtitle" = "Anzeige der Nutzungsinformationen im Popover anpassen";
 "popover.display_section" = "Anzeige";
@@ -966,6 +968,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Anmeldedaten abgelaufen. In Einstellungen aktualisieren.";
 "popover.banner.refresh_failed" = "Aktualisierung %d-mal fehlgeschlagen";
+"popover.status_open_help" = "%@ öffnen";
 "popover.banner.updated_ago" = "Vor %dm aktualisiert";
 
 // MARK: - Overage Balance
@@ -1173,3 +1176,6 @@
 "settings.tree.active" = "Aktives Profil dieses Anbieters";
 "settings.tree.set_active" = "Als aktiv festlegen";
 "profiles.single_profile_provider" = "Nur ein Profil";
+"section.app_all_profiles" = "ANWENDUNG · ALLE PROFILE";
+"section.provider_all_profiles" = "%@ · ALLE PROFILE";
+"settings.scope.active" = "Aktiv";

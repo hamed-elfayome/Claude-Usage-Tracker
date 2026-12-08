@@ -204,10 +204,12 @@
 "appearance.pace_coloring_title" = "속도 기반 막대 색상";
 "appearance.pace_coloring_description" = "현재 사용 수준 대신 예상 속도에 따라 진행 막대 색상을 지정합니다. 기간 종료 시 한도에 도달할지 예측합니다.";
 "appearance.exclude_weekends_title" = "주간 속도에서 주말 제외";
-"appearance.exclude_weekends_description" = "주간 시간 마커와 속도가 평일에만 진행되고 주말에는 멈춥니다. 주로 평일에 Claude를 사용하는 경우에 유용합니다.";
+"appearance.exclude_weekends_description" = "주간 시간 마커와 속도가 평일에만 진행되고 주말에는 멈춥니다. 주로 평일에 작업하는 경우에 유용합니다.";
 "appearance.multiprofile_locked_title" = "모양 설정 잠김";
 "appearance.multiprofile_locked_description" = "다중 제공자 표시가 활성화된 동안 이 설정은 비활성화됩니다. 다중 제공자 모드에서는 각 제공자가 자체 모양을 사용합니다.";
 "appearance.disable_multiprofile" = "다중 제공자 표시 끄기";
+"appearance.multiprovider_locked_where" = "여러 제공자가 메뉴 막대를 함께 쓰는 동안에는 모양을 프로필 관리 → 다중 제공자 표시에서 설정합니다. 제공자를 하나만 표시하면 이 설정이 다시 적용됩니다.";
+"appearance.open_multiprovider_settings" = "다중 제공자 표시 편집";
 "appearance.all_metrics_off_title" = "앱 로고 모드";
 "appearance.all_metrics_off_description" = "모든 메트릭이 꺼져 있습니다. 메뉴 바에 앱 로고가 표시됩니다. 클릭하여 프로필 및 설정에 액세스하세요.";
 "appearance.menu_bar_icons" = "메뉴 바 아이콘";
@@ -935,8 +937,8 @@
 /* ==================== */
 "section.popover_title" = "팝오버";
 "section.popover_desc" = "팝오버 표시 사용자 지정";
-"section.app_settings_title" = "설정";
-"section.app_settings_desc" = "앱 설정 및 시작";
+"section.app_settings_title" = "시작";
+"section.app_settings_desc" = "로그인할 때 앱 열기";
 "popover.title" = "팝오버";
 "popover.subtitle" = "팝오버에서 사용량 정보 표시 방법을 사용자 지정합니다";
 "popover.display_section" = "표시";
@@ -977,6 +979,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "인증 정보가 만료되었습니다. 설정에서 업데이트하세요.";
 "popover.banner.refresh_failed" = "새로고침이 %d회 실패했습니다";
+"popover.status_open_help" = "%@ 열기";
 "popover.banner.updated_ago" = "%d분 전에 업데이트됨";
 
 // MARK: - Overage Balance
@@ -1182,3 +1185,6 @@
 "settings.tree.active" = "이 제공자의 활성 프로필";
 "settings.tree.set_active" = "활성으로 설정";
 "profiles.single_profile_provider" = "프로필 하나만 가능";
+"section.app_all_profiles" = "앱 · 모든 프로필";
+"section.provider_all_profiles" = "%@ · 모든 프로필";
+"settings.scope.active" = "활성";

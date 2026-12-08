@@ -57,7 +57,7 @@ struct UsageHistoryView: View {
                     .frame(width: 110)
                 }
 
-                if let _ = profileManager.settingsProfile {
+                if let profile = profileManager.settingsProfile {
                     // Combined Usage Chart (session + weekly)
                     CombinedUsageChart(
                         sessionSnapshots: historyData.sessionSnapshots,
@@ -65,8 +65,10 @@ struct UsageHistoryView: View {
                         timeScale: $selectedTimeScale
                     )
 
-                    // Billing Section
-                    billingSection
+                    // Billing Section: only providers with a billing console
+                    if profile.provider.descriptor.capabilities.consoleBilling {
+                        billingSection
+                    }
 
                     // Export Button
                     exportSection
