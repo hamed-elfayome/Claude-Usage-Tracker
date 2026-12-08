@@ -473,10 +473,12 @@
 "appearance.pace_coloring_title" = "Màu thanh theo nhịp độ";
 "appearance.pace_coloring_description" = "Tô màu thanh tiến trình dựa trên nhịp độ dự kiến thay vì mức dùng hiện tại. Dự đoán xem bạn có đạt giới hạn vào cuối chu kỳ hay không.";
 "appearance.exclude_weekends_title" = "Loại trừ cuối tuần khỏi nhịp độ hàng tuần";
-"appearance.exclude_weekends_description" = "Dấu thời gian và nhịp độ hàng tuần chỉ tiến lên vào ngày làm việc và tạm dừng vào cuối tuần. Hữu ích nếu bạn chủ yếu dùng Claude trong tuần làm việc.";
+"appearance.exclude_weekends_description" = "Dấu thời gian và nhịp độ hàng tuần chỉ tiến lên vào ngày làm việc và tạm dừng vào cuối tuần. Hữu ích nếu bạn chủ yếu làm việc vào ngày thường.";
 "appearance.multiprofile_locked_title" = "Cài đặt giao diện đã bị khoá";
-"appearance.multiprofile_locked_description" = "Các cài đặt này bị tắt khi Hiển thị đa hồ sơ đang hoạt động. Mỗi hồ sơ dùng giao diện riêng ở chế độ đa hồ sơ.";
-"appearance.disable_multiprofile" = "Tắt hiển thị đa hồ sơ";
+"appearance.multiprofile_locked_description" = "Các cài đặt này bị tắt khi Hiển thị đa nhà cung cấp đang hoạt động. Mỗi nhà cung cấp dùng giao diện riêng ở chế độ đa nhà cung cấp.";
+"appearance.disable_multiprofile" = "Tắt hiển thị đa nhà cung cấp";
+"appearance.multiprovider_locked_where" = "Khi nhiều nhà cung cấp dùng chung thanh menu, giao diện của nó được đặt trong Quản lý hồ sơ → Hiển thị nhiều nhà cung cấp. Các cài đặt này áp dụng lại khi chỉ hiển thị một nhà cung cấp.";
+"appearance.open_multiprovider_settings" = "Sửa hiển thị nhiều nhà cung cấp";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -527,16 +529,16 @@
 "profiles.name_hint" = "Nếu để trống, một tên ngẫu nhiên thú vị sẽ được tạo ra!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Hiển thị đa hồ sơ";
-"multiprofile.subtitle" = "Hiển thị nhiều hồ sơ trên thanh menu";
-"multiprofile.enable_title" = "Hiện nhiều hồ sơ";
-"multiprofile.enable_description" = "Hiển thị các hồ sơ đã chọn dưới dạng biểu tượng thu gọn cạnh nhau";
+"multiprofile.title" = "Hiển thị đa nhà cung cấp";
+"multiprofile.subtitle" = "Hiển thị nhiều nhà cung cấp trên thanh menu";
+"multiprofile.enable_title" = "Hiện nhiều nhà cung cấp";
+"multiprofile.enable_description" = "Hiển thị các nhà cung cấp đã chọn dưới dạng biểu tượng thu gọn cạnh nhau";
 "multiprofile.select_profiles" = "Chọn hồ sơ để hiển thị:";
-"multiprofile.info" = "Mỗi hồ sơ hiển thị mức sử dụng với màu biểu thị trạng thái (xanh lá/cam/đỏ)";
+"multiprofile.info" = "Mỗi nhà cung cấp hiển thị mức sử dụng của hồ sơ đang hoạt động, với màu biểu thị trạng thái (xanh lá/cam/đỏ)";
 "multiprofile.active_badge" = "Đang hoạt động";
-"multiprofile.at_least_one" = "Phải chọn ít nhất một hồ sơ";
+"multiprofile.at_least_one" = "Phải chọn ít nhất một nhà cung cấp";
 "multiprofile.icon_style" = "Kiểu biểu tượng";
 "multiprofile.style_circles" = "Hình tròn";
 "multiprofile.style_bars" = "Thanh";
@@ -932,8 +934,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Tuỳ chỉnh hiển thị popover";
-"section.app_settings_title" = "Cài đặt";
-"section.app_settings_desc" = "Cài đặt và khởi động ứng dụng";
+"section.app_settings_title" = "Khởi động";
+"section.app_settings_desc" = "Mở ứng dụng khi đăng nhập";
 "popover.title" = "Popover";
 "popover.subtitle" = "Tuỳ chỉnh cách popover hiển thị thông tin mức sử dụng";
 "popover.display_section" = "Hiển thị";
@@ -974,6 +976,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Thông tin đăng nhập đã hết hạn. Cập nhật trong Cài đặt.";
 "popover.banner.refresh_failed" = "Làm mới thất bại %d lần";
+"popover.status_open_help" = "Mở %@";
 "popover.banner.updated_ago" = "Đã cập nhật %d phút trước";
 
 // MARK: - Overage Balance
@@ -1155,3 +1158,22 @@
 "keep_awake.consent_confirm" = "Thêm hook và bật";
 "keep_awake.problem_hooks" = "Chế độ tự động không thấy Claude Code: thiếu hook trong ~/.claude/settings.json. Tắt rồi bật lại chế độ tự động để cài lại.";
 "keep_awake.problem_listener" = "Chế độ tự động không thấy Claude Code: cổng của trình lắng nghe cục bộ đang được ứng dụng khác hoặc một bản Claude Usage khác sử dụng.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Thêm hồ sơ %@";
+"popover.provider_updated_ago" = "Đã cập nhật %@";
+"popover.provider_no_data" = "Chưa có dữ liệu sử dụng";
+"multiprofile.primary_provider" = "Nhà cung cấp chính";
+"multiprofile.primary_provider_description" = "Hiển thị trên thanh menu ở chế độ đơn và được chuyển bằng phím tắt hồ sơ tiếp theo.";
+"multiprofile.select_providers" = "Nhà cung cấp hiển thị:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Giao diện thanh menu cho nhà cung cấp này";
+"settings.tree.add_profile" = "Thêm hồ sơ";
+"settings.tree.add_provider" = "Thêm nhà cung cấp";
+"settings.tree.active" = "Hồ sơ đang hoạt động của nhà cung cấp này";
+"settings.tree.set_active" = "Đặt làm hoạt động";
+"profiles.single_profile_provider" = "Chỉ một hồ sơ";
+"section.app_all_profiles" = "ỨNG DỤNG · MỌI HỒ SƠ";
+"section.provider_all_profiles" = "%@ · MỌI HỒ SƠ";
+"settings.scope.active" = "Đang dùng";

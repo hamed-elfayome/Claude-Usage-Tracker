@@ -578,6 +578,15 @@ final class StatusBarUIManager {
     }
 
     /// Get button for a specific profile (multi-profile mode)
+    /// Moves a multi-mode status item to another profile id without
+    /// recreating it, so switching a provider's active profile keeps the same
+    /// menu bar item (and any popover anchored to it).
+    func rekeyMultiProfileItem(from oldId: UUID, to newId: UUID) {
+        guard oldId != newId, multiProfileStatusItems[newId] == nil,
+              let item = multiProfileStatusItems.removeValue(forKey: oldId) else { return }
+        multiProfileStatusItems[newId] = item
+    }
+
     func button(for profileId: UUID) -> NSStatusBarButton? {
         return multiProfileStatusItems[profileId]?.button
     }

@@ -49,6 +49,21 @@ denominator every provider has):
    `false` must cleanly hide/no-op the feature. Most new providers want
    everything `false` except maybe `credits`.
 
+   `profileSwitching` says how the provider handles several profiles:
+   - `.none`: one profile only. No switcher, no "Add profile", and
+     `ProfileManager.createProfile` returns the existing profile. Choose
+     this when the tool has a single global login the app cannot swap
+     (the safe default).
+   - `.trackingOnly`: several profiles, each with its own stored credential;
+     switching only changes which account's usage is shown. CLI files are
+     never written (Codex).
+   - `.cliSwap`: switching rewrites the CLI's live login, and auto-switch
+     at 100% session usage is allowed (Anthropic).
+
+   Each provider keeps its own active profile
+   (`ProfileManager.activeProfile(for:)`); activating a profile never
+   changes another provider's.
+
 5. **Secrets** — if the provider stores a manual credential on the profile:
    add a field to `Profile` (mirroring `codexCredentialsJSON`: excluded from
    plist encoding, included under `includeSecretsKey`), a

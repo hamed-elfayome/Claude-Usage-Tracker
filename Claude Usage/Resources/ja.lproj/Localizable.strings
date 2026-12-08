@@ -466,10 +466,12 @@
 "appearance.pace_coloring_title" = "ペース対応バーカラー";
 "appearance.pace_coloring_description" = "現在の使用レベルではなく予測ペースに基づいてプログレスバーを色分けします。期間終了までにリミットに達するかを予測します。";
 "appearance.exclude_weekends_title" = "週間ペースから週末を除外";
-"appearance.exclude_weekends_description" = "週間の経過時間マーカーとペースは平日のみ進み、週末は止まります。主に平日にClaudeを使う場合に便利です。";
+"appearance.exclude_weekends_description" = "週間の経過時間マーカーとペースは平日のみ進み、週末は止まります。主に平日に作業する場合に便利です。";
 "appearance.multiprofile_locked_title" = "外観設定がロックされています";
-"appearance.multiprofile_locked_description" = "マルチプロファイル表示がアクティブな間、これらの設定は無効になっています。マルチプロファイルモードでは各プロファイルが独自の外観を使用します。";
-"appearance.disable_multiprofile" = "マルチプロファイル表示をオフにする";
+"appearance.multiprofile_locked_description" = "マルチプロバイダ表示がアクティブな間、これらの設定は無効になっています。マルチプロバイダモードでは各プロバイダが独自の外観を使用します。";
+"appearance.disable_multiprofile" = "マルチプロバイダ表示をオフにする";
+"appearance.multiprovider_locked_where" = "複数のプロバイダがメニューバーを共有している間は、その外観は「プロファイル管理 → マルチプロバイダ表示」で設定します。プロバイダを1つだけ表示すると、これらの設定が再び適用されます。";
+"appearance.open_multiprovider_settings" = "マルチプロバイダ表示を編集";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -549,16 +551,16 @@
 "profiles.name_hint" = "空白のままにすると、楽しいランダムな名前が生成されます！";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "マルチプロファイル表示";
-"multiprofile.subtitle" = "メニューバーに複数のプロファイルを表示";
-"multiprofile.enable_title" = "複数プロファイルを表示";
-"multiprofile.enable_description" = "選択したプロファイルをコンパクトなアイコンとして並べて表示";
+"multiprofile.title" = "マルチプロバイダ表示";
+"multiprofile.subtitle" = "メニューバーに複数のプロバイダを表示";
+"multiprofile.enable_title" = "複数プロバイダを表示";
+"multiprofile.enable_description" = "選択したプロバイダをコンパクトなアイコンとして並べて表示";
 "multiprofile.select_profiles" = "表示するプロファイルを選択：";
-"multiprofile.info" = "各プロファイルはセッション（内側のリング）と週間（外側のリング）をプロファイル名と共に表示";
+"multiprofile.info" = "各プロバイダはアクティブなプロファイルの使用量を、状態を示す色（緑/オレンジ/赤）で表示";
 "multiprofile.active_badge" = "アクティブ";
-"multiprofile.at_least_one" = "少なくとも1つのプロファイルを選択する必要があります";
+"multiprofile.at_least_one" = "少なくとも1つのプロバイダを選択する必要があります";
 "multiprofile.icon_style" = "アイコンスタイル";
 "multiprofile.style_circles" = "サークル";
 "multiprofile.style_bars" = "バー";
@@ -924,8 +926,8 @@
 /* ==================== */
 "section.popover_title" = "ポップオーバー";
 "section.popover_desc" = "ポップオーバーの表示をカスタマイズ";
-"section.app_settings_title" = "設定";
-"section.app_settings_desc" = "アプリの設定と起動";
+"section.app_settings_title" = "起動";
+"section.app_settings_desc" = "ログイン時にアプリを開く";
 "popover.title" = "ポップオーバー";
 "popover.subtitle" = "ポップオーバーでの使用状況の表示方法をカスタマイズ";
 "popover.display_section" = "表示";
@@ -966,6 +968,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "認証情報が期限切れです。設定で更新してください。";
 "popover.banner.refresh_failed" = "更新が%d回失敗しました";
+"popover.status_open_help" = "%@ を開く";
 "popover.banner.updated_ago" = "%d分前に更新";
 
 // MARK: - Overage Balance
@@ -1157,3 +1160,22 @@
 "keep_awake.consent_confirm" = "フックを追加してオンにする";
 "keep_awake.problem_hooks" = "自動モードが Claude Code を検出できません：~/.claude/settings.json にフックがありません。自動モードをオフにしてからオンにし直すと再インストールされます。";
 "keep_awake.problem_listener" = "自動モードが Claude Code を検出できません：ローカルリスナーのポートが別のアプリまたは別の Claude Usage で使用中です。";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@ のプロファイルを追加";
+"popover.provider_updated_ago" = "%@ に更新";
+"popover.provider_no_data" = "まだ使用状況データがありません";
+"multiprofile.primary_provider" = "メインのプロバイダ";
+"multiprofile.primary_provider_description" = "シングルモードでメニューバーに表示され、次のプロファイルのショートカットで切り替わります。";
+"multiprofile.select_providers" = "表示するプロバイダ:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "このプロバイダのメニューバーの表示";
+"settings.tree.add_profile" = "プロファイルを追加";
+"settings.tree.add_provider" = "プロバイダを追加";
+"settings.tree.active" = "このプロバイダのアクティブなプロファイル";
+"settings.tree.set_active" = "アクティブにする";
+"profiles.single_profile_provider" = "プロファイルは1つのみ";
+"section.app_all_profiles" = "アプリ · すべてのプロファイル";
+"section.provider_all_profiles" = "%@ · すべてのプロファイル";
+"settings.scope.active" = "使用中";

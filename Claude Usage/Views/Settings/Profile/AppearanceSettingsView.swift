@@ -9,6 +9,9 @@ import SwiftUI
 
 /// Menu bar icon appearance and customization with multi-metric support
 struct AppearanceSettingsView: View {
+    /// Opens Manage Profiles at Multi-Provider Display, where the menu bar
+    /// look is set while several providers share the menu bar.
+    var onOpenMultiProviderSettings: () -> Void = {}
     @ObservedObject private var profileManager = ProfileManager.shared
     @State private var configuration: MenuBarIconConfiguration = .default
     @State private var saveDebounceTimer: Timer?
@@ -20,7 +23,7 @@ struct AppearanceSettingsView: View {
     /// The active profile's last fetched usage reports no 5-hour session limit
     /// (e.g. Ultra). `false` until usage has been fetched once.
     private var isSessionLimitAbsent: Bool {
-        profileManager.activeProfile?.claudeUsage?.hasSessionLimit == false
+        profileManager.settingsProfile?.claudeUsage?.hasSessionLimit == false
     }
 
     var body: some View {
@@ -35,6 +38,7 @@ struct AppearanceSettingsView: View {
                 // Multi-profile mode warning
                 if isMultiProfileMode {
                     MultiProfileModeWarningCard(
+                        onOpenMultiProviderSettings: onOpenMultiProviderSettings,
                         onDisableMultiProfile: {
                             profileManager.updateDisplayMode(.single)
                             NotificationCenter.default.post(name: .displayModeChanged, object: nil)
@@ -206,7 +210,7 @@ struct AppearanceSettingsView: View {
                         }
 
                         // Fable weekly limit (Claude profiles only, #318)
-                        if profileManager.activeProfile?.provider == .anthropic,
+                        if profileManager.settingsProfile?.provider == .anthropic,
                            let fableIndex = configuration.metrics.firstIndex(where: { $0.metricType == .fable }) {
                             MetricIconCard(
                                 metricType: .fable,
@@ -221,7 +225,7 @@ struct AppearanceSettingsView: View {
                         }
 
                         // API Credits (console-billing providers only)
-                        if profileManager.activeProfile?.provider.descriptor.capabilities.consoleBilling ?? true,
+                        if profileManager.settingsProfile?.provider.descriptor.capabilities.consoleBilling ?? true,
                            let apiIndex = configuration.metrics.firstIndex(where: { $0.metricType == .api }) {
                             MetricIconCard(
                                 metricType: .api,
@@ -245,13 +249,13 @@ struct AppearanceSettingsView: View {
         }
         .onAppear {
             // Load configuration from active profile
-            if let activeProfile = profileManager.activeProfile {
+            if let activeProfile = profileManager.settingsProfile {
                 configuration = activeProfile.iconConfig
             }
         }
-        .onChangeCompat(of: profileManager.activeProfile?.id) { newProfileId in
+        .onChangeCompat(of: profileManager.settingsProfile?.id) { newProfileId in
             // Reload configuration when profile changes
-            if let activeProfile = profileManager.activeProfile {
+            if let activeProfile = profileManager.settingsProfile {
                 configuration = activeProfile.iconConfig
             }
         }
@@ -264,7 +268,7 @@ struct AppearanceSettingsView: View {
         // No minimum enforcement needed
 
         // Save to active profile
-        guard let profileId = profileManager.activeProfile?.id else {
+        guard let profileId = profileManager.settingsProfile?.id else {
             LoggingService.shared.logError("Cannot save appearance: no active profile")
             return
         }
@@ -282,6 +286,7 @@ struct AppearanceSettingsView: View {
 // MARK: - Multi-Profile Mode Warning Card
 
 struct MultiProfileModeWarningCard: View {
+    let onOpenMultiProviderSettings: () -> Void
     let onDisableMultiProfile: () -> Void
 
     var body: some View {
@@ -290,13 +295,14 @@ struct MultiProfileModeWarningCard: View {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 16))
                     .foregroundColor(.orange)
+                    .accessibilityHidden(true)
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text("appearance.multiprofile_locked_title".localized)
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.primary)
 
-                    Text("appearance.multiprofile_locked_description".localized)
+                    Text("appearance.multiprovider_locked_where".localized)
                         .font(.system(size: 11))
                         .foregroundColor(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -305,22 +311,32 @@ struct MultiProfileModeWarningCard: View {
                 Spacer()
             }
 
-            Button(action: onDisableMultiProfile) {
-                HStack(spacing: 6) {
-                    Image(systemName: "arrow.uturn.backward")
-                        .font(.system(size: 10))
-                    Text("appearance.disable_multiprofile".localized)
-                        .font(.system(size: 11, weight: .medium))
+            HStack(spacing: 14) {
+                // Main action: where the look is actually set in this mode
+                Button(action: onOpenMultiProviderSettings) {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.right.circle")
+                            .font(.system(size: 10))
+                        Text("appearance.open_multiprovider_settings".localized)
+                            .font(.system(size: 11, weight: .medium))
+                    }
+                    .foregroundColor(Color.black.opacity(0.85)) // ≥4.5:1 on orange; white is ~2.5:1
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.orange))
                 }
-                .foregroundColor(.orange)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(
-                    RoundedRectangle(cornerRadius: 6)
-                        .stroke(Color.orange, lineWidth: 1)
-                )
+                .buttonStyle(.plain)
+
+                // Leaving the mode is secondary: it changes what the menu bar shows
+                Button(action: onDisableMultiProfile) {
+                    Text("appearance.disable_multiprofile".localized)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .underline()
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .padding(.leading, 24)
         }
         .padding(DesignTokens.Spacing.cardPadding)
         .background(

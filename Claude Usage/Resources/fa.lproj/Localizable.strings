@@ -466,8 +466,10 @@
 "appearance.pace_coloring_title" = "رنگ‌های نوار متناسب با سرعت مصرف";
 "appearance.pace_coloring_description" = "رنگ‌آمیزی نوارهای پیشرفت بر اساس سرعت تخمینی به‌جای سطح مصرف فعلی. این گزینه پیش‌بینی می‌کند که آیا تا پایان دوره به سقف مجاز خواهید رسید یا خیر.";
 "appearance.multiprofile_locked_title" = "تنظیمات ظاهر قفل شده است";
-"appearance.multiprofile_locked_description" = "این تنظیمات در هنگام فعال بودن «نمایش چندنمایه‌ای» غیرفعال هستند. هر نمایه در حالت چندنمایه‌ای از ظاهر اختصاصی خود استفاده می‌کند.";
-"appearance.disable_multiprofile" = "خاموش کردن نمایش چندنمایه‌ای";
+"appearance.multiprofile_locked_description" = "این تنظیمات در هنگام فعال بودن «نمایش چندارائه‌دهنده‌ای» غیرفعال هستند. هر ارائه‌دهنده در حالت چندارائه‌دهنده‌ای از ظاهر اختصاصی خود استفاده می‌کند.";
+"appearance.disable_multiprofile" = "خاموش کردن نمایش چندارائه‌دهنده‌ای";
+"appearance.multiprovider_locked_where" = "وقتی چند ارائه‌دهنده نوار منو را با هم به اشتراک می‌گذارند، ظاهر آن در «مدیریت پروفایل‌ها ← نمایش چند ارائه‌دهنده» تنظیم می‌شود. این تنظیمات وقتی فقط یک ارائه‌دهنده نمایش داده شود دوباره اعمال می‌شوند.";
+"appearance.open_multiprovider_settings" = "ویرایش نمایش چند ارائه‌دهنده";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -518,16 +520,16 @@
 "profiles.name_hint" = "اگر خالی بماند، یک نام تصادفی جالب ایجاد خواهد شد!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "نمایش چندنمایه‌ای";
-"multiprofile.subtitle" = "نمایش چندین نمایه در نوار منو";
-"multiprofile.enable_title" = "نمایش چندین نمایه";
-"multiprofile.enable_description" = "نمایش نمایه‌های انتخاب‌شده به‌صورت آیکون‌های فشرده در کنار یکدیگر";
+"multiprofile.title" = "نمایش چندارائه‌دهنده‌ای";
+"multiprofile.subtitle" = "نمایش چند ارائه‌دهنده در نوار منو";
+"multiprofile.enable_title" = "نمایش چند ارائه‌دهنده";
+"multiprofile.enable_description" = "نمایش ارائه‌دهندگان انتخاب‌شده به‌صورت آیکون‌های فشرده در کنار یکدیگر";
 "multiprofile.select_profiles" = "انتخاب نمایه‌ها برای نمایش:";
-"multiprofile.info" = "هر نمایه مصرف را با رنگ نشان‌دهندهٔ وضعیت (سبز/نارنجی/قرمز) نمایش می‌دهد";
+"multiprofile.info" = "هر ارائه‌دهنده مصرف نمایهٔ فعال خود را با رنگ نشان‌دهندهٔ وضعیت (سبز/نارنجی/قرمز) نمایش می‌دهد";
 "multiprofile.active_badge" = "فعال";
-"multiprofile.at_least_one" = "دست‌کم یک نمایه باید انتخاب شود";
+"multiprofile.at_least_one" = "دست‌کم یک ارائه‌دهنده باید انتخاب شود";
 "multiprofile.icon_style" = "سبک آیکون";
 "multiprofile.style_circles" = "دایره‌ها";
 "multiprofile.style_bars" = "نوارها";
@@ -920,8 +922,8 @@
 /* ==================== */
 "section.popover_title" = "پنجرهٔ بازشو";
 "section.popover_desc" = "سفارشی‌سازی نمایش پنجرهٔ بازشو";
-"section.app_settings_title" = "تنظیمات";
-"section.app_settings_desc" = "تنظیمات برنامه و راه‌اندازی";
+"section.app_settings_title" = "راه‌اندازی";
+"section.app_settings_desc" = "باز کردن برنامه هنگام ورود";
 "popover.title" = "پنجرهٔ بازشو";
 "popover.subtitle" = "سفارشی‌سازی نحوهٔ نمایش اطلاعات مصرف در پنجرهٔ بازشو";
 "popover.display_section" = "نمایش";
@@ -962,6 +964,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "اعتبارنامه منقضی شده است. در «تنظیمات» به‌روزرسانی کنید.";
 "popover.banner.refresh_failed" = "تازه‌سازی %d بار ناموفق بود";
+"popover.status_open_help" = "باز کردن %@";
 "popover.banner.updated_ago" = "به‌روزرسانی: %dm پیش";
 
 // MARK: - Overage Balance
@@ -1099,7 +1102,7 @@
 /* MARK: - Added after the initial Persian translation (needs native review) */
 /* ==================== */
 "appearance.exclude_weekends_title" = "حذف آخر هفته از سرعت مصرف هفتگی";
-"appearance.exclude_weekends_description" = "نشانگر زمان هفتگی و سرعت مصرف فقط در روزهای کاری جلو می‌روند و در آخر هفته متوقف می‌شوند. اگر بیشتر در روزهای کاری از Claude استفاده می‌کنید مفید است.";
+"appearance.exclude_weekends_description" = "نشانگر زمان هفتگی و سرعت مصرف فقط در روزهای کاری جلو می‌روند و در آخر هفته متوقف می‌شوند. اگر بیشتر در روزهای کاری کار می‌کنید مفید است.";
 "claudecode.component_cache" = "نمایش Prompt Cache";
 "claudecode.component_cache_description" = "نرخ برخورد کش، همراه با علت خطای اخیر (مثلاً ⚡ 94% ✗ tools)";
 "claudecode.component_fable" = "نمایش Fable هفتگی";
@@ -1155,3 +1158,22 @@
 "keep_awake.consent_confirm" = "افزودن هوک‌ها و روشن کردن";
 "keep_awake.problem_hooks" = "حالت خودکار Claude Code را نمی‌بیند: هوک‌های آن در ‎~/.claude/settings.json‎ وجود ندارند. برای نصب دوباره، حالت خودکار را خاموش و دوباره روشن کنید.";
 "keep_awake.problem_listener" = "حالت خودکار Claude Code را نمی‌بیند: درگاه شنوندهٔ محلی توسط برنامهٔ دیگر یا نسخهٔ دیگری از Claude Usage در حال استفاده است.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "افزودن نمایه %@";
+"popover.provider_updated_ago" = "به‌روزرسانی %@";
+"popover.provider_no_data" = "هنوز داده‌ای از مصرف نیست";
+"multiprofile.primary_provider" = "ارائه‌دهنده اصلی";
+"multiprofile.primary_provider_description" = "در حالت تکی در نوار منو نمایش داده می‌شود و با میانبر نمایه بعدی عوض می‌شود.";
+"multiprofile.select_providers" = "ارائه‌دهندگانی که نمایش داده شوند:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "ظاهر نوار منو برای این ارائه‌دهنده";
+"settings.tree.add_profile" = "افزودن نمایه";
+"settings.tree.add_provider" = "افزودن ارائه‌دهنده";
+"settings.tree.active" = "نمایه فعال این ارائه‌دهنده";
+"settings.tree.set_active" = "فعال کردن";
+"profiles.single_profile_provider" = "فقط یک نمایه";
+"section.app_all_profiles" = "برنامه · همه نمایه‌ها";
+"section.provider_all_profiles" = "%@ · همه نمایه‌ها";
+"settings.scope.active" = "فعال";

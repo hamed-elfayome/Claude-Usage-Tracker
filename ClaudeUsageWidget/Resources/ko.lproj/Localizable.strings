@@ -17,3 +17,4 @@
 "widget.config.title" = "프로필";
 "widget.config.profile" = "프로필";
 "widget.config.desc" = "프로필을 선택하거나, 비워 두면 활성 프로필을 따릅니다.";
+"widget.config.provider" = "제공자";

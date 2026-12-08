@@ -452,10 +452,12 @@
 "appearance.pace_coloring_title" = "Tempobasierte Balkenfarben";
 "appearance.pace_coloring_description" = "Fortschrittsbalken basierend auf dem prognostizierten Tempo statt dem aktuellen Nutzungsniveau einfärben. Prognostiziert, ob Limits bis zum Ende des Zeitraums erreicht werden.";
 "appearance.exclude_weekends_title" = "Wochenenden beim Wochentempo ausschließen";
-"appearance.exclude_weekends_description" = "Die wöchentliche Zeitmarkierung und das Tempo laufen nur an Arbeitstagen weiter und pausieren am Wochenende. Praktisch, wenn Sie Claude hauptsächlich unter der Woche nutzen.";
+"appearance.exclude_weekends_description" = "Die wöchentliche Zeitmarkierung und das Tempo laufen nur an Arbeitstagen weiter und pausieren am Wochenende. Praktisch, wenn Sie hauptsächlich unter der Woche arbeiten.";
 "appearance.multiprofile_locked_title" = "Darstellungseinstellungen gesperrt";
-"appearance.multiprofile_locked_description" = "Diese Einstellungen sind deaktiviert, während die Mehrfach-Profil-Anzeige aktiv ist. Jedes Profil verwendet im Mehrfach-Profil-Modus seine eigene Darstellung.";
-"appearance.disable_multiprofile" = "Mehrfach-Profil-Anzeige ausschalten";
+"appearance.multiprofile_locked_description" = "Diese Einstellungen sind deaktiviert, während die Mehrfach-Anbieter-Anzeige aktiv ist. Jeder Anbieter verwendet im Mehrfach-Anbieter-Modus seine eigene Darstellung.";
+"appearance.disable_multiprofile" = "Mehrfach-Anbieter-Anzeige ausschalten";
+"appearance.multiprovider_locked_where" = "Solange mehrere Anbieter die Menüleiste teilen, wird ihr Aussehen unter Profile verwalten → Multi-Anbieter-Anzeige festgelegt. Diese Einstellungen gelten wieder, sobald nur ein Anbieter angezeigt wird.";
+"appearance.open_multiprovider_settings" = "Multi-Anbieter-Anzeige bearbeiten";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -549,16 +551,16 @@
 "profiles.name_hint" = "Wenn leer gelassen, wird ein lustiger zufälliger Name generiert!";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Mehrfach-Profil Anzeige";
-"multiprofile.subtitle" = "Mehrere Profile in der Menüleiste anzeigen";
-"multiprofile.enable_title" = "Mehrere Profile anzeigen";
-"multiprofile.enable_description" = "Ausgewählte Profile als kompakte Symbole nebeneinander anzeigen";
+"multiprofile.title" = "Mehrfach-Anbieter-Anzeige";
+"multiprofile.subtitle" = "Mehrere Anbieter in der Menüleiste anzeigen";
+"multiprofile.enable_title" = "Mehrere Anbieter anzeigen";
+"multiprofile.enable_description" = "Ausgewählte Anbieter als kompakte Symbole nebeneinander anzeigen";
 "multiprofile.select_profiles" = "Profile zur Anzeige auswählen:";
-"multiprofile.info" = "Jedes Profil zeigt Sitzung (innerer Ring) und Woche (äußerer Ring) mit Profilname";
+"multiprofile.info" = "Jeder Anbieter zeigt die Nutzung seines aktiven Profils, die Farbe zeigt den Status (grün/orange/rot)";
 "multiprofile.active_badge" = "Aktiv";
-"multiprofile.at_least_one" = "Mindestens ein Profil muss ausgewählt sein";
+"multiprofile.at_least_one" = "Mindestens ein Anbieter muss ausgewählt sein";
 "multiprofile.icon_style" = "Icon-Stil";
 "multiprofile.style_circles" = "Kreise";
 "multiprofile.style_bars" = "Balken";
@@ -924,8 +926,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Popover-Anzeige anpassen";
-"section.app_settings_title" = "Einstellungen";
-"section.app_settings_desc" = "App-Einstellungen und Autostart";
+"section.app_settings_title" = "Start";
+"section.app_settings_desc" = "App beim Anmelden öffnen";
 "popover.title" = "Popover";
 "popover.subtitle" = "Anzeige der Nutzungsinformationen im Popover anpassen";
 "popover.display_section" = "Anzeige";
@@ -966,6 +968,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Anmeldedaten abgelaufen. In Einstellungen aktualisieren.";
 "popover.banner.refresh_failed" = "Aktualisierung %d-mal fehlgeschlagen";
+"popover.status_open_help" = "%@ öffnen";
 "popover.banner.updated_ago" = "Vor %dm aktualisiert";
 
 // MARK: - Overage Balance
@@ -1157,3 +1160,22 @@
 "keep_awake.consent_confirm" = "Hooks hinzufügen und einschalten";
 "keep_awake.problem_hooks" = "Der Automatikmodus sieht Claude Code nicht: Die Hooks fehlen in ~/.claude/settings.json. Schalte den Automatikmodus aus und wieder ein, um sie neu zu installieren.";
 "keep_awake.problem_listener" = "Der Automatikmodus sieht Claude Code nicht: Der Port des lokalen Listeners wird von einer anderen App oder einer weiteren Kopie von Claude Usage belegt.";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@-Profil hinzufügen";
+"popover.provider_updated_ago" = "Aktualisiert %@";
+"popover.provider_no_data" = "Noch keine Nutzungsdaten";
+"multiprofile.primary_provider" = "Hauptanbieter";
+"multiprofile.primary_provider_description" = "Wird im Einzelmodus in der Menüleiste angezeigt und mit dem Kurzbefehl „Nächstes Profil“ gewechselt.";
+"multiprofile.select_providers" = "Anzuzeigende Anbieter:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Menüleisten-Darstellung für diesen Anbieter";
+"settings.tree.add_profile" = "Profil hinzufügen";
+"settings.tree.add_provider" = "Anbieter hinzufügen";
+"settings.tree.active" = "Aktives Profil dieses Anbieters";
+"settings.tree.set_active" = "Als aktiv festlegen";
+"profiles.single_profile_provider" = "Nur ein Profil";
+"section.app_all_profiles" = "ANWENDUNG · ALLE PROFILE";
+"section.provider_all_profiles" = "%@ · ALLE PROFILE";
+"settings.scope.active" = "Aktiv";

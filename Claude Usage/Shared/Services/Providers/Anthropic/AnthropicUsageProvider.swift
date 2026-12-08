@@ -64,7 +64,7 @@ final class AnthropicUsageProvider: UsageProviderService {
         // Only use system keychain for the active profile — the keychain/credentials file
         // reflects the currently active `claude` CLI session. Using it for a non-active
         // profile would silently return the active profile's stats.
-        if profile.id == ProfileManager.shared.activeProfile?.id,
+        if profile.id == ProfileManager.shared.activeProfile(for: .anthropic)?.id,
            let systemCredentials = try? ClaudeCodeSyncService.shared.readSystemCredentials(),
            !ClaudeCodeSyncService.shared.isTokenExpired(systemCredentials),
            let accessToken = ClaudeCodeSyncService.shared.extractAccessToken(from: systemCredentials) {

@@ -254,6 +254,12 @@ struct TrafficLightButton: View {
 /// Professional, native macOS Settings interface with multi-profile support
 struct SettingsView: View {
     @State private var selectedSection: SettingsSection = .appearance
+    /// The profile page last shown, reopened when a profile is picked while
+    /// an app-wide page is open (Apple: restore the most recently viewed pane).
+    @State private var lastProfileSection: SettingsSection = .appearance
+    /// Set when the locked Appearance page sends the user to Manage Profiles:
+    /// that page then scrolls to its Multi-Provider Display section.
+    @State private var revealMultiProviderSettings = false
     @StateObject private var profileManager = ProfileManager.shared
     @Environment(\.colorScheme) private var colorScheme
 
@@ -269,21 +275,29 @@ struct SettingsView: View {
                 .padding(.leading, 12)
                 .padding(.top, 12)
 
-                // Profile Section (Switcher + Credentials + Settings)
-                ProfileSectionContainer(selectedSection: $selectedSection)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 8)
+                // Everything between the window buttons and the bottom bar
+                // scrolls: with several providers it no longer fits the window.
+                GeometryReader { geometry in
+                    ScrollView(.vertical) {
+                        VStack(spacing: 0) {
+                            // Profile Section (Switcher + Credentials + Settings)
+                            ProfileSectionContainer(selectedSection: $selectedSection, lastProfileSection: lastProfileSection)
+                                .padding(.top, 8)
 
-                // Sponsor placement (content comes from the site's endpoint)
-                SponsorSlotCard(selectedSection: $selectedSection)
-                    .padding(.horizontal, 12)
-                    .padding(.top, 8)
+                            // Sponsor placement (content comes from the site's endpoint)
+                            SponsorSlotCard(selectedSection: $selectedSection)
+                                .padding(.top, 8)
 
-                Spacer()
+                            Spacer(minLength: 14)
 
-                // App Settings Section
-                AppSettingsSection(selectedSection: $selectedSection)
-                    .padding(.horizontal, 12)
+                            // App Settings Section
+                            AppSettingsSection(selectedSection: $selectedSection)
+                                .padding(.bottom, 4)
+                        }
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: geometry.size.height)
+                    }
+                }
 
                 // Bottom bar: About, Debug, Support, Updates
                 BottomBarSection(selectedSection: $selectedSection)
@@ -295,56 +309,68 @@ struct SettingsView: View {
             .frame(width: 190)
 
             // Content
-            Group {
-                switch selectedSection {
-                // Credentials
-                case .claudeAI:
-                    PersonalUsageView()
-                case .apiConsole:
-                    APIBillingView()
-                case .cliAccount:
-                    CLIAccountView()
-                case .codexAccount:
-                    CodexAccountView()
-
-                // Profile Settings
-                case .appearance:
-                    AppearanceSettingsView()
-                case .general:
-                    GeneralSettingsView()
-                case .history:
-                    UsageHistoryView()
-
-                // Shared Settings
-                case .appSettings:
-                    AppSettingsView()
-                case .manageProfiles:
-                    ManageProfilesView()
-                case .language:
-                    LanguageSettingsView()
-                case .claudeCode:
-                    ClaudeCodeView()
-                case .notchHUD:
-                    NotchHUDSettingsView()
-                case .keepAwake:
-                    KeepAwakeSettingsView()
-                case .shortcuts:
-                    ShortcutsSettingsView()
-                case .updates:
-                    UpdatesSettingsView()
-                case .support:
-                    SupportView()
-                case .mobileApp:
-                    MobileAppView()
-                case .popover:
-                    PopoverSettingsView()
-                case .debug:
-                    DebugNetworkLogView()
-                case .about:
-                    AboutView()
-                case .sponsor:
-                    SponsorSectionView()
+            VStack(spacing: 0) {
+                // Profile pages name the profile they edit, so a profile picked
+                // in the tree always shows up here (app-wide pages have no scope).
+                if selectedSection.isProfilePage, let profile = profileManager.settingsProfile {
+                    ProfileScopeHeader(profile: profile)
                 }
+
+                Group {
+                    switch selectedSection {
+                    // Credentials
+                    case .claudeAI:
+                        PersonalUsageView()
+                    case .apiConsole:
+                        APIBillingView()
+                    case .cliAccount:
+                        CLIAccountView()
+                    case .codexAccount:
+                        CodexAccountView()
+
+                    // Profile Settings
+                    case .appearance:
+                        AppearanceSettingsView(onOpenMultiProviderSettings: {
+                            revealMultiProviderSettings = true
+                            selectedSection = .manageProfiles
+                        })
+                    case .general:
+                        GeneralSettingsView()
+                    case .history:
+                        UsageHistoryView()
+
+                    // Shared Settings
+                    case .appSettings:
+                        AppSettingsView()
+                    case .manageProfiles:
+                        ManageProfilesView(revealMultiProviderSettings: $revealMultiProviderSettings)
+                    case .language:
+                        LanguageSettingsView()
+                    case .claudeCode:
+                        ClaudeCodeView()
+                    case .notchHUD:
+                        NotchHUDSettingsView()
+                    case .keepAwake:
+                        KeepAwakeSettingsView()
+                    case .shortcuts:
+                        ShortcutsSettingsView()
+                    case .updates:
+                        UpdatesSettingsView()
+                    case .support:
+                        SupportView()
+                    case .mobileApp:
+                        MobileAppView()
+                    case .popover:
+                        PopoverSettingsView()
+                    case .debug:
+                        DebugNetworkLogView()
+                    case .about:
+                        AboutView()
+                    case .sponsor:
+                        SponsorSectionView()
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
@@ -355,6 +381,72 @@ struct SettingsView: View {
         }
         .frame(minWidth: 720, maxWidth: 720, maxHeight: .infinity)
         .background(SettingsBackground())
+        .onChangeCompat(of: selectedSection) { section in
+            if section.isProfilePage { lastProfileSection = section }
+        }
+        .onAppear {
+            // Don't open on a page that multi-provider display has locked
+            if selectedSection == .appearance, profileManager.displayMode == .multi,
+               let provider = profileManager.settingsProfile?.provider {
+                selectedSection = SettingsSection.appearance.landingPage(for: provider, appearanceLocked: true)
+            }
+        }
+    }
+}
+
+// MARK: - Profile Scope Header
+
+/// "Provider › Profile" above every profile page, so it is always clear which
+/// profile the page edits.
+struct ProfileScopeHeader: View {
+    let profile: Profile
+    @StateObject private var profileManager = ProfileManager.shared
+
+    private var isActive: Bool { profileManager.activeProfileIds[profile.provider] == profile.id }
+    /// "Active" only means something when the provider has another profile
+    /// to switch to.
+    private var hasSiblings: Bool {
+        profileManager.profiles.contains { $0.provider == profile.provider && $0.id != profile.id }
+    }
+    /// A profile named after its provider would read "Codex › Codex".
+    private var showsProfileName: Bool {
+        profile.name.compare(profile.provider.descriptor.displayName,
+                             options: [.caseInsensitive, .diacriticInsensitive]) != .orderedSame
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 6) {
+                ProviderLogoView(provider: profile.provider, size: 12)
+                    .foregroundColor(.secondary)
+                if showsProfileName {
+                    Text(profile.provider.descriptor.displayName)
+                        .foregroundColor(.secondary)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 8, weight: .semibold))
+                        .foregroundColor(.secondary)
+                        .accessibilityHidden(true)
+                }
+                Text(profile.name)
+                    .fontWeight(.semibold)
+                    .lineLimit(1)
+                if isActive && hasSiblings {
+                    Text("settings.scope.active".localized)
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundColor(.adaptiveGreen)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 1)
+                        .background(Capsule().fill(Color.adaptiveGreen.opacity(0.12)))
+                }
+                Spacer()
+            }
+            .font(.system(size: 11))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .accessibilityElement(children: .combine)
+
+            Divider()
+        }
     }
 }
 
@@ -362,6 +454,7 @@ struct SettingsView: View {
 
 struct ProfileSectionContainer: View {
     @Binding var selectedSection: SettingsSection
+    var lastProfileSection: SettingsSection = .appearance
     @StateObject private var profileManager = ProfileManager.shared
 
     var profileSections: [SettingsSection] {
@@ -370,36 +463,9 @@ struct ProfileSectionContainer: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Profile Switcher
-            VStack(alignment: .leading, spacing: 4) {
-                Text("section.active_profile".localized)
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundColor(.secondary)
-
-                Picker("", selection: Binding(
-                    get: { profileManager.activeProfile?.id ?? UUID() },
-                    set: { newId in
-                        Task {
-                            await profileManager.activateProfile(newId)
-                        }
-                    }
-                )) {
-                    ForEach(profileManager.profiles) { profile in
-                        HStack {
-                            Text(profile.name)
-                            if profile.hasCliAccount {
-                                Image(systemName: "checkmark.seal.fill")
-                                    .font(.system(size: 9))
-                                    .foregroundColor(.green)
-                            }
-                        }
-                        .tag(profile.id)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
-            }
-            .padding(8)
+            // Provider → profile tree: pick the profile to edit
+            ProviderProfileTree(selectedSection: $selectedSection, lastProfileSection: lastProfileSection)
+                .padding(8)
 
             Divider()
                 .padding(.horizontal, 8)
@@ -445,6 +511,39 @@ struct ProfileSectionContainer: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.bottom, 4)
+            }
+
+            // The provider's own tools: app-wide, so labelled for all its profiles
+            if let provider = profileManager.settingsProfile?.provider,
+               !provider.descriptor.toolSections.isEmpty {
+                Divider()
+                    .padding(.horizontal, 8)
+
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("section.provider_all_profiles".localized(with: provider.descriptor.displayName.uppercased()))
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundColor(.secondary)
+                        .padding(.horizontal, 8)
+                        .padding(.top, 6)
+
+                    VStack(spacing: 4) {
+                        ForEach(provider.descriptor.toolSections, id: \.self) { section in
+                            Button {
+                                selectedSection = section
+                            } label: {
+                                SettingMiniButton(
+                                    icon: section.icon,
+                                    title: section.title,
+                                    isSelected: selectedSection == section
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .help(section.description)
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 4)
+                }
             }
         }
         .background(
@@ -587,25 +686,23 @@ struct AppSettingsSection: View {
     @StateObject private var profileManager = ProfileManager.shared
 
     var sharedSections: [SettingsSection] {
-        // The Claude Code (statusline) section is hidden only when NO profile
-        // is on a provider with CLI sync AND nothing is installed — while the
-        // statusline scripts are installed, the section must stay reachable
-        // so the user can uninstall them. NotchHUD is hook-driven, app-wide
-        // Claude Code infrastructure and stays visible regardless.
-        let hasCLISyncProfile = profileManager.profiles.contains {
-            $0.provider.descriptor.capabilities.cliAccountSync
-        }
-        let showClaudeCode = hasCLISyncProfile || StatuslineService.shared.isInstalled
+        // A provider's tool pages (Claude CLI, Dynamic Island) are listed under
+        // that provider while any profile uses it; here only otherwise, so
+        // they stay reachable. The Claude Code statusline page then shows only
+        // while its scripts are installed, so the user can uninstall them.
+        let usedProviders = Set(profileManager.profiles.map(\.provider))
         return SettingsSection.allCases.filter {
             guard !$0.isProfileSetting && !$0.isCredential && !$0.isBottomBarItem, $0 != .sponsor else { return false }
-            if $0 == .claudeCode && !showClaudeCode { return false }
-            return true
+            let owners = $0.toolOwners
+            if owners.isEmpty { return true }
+            if !owners.isDisjoint(with: usedProviders) { return false }
+            return $0 != .claudeCode || StatuslineService.shared.isInstalled
         }
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("section.app".localized)
+            Text("section.app_all_profiles".localized)
                 .font(.system(size: 9, weight: .medium))
                 .foregroundColor(.secondary)
                 .padding(.horizontal, 4)
@@ -762,7 +859,7 @@ enum SettingsSection: String, CaseIterable {
         case .appearance: return "paintbrush.fill"
         case .general: return "gearshape.fill"
         case .history: return "chart.bar.xaxis"
-        case .appSettings: return "gearshape.2.fill"
+        case .appSettings: return "power"
         case .manageProfiles: return "person.2.fill"
         case .language: return "globe"
         case .claudeCode: return "chevron.left.forwardslash.chevron.right"
@@ -821,6 +918,32 @@ enum SettingsSection: String, CaseIterable {
         default:
             return false
         }
+    }
+
+    /// A page that edits one profile (its credentials or its settings), as
+    /// opposed to an app-wide page.
+    var isProfilePage: Bool { isCredential || isProfileSetting }
+
+    /// The page to show for `provider`'s profile when this page was the last
+    /// profile page viewed: a credential page of another provider becomes the
+    /// provider's first credential page.
+    func profilePage(for provider: Provider) -> SettingsSection {
+        guard isCredential else { return isProfileSetting ? self : .appearance }
+        let sections = provider.descriptor.credentialSections
+        return sections.contains(self) ? self : (sections.first ?? .appearance)
+    }
+
+    /// `profilePage(for:)`, except that it never lands on Appearance while
+    /// multi-provider display locks it: the provider's account page opens instead.
+    func landingPage(for provider: Provider, appearanceLocked: Bool) -> SettingsSection {
+        let page = profilePage(for: provider)
+        guard page == .appearance, appearanceLocked else { return page }
+        return provider.descriptor.credentialSections.first ?? .general
+    }
+
+    /// Providers that list this page among their tools.
+    var toolOwners: Set<Provider> {
+        Set(Provider.allCases.filter { $0.descriptor.toolSections.contains(self) })
     }
 
     var isProfileSetting: Bool {
@@ -894,7 +1017,7 @@ struct ProfileCredentialCardsRow: View {
     /// Credential sections come from the active profile's provider descriptor,
     /// so each provider shows only its own credential cards.
     private var credentialSections: [SettingsSection] {
-        (profileManager.activeProfile?.provider ?? .anthropic).descriptor.credentialSections
+        (profileManager.settingsProfile?.provider ?? .anthropic).descriptor.credentialSections
     }
 
     var body: some View {
@@ -916,7 +1039,7 @@ struct ProfileCredentialCardsRow: View {
         .onAppear {
             loadCredentials()
         }
-        .onChangeCompat(of: profileManager.activeProfile?.id) { _ in
+        .onChangeCompat(of: profileManager.settingsProfile?.id) { _ in
             loadCredentials()
             // A credential section from another provider may still be selected
             // after a profile switch — snap back to a section that exists.
@@ -940,14 +1063,14 @@ struct ProfileCredentialCardsRow: View {
         switch section {
         case .claudeAI: return credentials?.hasClaudeAI ?? false
         case .apiConsole: return credentials?.apiSessionKey != nil
-        case .cliAccount: return profileManager.activeProfile?.hasCliAccount ?? false
-        case .codexAccount: return profileManager.activeProfile?.hasUsageCredentials ?? false
+        case .cliAccount: return profileManager.settingsProfile?.hasCliAccount ?? false
+        case .codexAccount: return profileManager.settingsProfile?.hasUsageCredentials ?? false
         default: return false
         }
     }
 
     private func loadCredentials() {
-        guard let profile = profileManager.activeProfile else { return }
+        guard let profile = profileManager.settingsProfile else { return }
         credentials = try? ProfileStore.shared.loadProfileCredentials(profile.id)
     }
 }

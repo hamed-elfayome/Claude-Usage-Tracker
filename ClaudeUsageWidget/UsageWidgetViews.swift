@@ -66,18 +66,13 @@ extension WidgetSnapshot.ProfileEntry {
 }
 
 extension UsageEntry {
-    /// The profile the single-profile widgets show: the active one, else the
-    /// first displayed one.
+    /// The profile the single-profile widgets show: the picked profile, else
+    /// the picked provider's active profile, else the (primary provider's)
+    /// active one, else the first displayed one.
     var focusProfile: WidgetSnapshot.ProfileEntry? {
-        let profiles = snapshot?.profiles ?? []
-        // A picked profile that has since been deleted falls back to the active one.
-        if let profileID, let picked = profiles.first(where: { $0.id == profileID }) {
-            return picked
-        }
-        return profiles.first(where: \.isActive)
-            ?? profiles.first(where: \.isDisplayed)
-            ?? profiles.first
+        WidgetSnapshot.focusProfile(in: snapshot?.profiles ?? [], profileID: profileID, providerID: providerID)
     }
+
 }
 
 // MARK: - Profile picker
@@ -112,14 +107,51 @@ struct WidgetProfileQuery: EntityQuery {
     }
 }
 
+/// A provider as it appears in a widget's "Edit Widget" settings.
+struct WidgetProviderEntity: AppEntity {
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "widget.config.provider"
+    static var defaultQuery = WidgetProviderQuery()
+
+    /// `Provider.rawValue`
+    let id: String
+    let name: String
+
+    var displayRepresentation: DisplayRepresentation {
+        DisplayRepresentation(title: "\(name)")
+    }
+}
+
+/// Lists the providers present in the last published snapshot.
+struct WidgetProviderQuery: EntityQuery {
+    private func allProviders() -> [WidgetProviderEntity] {
+        var seen = Set<String>()
+        return (WidgetSnapshot.load()?.profiles ?? []).compactMap { entry in
+            guard let id = entry.provider, seen.insert(id).inserted else { return nil }
+            return WidgetProviderEntity(id: id, name: entry.providerName ?? id)
+        }
+    }
+
+    func entities(for identifiers: [String]) async throws -> [WidgetProviderEntity] {
+        allProviders().filter { identifiers.contains($0.id) }
+    }
+
+    func suggestedEntities() async throws -> [WidgetProviderEntity] {
+        allProviders()
+    }
+}
+
 /// Settings for the single-profile widgets. With no profile picked, the
-/// widget follows whichever profile is active in the app.
+/// widget follows the picked provider's active profile, or with neither
+/// picked, the profile active in the app's primary provider.
 struct SelectProfileIntent: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "widget.config.title"
     static var description = IntentDescription("widget.config.desc")
 
     @Parameter(title: "widget.config.profile")
     var profile: WidgetProfileEntity?
+
+    @Parameter(title: "widget.config.provider")
+    var provider: WidgetProviderEntity?
 }
 
 struct ProfileTimelineProvider: AppIntentTimelineProvider {
@@ -133,11 +165,12 @@ struct ProfileTimelineProvider: AppIntentTimelineProvider {
 
     func snapshot(for configuration: SelectProfileIntent, in context: Context) async -> UsageEntry {
         let snapshot = context.isPreview ? UsageEntry.placeholderSnapshot() : WidgetSnapshot.load()
-        return UsageEntry(date: Date(), snapshot: snapshot, profileID: profileID(configuration))
+        return UsageEntry(date: Date(), snapshot: snapshot, profileID: profileID(configuration),
+                          providerID: configuration.provider?.id)
     }
 
     func timeline(for configuration: SelectProfileIntent, in context: Context) async -> Timeline<UsageEntry> {
-        UsageTimelineProvider.makeTimeline(profileID: profileID(configuration))
+        UsageTimelineProvider.makeTimeline(profileID: profileID(configuration), providerID: configuration.provider?.id)
     }
 }
 
@@ -256,12 +289,31 @@ private struct PercentText: View {
     }
 }
 
+private struct ShowsProviderNameKey: EnvironmentKey {
+    static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Set by the overview widget when it lists more than one provider.
+    var showsProviderName: Bool {
+        get { self[ShowsProviderNameKey.self] }
+        set { self[ShowsProviderNameKey.self] = newValue }
+    }
+}
+
 private struct ProfileName: View {
     let profile: WidgetSnapshot.ProfileEntry
     var size: CGFloat = 13
+    @Environment(\.showsProviderName) private var showsProviderName
 
     var body: some View {
         HStack(spacing: 5) {
+            if showsProviderName, let providerName = profile.providerName {
+                Text(providerName)
+                    .font(.system(size: size * 0.75, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
             Text(profile.name)
                 .font(.system(size: size, weight: .semibold))
                 .lineLimit(1)
@@ -489,8 +541,19 @@ struct UsageOverviewContent: View {
     var size: Size = .medium
 
     private var profiles: [WidgetSnapshot.ProfileEntry] {
-        let selected = (entry.snapshot?.profiles ?? []).filter(\.isDisplayed)
+        let selected = UsageOverviewContent.groupedByProvider((entry.snapshot?.profiles ?? []).filter(\.isDisplayed))
         return Array(selected.prefix(size.maxProfiles))
+    }
+
+    /// Entries of the same provider next to each other, providers in order of
+    /// first appearance (entries without a provider stay where they are).
+    static func groupedByProvider(_ entries: [WidgetSnapshot.ProfileEntry]) -> [WidgetSnapshot.ProfileEntry] {
+        var order: [String] = []
+        for entry in entries {
+            let key = entry.provider ?? ""
+            if !order.contains(key) { order.append(key) }
+        }
+        return order.flatMap { key in entries.filter { ($0.provider ?? "") == key } }
     }
 
     /// The extra-large widget is twice as wide, so it reads as two columns.
@@ -581,6 +644,12 @@ struct UsageOverviewContent: View {
     }
 
     var body: some View {
+        content
+            .environment(\.showsProviderName, Set(profiles.compactMap(\.provider)).count > 1)
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if profiles.isEmpty {
             NoDataView()
         } else if size == .large, profiles.count == 1, let profile = profiles.first {

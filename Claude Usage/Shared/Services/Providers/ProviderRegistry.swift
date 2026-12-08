@@ -32,9 +32,11 @@ enum ProviderRegistry {
                 autoStartSession: true,
                 overageChecks: true,
                 personalSpend: true,
-                credits: false
+                credits: false,
+                profileSwitching: .cliSwap
             ),
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
+            toolSections: [.claudeCode, .notchHUD],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly"
         ),
@@ -52,9 +54,11 @@ enum ProviderRegistry {
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
-                credits: true
+                credits: true,
+                profileSwitching: .trackingOnly
             ),
             credentialSections: [.codexAccount],
+            toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly"
         ),

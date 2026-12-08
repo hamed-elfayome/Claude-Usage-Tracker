@@ -17,3 +17,4 @@
 "widget.config.title" = "プロファイル";
 "widget.config.profile" = "プロファイル";
 "widget.config.desc" = "プロファイルを選択します。空のままにするとアクティブなプロファイルに従います。";
+"widget.config.provider" = "プロバイダ";
