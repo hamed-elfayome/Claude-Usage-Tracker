@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Possible crash when Settings or the setup wizard rebuilt a Claude page on macOS 15**: each view made its own API service, and freeing one during layout could abort in the Swift runtime; the views now share one.
+
 ### Changed
 
 - **Each provider's popover shows its own service status**: in multi mode the OpenAI popover shows OpenAI's status page, no longer the primary provider's.

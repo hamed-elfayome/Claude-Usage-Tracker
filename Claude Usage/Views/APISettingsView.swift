@@ -16,7 +16,7 @@ struct APISettingsView: View {
     @State private var validationState: ValidationState = .idle
     @State private var fetchingOrgs: Bool = false
 
-    private let apiService = ClaudeAPIService()
+    private let apiService = ClaudeAPIService.forViews
 
     enum ValidationState {
         case idle

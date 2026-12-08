@@ -37,7 +37,7 @@ struct APIBillingView: View {
     @State private var wizardState = APIWizardState()
     @State private var currentCredentials: ProfileCredentials?
 
-    private let apiService = ClaudeAPIService()
+    private let apiService = ClaudeAPIService.forViews
 
     var body: some View {
         ScrollView {

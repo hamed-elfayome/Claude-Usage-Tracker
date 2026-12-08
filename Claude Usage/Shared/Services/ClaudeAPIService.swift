@@ -20,6 +20,12 @@ class ClaudeAPIService: APIServiceProtocol {
 
     // MARK: - Initialization
 
+    /// One instance for SwiftUI views. A view struct is re-created on every
+    /// parent update, so a `ClaudeAPIService()` stored in one is freed during
+    /// layout; on macOS 15 that main-actor deinit aborts in the Swift runtime's
+    /// back-deployed task-local cleanup. Views share this one and never free it.
+    static let forViews = ClaudeAPIService()
+
     init(sessionKeyPath: URL? = nil, sessionKeyValidator: SessionKeyValidator = SessionKeyValidator()) {
         // Default path: ~/.claude-session-key
         self.sessionKeyPath = sessionKeyPath ?? Constants.ClaudePaths.homeDirectory

@@ -42,7 +42,7 @@ struct SetupWizardView: View {
     @State private var isMigrating = false
     @State private var migrationMessage: String?
     @State private var setupMode: SetupMode = .chooseProvider
-    private let apiService = ClaudeAPIService()
+    private let apiService = ClaudeAPIService.forViews
 
     var body: some View {
         switch setupMode {

@@ -36,7 +36,7 @@ struct PersonalUsageView: View {
     @StateObject private var profileManager = ProfileManager.shared
     @State private var wizardState = WizardState()
     @State private var currentCredentials: ProfileCredentials?
-    private let apiService = ClaudeAPIService()
+    private let apiService = ClaudeAPIService.forViews
 
     var body: some View {
         ScrollView {
