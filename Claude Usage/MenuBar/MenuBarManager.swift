@@ -392,8 +392,8 @@ class MenuBarManager: NSObject, ObservableObject {
             updateMenuBarDisplay(with: profile.iconConfig)
         }
 
-        // 4. Recreate popover with new profile data
-        recreatePopover()
+        // 4. Close the popover; it shows the new profile's data when reopened
+        closePopoverForProfileSwitch()
 
         // 5. Trigger immediate refresh if any credentials are available, including
         // system Keychain CLI fallback used by ClaudeAPIService.
@@ -405,30 +405,13 @@ class MenuBarManager: NSObject, ObservableObject {
         }
     }
 
-    private func recreatePopover() {
-        // Close existing popover if open
+    private func closePopoverForProfileSwitch() {
+        // Only close the popover. Replacing the NSPopover here crashed on
+        // macOS 26 (main-thread stack overflow in popover layout). The next
+        // open builds fresh content for the new profile in togglePopover.
         if popover?.isShown == true {
             closePopover()
         }
-
-        // Recreate popover with fresh content
-        let newPopover = NSPopover()
-        newPopover.contentSize = Constants.WindowSizes.popoverSize
-        newPopover.behavior = .semitransient
-        // Disabled to avoid an infinite layout-recursion crash on macOS 26/27.
-        // The hosting controller's sizingOptions/preferredContentSize (PR #200)
-        // keep the popover sized to its content; with animation on, each animated
-        // resize re-triggers layout (updateAnimatedWindowSize -> setFrame -> layout)
-        // and never converges, overflowing the main-thread stack. Disabling only the
-        // animation breaks the loop while preserving content sizing/positioning.
-        // See Discussion #64.
-        newPopover.animates = false
-        newPopover.delegate = self
-        newPopover.contentViewController = createContentViewController()
-
-        self.popover = newPopover
-
-        LoggingService.shared.log("MenuBarManager: Popover recreated for profile switch")
     }
 
     private func updateMenuBarDisplay(with config: MenuBarIconConfiguration) {
