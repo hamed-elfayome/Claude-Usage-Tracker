@@ -548,24 +548,26 @@ struct SmartHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 ProfileSwitcherCompact(onManageProfiles: onManageProfiles)
 
-                // Status
-                Button(action: {
-                    if let url = URL(string: "https://status.claude.com") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }) {
-                    HStack(spacing: 4) {
-                        Circle()
-                            .fill(statusColor)
-                            .frame(width: 6, height: 6)
+                // Status (only for providers with a Statuspage endpoint)
+                if (clickedProfile ?? profileManager.activeProfile)?.provider.descriptor.statusPageURL != nil {
+                    Button(action: {
+                        if let url = URL(string: "https://status.claude.com") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }) {
+                        HStack(spacing: 4) {
+                            Circle()
+                                .fill(statusColor)
+                                .frame(width: 6, height: 6)
 
-                        Text(status.description)
-                            .font(.system(size: 9, weight: .medium))
-                            .foregroundColor(.secondary)
+                            Text(status.description)
+                                .font(.system(size: 9, weight: .medium))
+                                .foregroundColor(.secondary)
+                        }
                     }
+                    .buttonStyle(.plain)
+                    .help("Click to open status.claude.com")
                 }
-                .buttonStyle(.plain)
-                .help("Click to open status.claude.com")
             }
 
             Spacer()
@@ -934,59 +936,80 @@ struct SmartUsageDashboard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // Primary: Session Usage (absent on plans without a 5-hour window, e.g. Ultra)
-            if usage.hasSessionLimit {
-                UsageRow(
-                    title: (showRemainingPercentage ? "menubar.session_remaining" : "menubar.session_usage").localized,
-                    subtitle: "menubar.5_hour_window".localized,
-                    usedPercentage: usage.effectiveSessionPercentage,
-                    showRemaining: showRemainingPercentage,
-                    resetTime: usage.sessionResetTime,
-                    periodDuration: Constants.sessionWindow,
-                    showTimeMarker: showTimeMarker,
-                    showPaceMarker: showPaceMarker,
-                    usePaceColoring: usePaceColoring,
-                    timeDisplay: timeDisplay
-                )
-            }
+            if capabilities.multiPoolBuckets,
+               let buckets = usage.usageBuckets,
+               !buckets.isEmpty {
+                ForEach(buckets) { bucket in
+                    UsageRow(
+                        title: bucket.groupName,
+                        tag: bucket.windowKind == .weekly ? "menubar.weekly".localized : bucket.windowLabel,
+                        subtitle: nil,
+                        usedPercentage: bucket.usedPercentage,
+                        showRemaining: showRemainingPercentage,
+                        resetTime: bucket.resetTime,
+                        periodDuration: bucketPeriodDuration(for: bucket.windowKind),
+                        showTimeMarker: showTimeMarker,
+                        showPaceMarker: showPaceMarker,
+                        usePaceColoring: usePaceColoring,
+                        excludeWeekends: bucket.windowKind == .weekly ? excludeWeekendsFromWeeklyPace : false,
+                        timeDisplay: timeDisplay
+                    )
+                }
+            } else {
+                // Primary: Session Usage (absent on plans without a 5-hour window, e.g. Ultra)
+                if usage.hasSessionLimit {
+                    UsageRow(
+                        title: (showRemainingPercentage ? "menubar.session_remaining" : "menubar.session_usage").localized,
+                        subtitle: "menubar.5_hour_window".localized,
+                        usedPercentage: usage.effectiveSessionPercentage,
+                        showRemaining: showRemainingPercentage,
+                        resetTime: usage.sessionResetTime,
+                        periodDuration: Constants.sessionWindow,
+                        showTimeMarker: showTimeMarker,
+                        showPaceMarker: showPaceMarker,
+                        usePaceColoring: usePaceColoring,
+                        timeDisplay: timeDisplay
+                    )
+                }
 
-            if usage.designWeeklyTokensUsed > 0 {
-                UsageRow(
-                    title: "menubar.design_usage".localized,
-                    tag: "menubar.weekly".localized,
-                    subtitle: nil,
-                    usedPercentage: usage.designWeeklyPercentage,
-                    showRemaining: showRemainingPercentage,
-                    resetTime: usage.designWeeklyResetTime,
-                    periodDuration: nil,
-                    timeDisplay: timeDisplay
-                )
-            }
+                if usage.designWeeklyTokensUsed > 0 {
+                    UsageRow(
+                        title: "menubar.design_usage".localized,
+                        tag: "menubar.weekly".localized,
+                        subtitle: nil,
+                        usedPercentage: usage.designWeeklyPercentage,
+                        showRemaining: showRemainingPercentage,
+                        resetTime: usage.designWeeklyResetTime,
+                        periodDuration: nil,
+                        timeDisplay: timeDisplay
+                    )
+                }
 
-            // All Models (Weekly). Absent when the plan reports no limits at all,
-            // as the free plan does (#312); a 0% bar there would look like a reading.
-            if usage.hasWeeklyLimit {
-                UsageRow(
-                    title: "menubar.all_models".localized,
-                    tag: "menubar.weekly".localized,
-                    subtitle: nil,
-                    usedPercentage: usage.weeklyPercentage,
-                    showRemaining: showRemainingPercentage,
-                    resetTime: usage.weeklyResetTime,
-                    periodDuration: Constants.weeklyWindow,
-                    showTimeMarker: showTimeMarker,
-                    showPaceMarker: showPaceMarker,
-                    usePaceColoring: usePaceColoring,
-                    excludeWeekends: excludeWeekendsFromWeeklyPace,
-                    timeDisplay: timeDisplay
-                )
-            } else if !usage.hasSessionLimit {
-                Text("popover.no_limits_reported".localized)
-                    .font(.system(size: 11))
-                    .foregroundColor(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
+                // All Models (Weekly). Absent when the plan reports no limits at all,
+                // as the free plan does (#312); a 0% bar there would look like a reading.
+                if usage.hasWeeklyLimit {
+                    UsageRow(
+                        title: "menubar.all_models".localized,
+                        tag: "menubar.weekly".localized,
+                        subtitle: nil,
+                        usedPercentage: usage.weeklyPercentage,
+                        showRemaining: showRemainingPercentage,
+                        resetTime: usage.weeklyResetTime,
+                        periodDuration: Constants.weeklyWindow,
+                        showTimeMarker: showTimeMarker,
+                        showPaceMarker: showPaceMarker,
+                        usePaceColoring: usePaceColoring,
+                        excludeWeekends: excludeWeekendsFromWeeklyPace,
+                        timeDisplay: timeDisplay
+                    )
+                } else if !usage.hasSessionLimit {
+                    Text("popover.no_limits_reported".localized)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                }
             }
 
             if usage.fableWeeklyTokensUsed > 0 {
@@ -1104,6 +1127,14 @@ struct SmartUsageDashboard: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)
+    }
+
+    private func bucketPeriodDuration(for kind: UsageBucket.WindowKind) -> TimeInterval? {
+        switch kind {
+        case .session: return Constants.sessionWindow
+        case .weekly: return Constants.weeklyWindow
+        case .other: return nil
+        }
     }
 }
 

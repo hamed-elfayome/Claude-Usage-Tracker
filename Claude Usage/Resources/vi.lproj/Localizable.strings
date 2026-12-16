@@ -1155,3 +1155,37 @@
 "keep_awake.consent_confirm" = "Thêm hook và bật";
 "keep_awake.problem_hooks" = "Chế độ tự động không thấy Claude Code: thiếu hook trong ~/.claude/settings.json. Tắt rồi bật lại chế độ tự động để cài lại.";
 "keep_awake.problem_listener" = "Chế độ tự động không thấy Claude Code: cổng của trình lắng nghe cục bộ đang được ứng dụng khác hoặc một bản Claude Usage khác sử dụng.";
+
+/* Multi-Provider / Antigravity */
+"section.antigravity_account_title" = "Antigravity CLI";
+"section.antigravity_account_desc" = "Connect your Google Antigravity CLI";
+"antigravity.title" = "Antigravity CLI";
+"antigravity.subtitle" = "Track your Antigravity usage limits via the local agy CLI";
+"antigravity.connected" = "Connected";
+"antigravity.not_connected" = "Not connected";
+"antigravity.source_cli" = "Reading silently via agy usage (0 tokens)";
+"antigravity.test_connection" = "Test Connection";
+"antigravity.cli_detection_title" = "Antigravity CLI (agy)";
+"antigravity.cli_detection_subtitle" = "Quota is read locally using the signed-in agy CLI";
+"antigravity.cli_detected" = "Antigravity CLI detected";
+"antigravity.cli_version" = "Version %@";
+"antigravity.live_read_note" = "Usage is fetched silently from your local agy login without starting a conversation or spending tokens.";
+"antigravity.cli_not_detected" = "Antigravity CLI not detected";
+"antigravity.cli_not_detected_hint" = "Install the Antigravity CLI (`agy`) and sign in before tracking usage.";
+"antigravity.rescan" = "Rescan";
+"antigravity.test_success" = "Connected (%d pools)";
+"setup.choose_provider.antigravity_hint" = "Google Antigravity CLI usage limits";
+"setup.antigravity_detected.title" = "Antigravity CLI Detected";
+"setup.antigravity_detected.description" = "Your local `agy` CLI was found. Start tracking your Antigravity limits right away.";
+"setup.antigravity_not_detected.title" = "Connect Antigravity";
+"setup.antigravity_not_detected.description" = "No `agy` CLI was found on this Mac. Install Antigravity CLI, sign in, and rescan.";
+"error.antigravity_cli_not_found" = "Antigravity CLI (`agy`) not found";
+"error.antigravity_cli_not_found.suggestion" = "Install the Antigravity CLI and ensure `agy` is available on your Mac";
+"error.antigravity_unsupported_version" = "Antigravity CLI %@ is too old";
+"error.antigravity_unsupported_version.suggestion" = "Update `agy` to version 1.1.11 or newer";
+"error.antigravity_auth_required" = "Antigravity sign-in required";
+"error.antigravity_auth_required.suggestion" = "Run `agy` in your terminal to sign in";
+"error.antigravity_model_turn" = "Antigravity CLI tried to run a model turn";
+"error.antigravity_model_turn.suggestion" = "Update `agy` to the latest version";
+"error.antigravity_invalid_response" = "Unexpected response from Antigravity CLI";
+"error.antigravity_server_error" = "Antigravity usage query returned an error";

@@ -32,7 +32,8 @@ enum ProviderRegistry {
                 autoStartSession: true,
                 overageChecks: true,
                 personalSpend: true,
-                credits: false
+                credits: false,
+                multiPoolBuckets: false
             ),
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
             primaryWindowLabelKey: "usage.window.session",
@@ -52,9 +53,31 @@ enum ProviderRegistry {
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
-                credits: true
+                credits: true,
+                multiPoolBuckets: false
             ),
             credentialSections: [.codexAccount],
+            primaryWindowLabelKey: "usage.window.session",
+            secondaryWindowLabelKey: "usage.window.weekly"
+        ),
+        .antigravity: ProviderDescriptor(
+            id: .antigravity,
+            displayName: "Antigravity",
+            logoAssetName: "ProviderLogoAntigravity",
+            logoSystemSymbolFallback: "sparkles",
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                multiPoolBuckets: true
+            ),
+            credentialSections: [.antigravityAccount],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly"
         ),
@@ -75,6 +98,8 @@ enum ProviderRegistry {
             return AnthropicUsageProvider.shared
         case .codex:
             return CodexUsageProvider.shared
+        case .antigravity:
+            return AntigravityUsageProvider.shared
         }
     }
 }

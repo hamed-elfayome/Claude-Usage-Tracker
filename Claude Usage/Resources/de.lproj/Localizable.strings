@@ -1157,3 +1157,37 @@
 "keep_awake.consent_confirm" = "Hooks hinzufügen und einschalten";
 "keep_awake.problem_hooks" = "Der Automatikmodus sieht Claude Code nicht: Die Hooks fehlen in ~/.claude/settings.json. Schalte den Automatikmodus aus und wieder ein, um sie neu zu installieren.";
 "keep_awake.problem_listener" = "Der Automatikmodus sieht Claude Code nicht: Der Port des lokalen Listeners wird von einer anderen App oder einer weiteren Kopie von Claude Usage belegt.";
+
+/* Multi-Provider / Antigravity */
+"section.antigravity_account_title" = "Antigravity-CLI";
+"section.antigravity_account_desc" = "Verbinde deine Google-Antigravity-CLI";
+"antigravity.title" = "Antigravity-CLI";
+"antigravity.subtitle" = "Verfolge deine Antigravity-Nutzungslimits über die lokale agy-CLI";
+"antigravity.connected" = "Verbunden";
+"antigravity.not_connected" = "Nicht verbunden";
+"antigravity.source_cli" = "Wird still über agy usage gelesen (0 Tokens)";
+"antigravity.test_connection" = "Verbindung testen";
+"antigravity.cli_detection_title" = "Antigravity-CLI (agy)";
+"antigravity.cli_detection_subtitle" = "Kontingente werden lokal über die angemeldete agy-CLI gelesen";
+"antigravity.cli_detected" = "Antigravity-CLI erkannt";
+"antigravity.cli_version" = "Version %@";
+"antigravity.live_read_note" = "Die Nutzung wird still über deine lokale agy-Anmeldung abgerufen, ohne eine Unterhaltung zu starten oder Tokens zu verbrauchen.";
+"antigravity.cli_not_detected" = "Antigravity-CLI nicht erkannt";
+"antigravity.cli_not_detected_hint" = "Installiere die Antigravity-CLI (`agy`) und melde dich an, um die Nutzung zu verfolgen.";
+"antigravity.rescan" = "Erneut suchen";
+"antigravity.test_success" = "Verbunden (%d Kontingente)";
+"setup.choose_provider.antigravity_hint" = "Nutzungslimits der Google-Antigravity-CLI";
+"setup.antigravity_detected.title" = "Antigravity-CLI erkannt";
+"setup.antigravity_detected.description" = "Deine lokale `agy`-CLI wurde gefunden. Starte sofort mit der Überwachung deiner Antigravity-Limits.";
+"setup.antigravity_not_detected.title" = "Antigravity verbinden";
+"setup.antigravity_not_detected.description" = "Auf diesem Mac wurde keine `agy`-CLI gefunden. Installiere die Antigravity-CLI, melde dich an und suche erneut.";
+"error.antigravity_cli_not_found" = "Antigravity-CLI (`agy`) nicht gefunden";
+"error.antigravity_cli_not_found.suggestion" = "Installiere die Antigravity-CLI und stelle sicher, dass `agy` auf diesem Mac verfügbar ist";
+"error.antigravity_unsupported_version" = "Antigravity-CLI %@ ist zu alt";
+"error.antigravity_unsupported_version.suggestion" = "Aktualisiere `agy` auf Version 1.1.11 oder neuer";
+"error.antigravity_auth_required" = "Antigravity-Anmeldung erforderlich";
+"error.antigravity_auth_required.suggestion" = "Führe `agy` im Terminal aus, um dich anzumelden";
+"error.antigravity_model_turn" = "Antigravity-CLI hat versucht, eine Modellantwort auszuführen";
+"error.antigravity_model_turn.suggestion" = "Aktualisiere `agy` auf die neueste Version";
+"error.antigravity_invalid_response" = "Unerwartete Antwort der Antigravity-CLI";
+"error.antigravity_server_error" = "Antigravity-Nutzungsabfrage hat einen Fehler gemeldet";
