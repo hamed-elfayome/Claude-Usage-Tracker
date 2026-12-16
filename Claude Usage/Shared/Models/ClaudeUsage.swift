@@ -15,6 +15,13 @@ struct UsageBucket: Codable, Equatable, Identifiable {
     let windowKind: WindowKind
     let usedPercentage: Double
     let resetTime: Date?
+
+    /// True when this bucket represents third-party partner models (e.g. Antigravity's Claude/GPT pool).
+    var isThirdPartyPool: Bool {
+        let lowerId = id.lowercased()
+        let lowerGroup = groupName.lowercased()
+        return lowerId.hasPrefix("3p-") || lowerGroup.contains("claude") || lowerGroup.contains("gpt")
+    }
 }
 
 /// Main data model representing Claude Code usage statistics

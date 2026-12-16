@@ -15,6 +15,6 @@ final class AntigravityUsageProvider: UsageProviderService {
     }
 
     func fetchUsage(for profile: Profile) async throws -> ClaudeUsage {
-        try await cliService.fetchUsage()
+        try await cliService.fetchUsage(includeThirdParty: profile.showAntigravityThirdPartyModels)
     }
 }

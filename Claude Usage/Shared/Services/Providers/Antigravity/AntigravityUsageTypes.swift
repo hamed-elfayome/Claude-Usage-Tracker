@@ -176,9 +176,10 @@ struct AntigravityUsageReading: Equatable {
     /// The top-level session/weekly fields track the most constrained bucket in each
     /// window so the menu bar icon, widgets, history, and notifications reflect the
     /// tightest limit, while `usageBuckets` preserves all pools for the popover.
-    func toClaudeUsage(now: Date = Date()) -> ClaudeUsage {
-        let sessionBuckets = buckets.filter { $0.windowKind == .session }
-        let weeklyBuckets = buckets.filter { $0.windowKind == .weekly }
+    func toClaudeUsage(now: Date = Date(), includeThirdParty: Bool = true) -> ClaudeUsage {
+        let activeBuckets = includeThirdParty ? buckets : buckets.filter { !$0.isThirdPartyPool }
+        let sessionBuckets = activeBuckets.filter { $0.windowKind == .session }
+        let weeklyBuckets = activeBuckets.filter { $0.windowKind == .weekly }
 
         let primarySession = mostConstrainedBucket(in: sessionBuckets)
         let primaryWeekly = mostConstrainedBucket(in: weeklyBuckets)
@@ -215,7 +216,7 @@ struct AntigravityUsageReading: Equatable {
             planType: nil,
             creditsBalance: nil,
             creditsUnlimited: nil,
-            usageBuckets: buckets,
+            usageBuckets: activeBuckets,
             lastUpdated: now,
             userTimezone: .current
         )

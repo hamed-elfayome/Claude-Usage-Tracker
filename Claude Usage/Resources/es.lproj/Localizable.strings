@@ -1172,3 +1172,7 @@
 "error.antigravity_model_turn.suggestion" = "Update `agy` to the latest version";
 "error.antigravity_invalid_response" = "Unexpected response from Antigravity CLI";
 "error.antigravity_server_error" = "Antigravity usage query returned an error";
+"antigravity.display_options_title" = "Display Options";
+"antigravity.display_options_subtitle" = "Choose which quota pools are shown for this profile";
+"antigravity.show_third_party_title" = "Show Claude/GPT quotas";
+"antigravity.show_third_party_desc" = "Include third-party partner models (Claude/GPT) alongside Gemini in the popover and menu bar";

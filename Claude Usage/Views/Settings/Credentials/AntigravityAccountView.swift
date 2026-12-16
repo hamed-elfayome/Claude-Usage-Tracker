@@ -34,6 +34,7 @@ struct AntigravityAccountView: View {
                 if let profile = profileManager.activeProfile {
                     statusCard(for: profile)
                     detectionCard
+                    displayOptionsCard(for: profile)
                 }
             }
             .padding()
@@ -159,6 +160,35 @@ struct AntigravityAccountView: View {
                     }
                 }
             }
+        }
+    }
+
+    // MARK: - Display Options
+
+    private func displayOptionsCard(for profile: Profile) -> some View {
+        SettingsSectionCard(
+            title: "antigravity.display_options_title".localized,
+            subtitle: "antigravity.display_options_subtitle".localized
+        ) {
+            Toggle(isOn: Binding(
+                get: { profile.showAntigravityThirdPartyModels },
+                set: { newValue in
+                    var updated = profile
+                    updated.showAntigravityThirdPartyModels = newValue
+                    profileManager.updateProfile(updated)
+                    NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                }
+            )) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("antigravity.show_third_party_title".localized)
+                        .font(DesignTokens.Typography.body)
+                    Text("antigravity.show_third_party_desc".localized)
+                        .font(DesignTokens.Typography.caption)
+                        .foregroundColor(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .toggleStyle(.switch)
         }
     }
 

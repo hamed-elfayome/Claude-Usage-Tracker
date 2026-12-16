@@ -153,9 +153,34 @@ final class AntigravityProviderTests: XCTestCase {
     }
 
     func testAntigravityProviderRoundTripsOnProfile() throws {
-        let original = Profile(name: "Antigravity", provider: .antigravity)
+        let original = Profile(name: "Antigravity", provider: .antigravity, showAntigravityThirdPartyModels: false)
         let data = try JSONEncoder().encode(original)
         let decoded = try JSONDecoder().decode(Profile.self, from: data)
         XCTAssertEqual(decoded.provider, .antigravity)
+        XCTAssertFalse(decoded.showAntigravityThirdPartyModels)
+
+        // Legacy profile JSON without showAntigravityThirdPartyModels defaults to true
+        var dict = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        dict.removeValue(forKey: "showAntigravityThirdPartyModels")
+        let legacyData = try JSONSerialization.data(withJSONObject: dict)
+        let legacyDecoded = try JSONDecoder().decode(Profile.self, from: legacyData)
+        XCTAssertTrue(legacyDecoded.showAntigravityThirdPartyModels)
+    }
+
+    func testToClaudeUsageExcludesThirdPartyWhenDisabled() throws {
+        let reading = AntigravityUsageReading(
+            buckets: [
+                UsageBucket(id: "gemini-5h", groupName: "Gemini", windowLabel: "5h", windowKind: .session, usedPercentage: 10, resetTime: nil),
+                UsageBucket(id: "gemini-weekly", groupName: "Gemini", windowLabel: "Weekly", windowKind: .weekly, usedPercentage: 20, resetTime: nil),
+                UsageBucket(id: "3p-5h", groupName: "Claude/GPT", windowLabel: "5h", windowKind: .session, usedPercentage: 85, resetTime: nil),
+                UsageBucket(id: "3p-weekly", groupName: "Claude/GPT", windowLabel: "Weekly", windowKind: .weekly, usedPercentage: 90, resetTime: nil)
+            ],
+            description: nil
+        )
+
+        let filtered = reading.toClaudeUsage(includeThirdParty: false)
+        XCTAssertEqual(filtered.usageBuckets?.map(\.id), ["gemini-5h", "gemini-weekly"])
+        XCTAssertEqual(filtered.sessionPercentage, 10)
+        XCTAssertEqual(filtered.weeklyPercentage, 20)
     }
 }

@@ -59,7 +59,7 @@ final class AntigravityCLIService {
 
     // MARK: - Usage Fetch
 
-    func fetchUsage() async throws -> ClaudeUsage {
+    func fetchUsage(includeThirdParty: Bool = true) async throws -> ClaudeUsage {
         guard let executablePath = resolveExecutablePath() else {
             throw AppError(
                 code: .providerCredentialsNotFound,
@@ -81,7 +81,7 @@ final class AntigravityCLIService {
 
         // Try parsing stdout even on non-zero exit so structured JSON errors surface cleanly.
         if let reading = try? AntigravityUsageParser.parseStdout(result.stdout) {
-            return reading.toClaudeUsage()
+            return reading.toClaudeUsage(includeThirdParty: includeThirdParty)
         }
 
         if result.timedOut {
@@ -100,7 +100,7 @@ final class AntigravityCLIService {
 
         // Re-run parser to throw the most specific error from stdout (e.g. model turn or ERROR envelope).
         let reading = try AntigravityUsageParser.parseStdout(result.stdout)
-        return reading.toClaudeUsage()
+        return reading.toClaudeUsage(includeThirdParty: includeThirdParty)
     }
 
     // MARK: - Version Resolution

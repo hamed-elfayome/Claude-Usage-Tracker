@@ -1191,3 +1191,7 @@
 "error.antigravity_model_turn.suggestion" = "Aktualisiere `agy` auf die neueste Version";
 "error.antigravity_invalid_response" = "Unerwartete Antwort der Antigravity-CLI";
 "error.antigravity_server_error" = "Antigravity-Nutzungsabfrage hat einen Fehler gemeldet";
+"antigravity.display_options_title" = "Anzeigeoptionen";
+"antigravity.display_options_subtitle" = "Wähle aus, welche Kontingente für dieses Profil angezeigt werden";
+"antigravity.show_third_party_title" = "Claude/GPT-Kontingente anzeigen";
+"antigravity.show_third_party_desc" = "Drittanbieter-Modelle (Claude/GPT) zusätzlich zu Gemini im Popover und in der Menüleiste einblenden";

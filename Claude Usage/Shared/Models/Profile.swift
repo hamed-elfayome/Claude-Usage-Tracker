@@ -78,6 +78,8 @@ struct Profile: Codable, Identifiable, Equatable {
 
     // MARK: - Display Configuration
     var isSelectedForDisplay: Bool  // For multi-profile menu bar mode
+    /// Whether Antigravity profiles include the third-party (Claude/GPT) quota pool.
+    var showAntigravityThirdPartyModels: Bool = true
 
     // MARK: - Metadata
     var createdAt: Date
@@ -108,6 +110,7 @@ struct Profile: Codable, Identifiable, Equatable {
         monthlySpendLimitCents: Double? = nil,
         notificationSettings: NotificationSettings = NotificationSettings(),
         isSelectedForDisplay: Bool = true,
+        showAntigravityThirdPartyModels: Bool = true,
         createdAt: Date = Date(),
         lastUsedAt: Date = Date()
     ) {
@@ -135,6 +138,7 @@ struct Profile: Codable, Identifiable, Equatable {
         self.monthlySpendLimitCents = monthlySpendLimitCents
         self.notificationSettings = notificationSettings
         self.isSelectedForDisplay = isSelectedForDisplay
+        self.showAntigravityThirdPartyModels = showAntigravityThirdPartyModels
         self.createdAt = createdAt
         self.lastUsedAt = lastUsedAt
     }
@@ -163,6 +167,7 @@ struct Profile: Codable, Identifiable, Equatable {
         case monthlySpendLimitCents
         case notificationSettings
         case isSelectedForDisplay
+        case showAntigravityThirdPartyModels
         case createdAt, lastUsedAt
     }
 
@@ -200,6 +205,7 @@ struct Profile: Codable, Identifiable, Equatable {
         monthlySpendLimitCents = try c.decodeIfPresent(Double.self, forKey: .monthlySpendLimitCents)
         notificationSettings = try c.decodeIfPresent(NotificationSettings.self, forKey: .notificationSettings) ?? NotificationSettings()
         isSelectedForDisplay = try c.decodeIfPresent(Bool.self, forKey: .isSelectedForDisplay) ?? true
+        showAntigravityThirdPartyModels = try c.decodeIfPresent(Bool.self, forKey: .showAntigravityThirdPartyModels) ?? true
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         lastUsedAt = try c.decodeIfPresent(Date.self, forKey: .lastUsedAt) ?? Date()
     }
@@ -234,6 +240,7 @@ struct Profile: Codable, Identifiable, Equatable {
         try c.encodeIfPresent(monthlySpendLimitCents, forKey: .monthlySpendLimitCents)
         try c.encode(notificationSettings, forKey: .notificationSettings)
         try c.encode(isSelectedForDisplay, forKey: .isSelectedForDisplay)
+        try c.encode(showAntigravityThirdPartyModels, forKey: .showAntigravityThirdPartyModels)
         try c.encode(createdAt, forKey: .createdAt)
         try c.encode(lastUsedAt, forKey: .lastUsedAt)
     }

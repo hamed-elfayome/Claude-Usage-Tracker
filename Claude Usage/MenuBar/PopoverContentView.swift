@@ -157,6 +157,13 @@ struct PopoverContentView: View {
         return viewingProfile?.monthlySpendLimitCents
     }
 
+    private var displayShowThirdPartyBuckets: Bool {
+        let viewingProfile = manager.clickedProfileId.flatMap { id in
+            profileManager.profiles.first(where: { $0.id == id })
+        } ?? profileManager.activeProfile
+        return viewingProfile?.showAntigravityThirdPartyModels ?? true
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header
@@ -267,7 +274,8 @@ struct PopoverContentView: View {
                 usage: displayUsage,
                 apiUsage: displayAPIUsage,
                 provider: displayProvider,
-                monthlySpendLimitCents: displayMonthlySpendLimitCents
+                monthlySpendLimitCents: displayMonthlySpendLimitCents,
+                showThirdPartyBuckets: displayShowThirdPartyBuckets
             )
 
             // Contextual Insights
@@ -921,6 +929,7 @@ struct SmartUsageDashboard: View {
     let apiUsage: APIUsage?
     var provider: Provider = .anthropic
     var monthlySpendLimitCents: Double? = nil
+    var showThirdPartyBuckets: Bool = true
     @StateObject private var profileManager = ProfileManager.shared
     private var capabilities: ProviderCapabilities {
         provider.descriptor.capabilities
@@ -968,8 +977,9 @@ struct SmartUsageDashboard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if capabilities.multiPoolBuckets,
-               let buckets = usage.usageBuckets,
-               !buckets.isEmpty {
+               let rawBuckets = usage.usageBuckets,
+               !rawBuckets.isEmpty {
+                let buckets = showThirdPartyBuckets ? rawBuckets : rawBuckets.filter { !$0.isThirdPartyPool }
                 ForEach(buckets) { bucket in
                     UsageRow(
                         title: bucket.groupName,
