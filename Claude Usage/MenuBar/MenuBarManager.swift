@@ -423,11 +423,14 @@ class MenuBarManager: NSObject, ObservableObject {
             closePopover()
         }
 
-        let vc = createContentViewController()
         if useFloatingPanel {
-            let panel = makePopoverPanel(with: vc)
-            self.popoverPanel = panel
+            if let panel = popoverPanel {
+                panel.contentView = NSView(frame: .zero)
+            } else {
+                self.popoverPanel = makePopoverPanel()
+            }
         } else {
+            let vc = createContentViewController()
             // Recreate popover with fresh content
             let newPopover = NSPopover()
             newPopover.behavior = .semitransient
@@ -496,12 +499,12 @@ class MenuBarManager: NSObject, ObservableObject {
     }
 
     private func setupPopover() {
-        let vc = createContentViewController()
         if useFloatingPanel {
-            self.popoverPanel = makePopoverPanel(with: vc)
+            self.popoverPanel = makePopoverPanel()
             return
         }
 
+        let vc = createContentViewController()
         let popover = NSPopover()
         popover.behavior = .semitransient  // Changed to allow detaching
         // Disabled to avoid an infinite layout-recursion crash on macOS 26/27.
@@ -513,9 +516,9 @@ class MenuBarManager: NSObject, ObservableObject {
         self.popover = popover
     }
 
-    private func makePopoverPanel(with contentViewController: NSViewController) -> PopoverPanel {
+    private func makePopoverPanel() -> PopoverPanel {
         let panel = PopoverPanel(
-            contentRect: NSRect(origin: .zero, size: contentViewController.preferredContentSize),
+            contentRect: NSRect(origin: .zero, size: NSSize(width: 280, height: 260)),
             styleMask: [.borderless, .nonactivatingPanel],
             backing: .buffered,
             defer: false
@@ -528,15 +531,45 @@ class MenuBarManager: NSObject, ObservableObject {
         panel.isReleasedWhenClosed = false
         panel.level = .statusBar
         panel.enableDisplayOnFullScreenSpaces()
-        panel.contentViewController = contentViewController
-        applyRoundedMask(to: panel)
+        panel.contentView = NSView(frame: .zero)
         return panel
     }
 
-    private func applyRoundedMask(to panel: NSPanel) {
-        panel.contentView?.wantsLayer = true
-        panel.contentView?.layer?.cornerRadius = 12
-        panel.contentView?.layer?.masksToBounds = true
+    /// Hosts `PopoverContentView` inside a plain `NSView` container so `NSHostingView`
+    /// is never the window's direct `contentView`, preventing macOS 27.3's
+    /// `NSHostingView.windowDidLayout() -> updateAnimatedWindowSize` recursion.
+    private func makePopoverContentContainer() -> (container: NSView, initialSize: NSSize) {
+        let contentView = PopoverContentView(
+            manager: self,
+            onRefresh: { [weak self] in
+                self?.refreshUsage()
+            },
+            onPreferences: { [weak self] in
+                self?.closePopoverOrWindow()
+                self?.preferencesClicked()
+            },
+            onContentHeightChange: { [weak self] height in
+                self?.updatePopoverHeight(height)
+            }
+        )
+
+        let hostingView = NSHostingView(rootView: contentView)
+        hostingView.sizingOptions = []
+        hostingView.layoutSubtreeIfNeeded()
+        let fittingHeight = hostingView.fittingSize.height
+        let initialSize = NSSize(
+            width: 280,
+            height: fittingHeight > 40 ? ceil(fittingHeight) : 260
+        )
+
+        let container = NSView(frame: NSRect(origin: .zero, size: initialSize))
+        container.wantsLayer = true
+        container.layer?.cornerRadius = 12
+        container.layer?.masksToBounds = true
+        hostingView.frame = container.bounds
+        hostingView.autoresizingMask = [.width, .height]
+        container.addSubview(hostingView)
+        return (container, initialSize)
     }
 
     private func positionPanel(_ panel: NSPanel, relativeTo button: NSStatusBarButton, size: NSSize) {
@@ -594,7 +627,7 @@ class MenuBarManager: NSObject, ObservableObject {
             guard let self else { return }
             let newSize = NSSize(width: 280, height: targetHeight)
             if self.useFloatingPanel {
-                guard let panel = self.popoverPanel else { return }
+                guard let panel = self.popoverPanel, panel.isVisible else { return }
                 guard abs(panel.frame.height - targetHeight) > 1 else { return }
                 let topY = panel.frame.maxY
                 panel.setFrame(
@@ -602,7 +635,6 @@ class MenuBarManager: NSObject, ObservableObject {
                     display: true,
                     animate: false
                 )
-                panel.contentViewController?.preferredContentSize = newSize
             } else {
                 guard let popover = self.popover else { return }
                 guard abs(popover.contentSize.height - targetHeight) > 1 else { return }
@@ -668,7 +700,7 @@ class MenuBarManager: NSObject, ObservableObject {
             if let existing = popoverPanel {
                 panel = existing
             } else {
-                let created = makePopoverPanel(with: createContentViewController())
+                let created = makePopoverPanel()
                 self.popoverPanel = created
                 panel = created
             }
@@ -679,10 +711,9 @@ class MenuBarManager: NSObject, ObservableObject {
                 } else {
                     panel.orderOut(nil)
                     stopMonitoringForOutsideClicks()
-                    let vc = createContentViewController()
-                    panel.contentViewController = vc
-                    applyRoundedMask(to: panel)
-                    positionPanel(panel, relativeTo: button, size: vc.preferredContentSize)
+                    let (container, initialSize) = makePopoverContentContainer()
+                    panel.contentView = container
+                    positionPanel(panel, relativeTo: button, size: initialSize)
                     panel.makeKeyAndOrderFront(nil)
                     panel.makeFirstResponder(nil)
                     currentPopoverButton = button
@@ -694,10 +725,9 @@ class MenuBarManager: NSObject, ObservableObject {
                     return
                 }
                 stopMonitoringForOutsideClicks()
-                let vc = createContentViewController()
-                panel.contentViewController = vc
-                applyRoundedMask(to: panel)
-                positionPanel(panel, relativeTo: button, size: vc.preferredContentSize)
+                let (container, initialSize) = makePopoverContentContainer()
+                panel.contentView = container
+                positionPanel(panel, relativeTo: button, size: initialSize)
                 panel.makeKeyAndOrderFront(nil)
                 panel.makeFirstResponder(nil)
                 currentPopoverButton = button
@@ -807,6 +837,7 @@ class MenuBarManager: NSObject, ObservableObject {
     private func closePopover() {
         if useFloatingPanel {
             popoverPanel?.orderOut(nil)
+            popoverPanel?.contentView = NSView(frame: .zero)
         } else {
             popover?.performClose(nil)
         }
