@@ -289,6 +289,11 @@ struct PopoverContentView: View {
             onContentHeightChange?(height)
         }
         .background(VisualEffectBackground())
+        .clipShape(RoundedRectangle(cornerRadius: OpaqueBackground.isRequired ? 12 : 0))
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color.primary.opacity(OpaqueBackground.isRequired ? 0.12 : 0), lineWidth: 1)
+        )
         .opacity(appeared ? 1 : 0)
         .scaleEffect(appeared ? 1 : 0.96, anchor: .top)
         .onAppear {

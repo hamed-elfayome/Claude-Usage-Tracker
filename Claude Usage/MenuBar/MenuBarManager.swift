@@ -33,11 +33,23 @@ class MenuBarManager: NSObject, ObservableObject {
     // Track if a reset was just recorded to prevent duplicate periodic snapshots
     private var resetJustRecorded: [UUID: (session: Bool, weekly: Bool)] = [:]
 
-    // Popover for beautiful SwiftUI interface
-    private var popover: NSPopover?
+    // Popover for beautiful SwiftUI interface (macOS 13–15) and borderless
+    // floating panel fallback on macOS 26+ (avoids _NSPopoverWindow recursion crash).
+    private final class PopoverPanel: NSPanel {
+        override var canBecomeKey: Bool { true }
+        override var canBecomeMain: Bool { false }
+    }
 
-    // Event monitor for closing popover on outside click
+    private var popover: NSPopover?
+    private var popoverPanel: PopoverPanel?
+    private var useFloatingPanel: Bool { OpaqueBackground.isRequired }
+    private var isPopoverShown: Bool {
+        useFloatingPanel ? (popoverPanel?.isVisible == true) : (popover?.isShown == true)
+    }
+
+    // Event monitors for closing popover on outside click / Escape
     private var eventMonitor: Any?
+    private var localEventMonitor: Any?
 
     // Timestamp of the most recent popover close. Used to debounce the
     // status-item click that dismisses the popover: that same click also fires
@@ -407,21 +419,26 @@ class MenuBarManager: NSObject, ObservableObject {
 
     private func recreatePopover() {
         // Close existing popover if open
-        if popover?.isShown == true {
+        if isPopoverShown {
             closePopover()
         }
 
-        // Recreate popover with fresh content
-        let newPopover = NSPopover()
-        newPopover.behavior = .semitransient
-        // Disabled to avoid an infinite layout-recursion crash on macOS 26/27.
-        newPopover.animates = false
-        newPopover.delegate = self
         let vc = createContentViewController()
-        newPopover.contentViewController = vc
-        newPopover.contentSize = vc.preferredContentSize
+        if useFloatingPanel {
+            let panel = makePopoverPanel(with: vc)
+            self.popoverPanel = panel
+        } else {
+            // Recreate popover with fresh content
+            let newPopover = NSPopover()
+            newPopover.behavior = .semitransient
+            // Disabled to avoid an infinite layout-recursion crash on macOS 26/27.
+            newPopover.animates = false
+            newPopover.delegate = self
+            newPopover.contentViewController = vc
+            newPopover.contentSize = vc.preferredContentSize
 
-        self.popover = newPopover
+            self.popover = newPopover
+        }
 
         LoggingService.shared.log("MenuBarManager: Popover recreated for profile switch")
     }
@@ -479,16 +496,65 @@ class MenuBarManager: NSObject, ObservableObject {
     }
 
     private func setupPopover() {
+        let vc = createContentViewController()
+        if useFloatingPanel {
+            self.popoverPanel = makePopoverPanel(with: vc)
+            return
+        }
+
         let popover = NSPopover()
         popover.behavior = .semitransient  // Changed to allow detaching
         // Disabled to avoid an infinite layout-recursion crash on macOS 26/27.
         popover.animates = false
         popover.delegate = self
 
-        let vc = createContentViewController()
         popover.contentViewController = vc
         popover.contentSize = vc.preferredContentSize
         self.popover = popover
+    }
+
+    private func makePopoverPanel(with contentViewController: NSViewController) -> PopoverPanel {
+        let panel = PopoverPanel(
+            contentRect: NSRect(origin: .zero, size: contentViewController.preferredContentSize),
+            styleMask: [.borderless, .nonactivatingPanel],
+            backing: .buffered,
+            defer: false
+        )
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
+        panel.isMovable = false
+        panel.isRestorable = false
+        panel.isReleasedWhenClosed = false
+        panel.level = .statusBar
+        panel.enableDisplayOnFullScreenSpaces()
+        panel.contentViewController = contentViewController
+        applyRoundedMask(to: panel)
+        return panel
+    }
+
+    private func applyRoundedMask(to panel: NSPanel) {
+        panel.contentView?.wantsLayer = true
+        panel.contentView?.layer?.cornerRadius = 12
+        panel.contentView?.layer?.masksToBounds = true
+    }
+
+    private func positionPanel(_ panel: NSPanel, relativeTo button: NSStatusBarButton, size: NSSize) {
+        guard let buttonWindow = button.window else { return }
+        let buttonRectInWindow = button.convert(button.bounds, to: nil)
+        let buttonRectOnScreen = buttonWindow.convertToScreen(buttonRectInWindow)
+        let screenFrame = (buttonWindow.screen ?? NSScreen.main)?.visibleFrame ?? NSScreen.screens.first?.visibleFrame ?? .zero
+
+        let rawX = buttonRectOnScreen.midX - (size.width / 2)
+        let minX = screenFrame.minX + 8
+        let maxX = max(minX, screenFrame.maxX - size.width - 8)
+        let x = min(max(rawX, minX), maxX)
+
+        let rawY = buttonRectOnScreen.minY - size.height - 6
+        let minY = screenFrame.minY + 8
+        let y = max(rawY, minY)
+
+        panel.setFrame(NSRect(x: x, y: y, width: size.width, height: size.height), display: true)
     }
 
     private func createContentViewController() -> NSHostingController<PopoverContentView> {
@@ -525,13 +591,26 @@ class MenuBarManager: NSObject, ObservableObject {
         guard height.isFinite, height > 40 else { return }
         let targetHeight = ceil(height)
         DispatchQueue.main.async { [weak self] in
-            guard let self, let popover = self.popover else { return }
-            guard abs(popover.contentSize.height - targetHeight) > 1 else { return }
+            guard let self else { return }
             let newSize = NSSize(width: 280, height: targetHeight)
-            NSAnimationContext.runAnimationGroup { ctx in
-                ctx.duration = 0
-                popover.contentSize = newSize
-                popover.contentViewController?.preferredContentSize = newSize
+            if self.useFloatingPanel {
+                guard let panel = self.popoverPanel else { return }
+                guard abs(panel.frame.height - targetHeight) > 1 else { return }
+                let topY = panel.frame.maxY
+                panel.setFrame(
+                    NSRect(x: panel.frame.origin.x, y: topY - targetHeight, width: 280, height: targetHeight),
+                    display: true,
+                    animate: false
+                )
+                panel.contentViewController?.preferredContentSize = newSize
+            } else {
+                guard let popover = self.popover else { return }
+                guard abs(popover.contentSize.height - targetHeight) > 1 else { return }
+                NSAnimationContext.runAnimationGroup { ctx in
+                    ctx.duration = 0
+                    popover.contentSize = newSize
+                    popover.contentViewController?.preferredContentSize = newSize
+                }
             }
         }
     }
@@ -583,7 +662,50 @@ class MenuBarManager: NSObject, ObservableObject {
             return
         }
 
-        // Otherwise toggle the popover
+        // Otherwise toggle the popover / floating panel
+        if useFloatingPanel {
+            let panel: PopoverPanel
+            if let existing = popoverPanel {
+                panel = existing
+            } else {
+                let created = makePopoverPanel(with: createContentViewController())
+                self.popoverPanel = created
+                panel = created
+            }
+
+            if panel.isVisible {
+                if currentPopoverButton === button {
+                    closePopover()
+                } else {
+                    panel.orderOut(nil)
+                    stopMonitoringForOutsideClicks()
+                    let vc = createContentViewController()
+                    panel.contentViewController = vc
+                    applyRoundedMask(to: panel)
+                    positionPanel(panel, relativeTo: button, size: vc.preferredContentSize)
+                    panel.makeKeyAndOrderFront(nil)
+                    panel.makeFirstResponder(nil)
+                    currentPopoverButton = button
+                    startMonitoringForOutsideClicks()
+                }
+            } else {
+                if button === lastPopoverCloseButton,
+                   Date().timeIntervalSince(lastPopoverCloseDate) < 0.25 {
+                    return
+                }
+                stopMonitoringForOutsideClicks()
+                let vc = createContentViewController()
+                panel.contentViewController = vc
+                applyRoundedMask(to: panel)
+                positionPanel(panel, relativeTo: button, size: vc.preferredContentSize)
+                panel.makeKeyAndOrderFront(nil)
+                panel.makeFirstResponder(nil)
+                currentPopoverButton = button
+                startMonitoringForOutsideClicks()
+            }
+            return
+        }
+
         if let popover = popover {
             if popover.isShown {
                 // Check if clicking the same button or a different one
@@ -683,7 +805,11 @@ class MenuBarManager: NSObject, ObservableObject {
     }
 
     private func closePopover() {
-        popover?.performClose(nil)
+        if useFloatingPanel {
+            popoverPanel?.orderOut(nil)
+        } else {
+            popover?.performClose(nil)
+        }
         stopMonitoringForOutsideClicks()
         lastPopoverCloseButton = currentPopoverButton
         currentPopoverButton = nil
@@ -695,10 +821,29 @@ class MenuBarManager: NSObject, ObservableObject {
         // Stop monitoring if popover gets detached
         eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             guard let self = self,
-                  let popover = self.popover,
-                  popover.isShown,
+                  self.isPopoverShown,
                   self.detachedWindow == nil else { return }
             self.closePopover()
+        }
+
+        if useFloatingPanel {
+            localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .leftMouseDown, .rightMouseDown]) { [weak self] event in
+                guard let self, let panel = self.popoverPanel, panel.isVisible else {
+                    return event
+                }
+                if event.type == .keyDown && event.keyCode == 53 {
+                    self.closePopover()
+                    return nil
+                }
+                if event.type == .leftMouseDown || event.type == .rightMouseDown {
+                    let eventWindow = event.window
+                    let isMenuWindow = (eventWindow?.level.rawValue ?? 0) >= NSWindow.Level.popUpMenu.rawValue
+                    if eventWindow !== panel && eventWindow !== self.currentPopoverButton?.window && !isMenuWindow {
+                        self.closePopover()
+                    }
+                }
+                return event
+            }
         }
     }
 
@@ -707,6 +852,10 @@ class MenuBarManager: NSObject, ObservableObject {
             NSEvent.removeMonitor(monitor)
             eventMonitor = nil
         }
+        if let localMonitor = localEventMonitor {
+            NSEvent.removeMonitor(localMonitor)
+            localEventMonitor = nil
+        }
     }
 
     private func closePopoverOrWindow() {
@@ -714,7 +863,7 @@ class MenuBarManager: NSObject, ObservableObject {
             window.close()
             detachedWindow = nil
         } else {
-            popover?.performClose(nil)
+            closePopover()
         }
     }
 
