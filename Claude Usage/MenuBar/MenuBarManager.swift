@@ -413,18 +413,13 @@ class MenuBarManager: NSObject, ObservableObject {
 
         // Recreate popover with fresh content
         let newPopover = NSPopover()
-        newPopover.contentSize = Constants.WindowSizes.popoverSize
         newPopover.behavior = .semitransient
         // Disabled to avoid an infinite layout-recursion crash on macOS 26/27.
-        // The hosting controller's sizingOptions/preferredContentSize (PR #200)
-        // keep the popover sized to its content; with animation on, each animated
-        // resize re-triggers layout (updateAnimatedWindowSize -> setFrame -> layout)
-        // and never converges, overflowing the main-thread stack. Disabling only the
-        // animation breaks the loop while preserving content sizing/positioning.
-        // See Discussion #64.
         newPopover.animates = false
         newPopover.delegate = self
-        newPopover.contentViewController = createContentViewController()
+        let vc = createContentViewController()
+        newPopover.contentViewController = vc
+        newPopover.contentSize = vc.preferredContentSize
 
         self.popover = newPopover
 
@@ -485,19 +480,14 @@ class MenuBarManager: NSObject, ObservableObject {
 
     private func setupPopover() {
         let popover = NSPopover()
-        popover.contentSize = Constants.WindowSizes.popoverSize
         popover.behavior = .semitransient  // Changed to allow detaching
         // Disabled to avoid an infinite layout-recursion crash on macOS 26/27.
-        // The hosting controller's sizingOptions/preferredContentSize (PR #200)
-        // keep the popover sized to its content; with animation on, each animated
-        // resize re-triggers layout (updateAnimatedWindowSize -> setFrame -> layout)
-        // and never converges, overflowing the main-thread stack. Disabling only the
-        // animation breaks the loop while preserving content sizing/positioning.
-        // See Discussion #64.
         popover.animates = false
         popover.delegate = self
 
-        popover.contentViewController = createContentViewController()
+        let vc = createContentViewController()
+        popover.contentViewController = vc
+        popover.contentSize = vc.preferredContentSize
         self.popover = popover
     }
 
@@ -511,13 +501,39 @@ class MenuBarManager: NSObject, ObservableObject {
             onPreferences: { [weak self] in
                 self?.closePopoverOrWindow()
                 self?.preferencesClicked()
+            },
+            onContentHeightChange: { [weak self] height in
+                self?.updatePopoverHeight(height)
             }
         )
 
         let hostingController = NSHostingController(rootView: contentView)
-        hostingController.preferredContentSize = Constants.WindowSizes.popoverSize
-        hostingController.sizingOptions = .preferredContentSize
+        // Empty sizingOptions prevents NSHostingView.windowDidLayout() from calling
+        // updateAnimatedWindowSize(_:), which recurses infinitely on macOS 27.3.
+        hostingController.sizingOptions = []
+        hostingController.view.layoutSubtreeIfNeeded()
+        let fittingHeight = hostingController.view.fittingSize.height
+        let initialSize = NSSize(
+            width: 280,
+            height: fittingHeight > 40 ? ceil(fittingHeight) : 260
+        )
+        hostingController.preferredContentSize = initialSize
         return hostingController
+    }
+
+    private func updatePopoverHeight(_ height: CGFloat) {
+        guard height.isFinite, height > 40 else { return }
+        let targetHeight = ceil(height)
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let popover = self.popover else { return }
+            guard abs(popover.contentSize.height - targetHeight) > 1 else { return }
+            let newSize = NSSize(width: 280, height: targetHeight)
+            NSAnimationContext.runAnimationGroup { ctx in
+                ctx.duration = 0
+                popover.contentSize = newSize
+                popover.contentViewController?.preferredContentSize = newSize
+            }
+        }
     }
 
     @objc private func togglePopover(_ sender: Any?) {
@@ -581,6 +597,9 @@ class MenuBarManager: NSObject, ObservableObject {
                     // the @Published profile properties set earlier in this method
                     popover.close()
                     stopMonitoringForOutsideClicks()
+                    let vc = createContentViewController()
+                    popover.contentViewController = vc
+                    popover.contentSize = vc.preferredContentSize
                     showPopover(popover, from: button)
                     currentPopoverButton = button
                     startMonitoringForOutsideClicks()
@@ -600,7 +619,9 @@ class MenuBarManager: NSObject, ObservableObject {
                 // Stop any existing monitor first
                 stopMonitoringForOutsideClicks()
                 // Update content view controller for current profile data
-                popover.contentViewController = createContentViewController()
+                let vc = createContentViewController()
+                popover.contentViewController = vc
+                popover.contentSize = vc.preferredContentSize
                 showPopover(popover, from: button)
                 currentPopoverButton = button
                 startMonitoringForOutsideClicks()
@@ -611,6 +632,9 @@ class MenuBarManager: NSObject, ObservableObject {
     /// Shows `popover` anchored to a status bar button and gives its backing window
     /// the Space placement a menu bar popover needs to appear over a full-screen app.
     private func showPopover(_ popover: NSPopover, from button: NSStatusBarButton) {
+        if let preferred = popover.contentViewController?.preferredContentSize, preferred.height > 40 {
+            popover.contentSize = preferred
+        }
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         if let window = popover.contentViewController?.view.window {
             window.enableDisplayOnFullScreenSpaces()

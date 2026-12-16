@@ -87,11 +87,23 @@ struct VisualEffectBackground: NSViewRepresentable {
     }
 }
 
+/// Reports SwiftUI popover content height changes outside NSHostingView's layout pass.
+private struct PopoverHeightPreferenceKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        let next = nextValue()
+        if next > 0 {
+            value = next
+        }
+    }
+}
+
 /// Native macOS popover interface - minimal, flat, system-style
 struct PopoverContentView: View {
     @ObservedObject var manager: MenuBarManager
     let onRefresh: () -> Void
     let onPreferences: () -> Void
+    var onContentHeightChange: ((CGFloat) -> Void)? = nil
 
     @State private var isRefreshing = false
     @State private var showInsights = false
@@ -268,6 +280,14 @@ struct PopoverContentView: View {
         }
         .padding(.bottom, 8)
         .frame(width: 280)
+        .background(
+            GeometryReader { proxy in
+                Color.clear.preference(key: PopoverHeightPreferenceKey.self, value: proxy.size.height)
+            }
+        )
+        .onPreferenceChange(PopoverHeightPreferenceKey.self) { height in
+            onContentHeightChange?(height)
+        }
         .background(VisualEffectBackground())
         .opacity(appeared ? 1 : 0)
         .scaleEffect(appeared ? 1 : 0.96, anchor: .top)
@@ -549,24 +569,30 @@ struct SmartHeader: View {
                 ProfileSwitcherCompact(onManageProfiles: onManageProfiles)
 
                 // Status (only for providers with a Statuspage endpoint)
-                if (clickedProfile ?? profileManager.activeProfile)?.provider.descriptor.statusPageURL != nil {
-                    Button(action: {
-                        if let url = URL(string: "https://status.claude.com") {
-                            NSWorkspace.shared.open(url)
-                        }
-                    }) {
-                        HStack(spacing: 4) {
-                            Circle()
-                                .fill(statusColor)
-                                .frame(width: 6, height: 6)
+                if let activeProvider = (clickedProfile ?? profileManager.activeProfile)?.provider {
+                    if activeProvider.descriptor.statusPageURL != nil {
+                        Button(action: {
+                            if let url = URL(string: "https://status.claude.com") {
+                                NSWorkspace.shared.open(url)
+                            }
+                        }) {
+                            HStack(spacing: 4) {
+                                Circle()
+                                    .fill(statusColor)
+                                    .frame(width: 6, height: 6)
 
-                            Text(status.description)
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundColor(.secondary)
+                                Text(status.description)
+                                    .font(.system(size: 9, weight: .medium))
+                                    .foregroundColor(.secondary)
+                            }
                         }
+                        .buttonStyle(.plain)
+                        .help("Click to open status.claude.com")
+                    } else {
+                        Text(activeProvider.descriptor.displayName)
+                            .font(.system(size: 9, weight: .medium))
+                            .foregroundColor(.secondary)
                     }
-                    .buttonStyle(.plain)
-                    .help("Click to open status.claude.com")
                 }
             }
 
