@@ -9,6 +9,7 @@ enum SetupMode {
     case cliDetected(credentials: String)
     case manualSetup
     case codexSetup
+    case antigravitySetup
 }
 
 // MARK: - Wizard State Machine
@@ -61,6 +62,8 @@ struct SetupWizardView: View {
                         setupMode = .loading
                     case .codex:
                         setupMode = .codexSetup
+                    case .antigravity:
+                        setupMode = .antigravitySetup
                     }
                 },
                 onSkip: { dismiss() }
@@ -91,6 +94,16 @@ struct SetupWizardView: View {
                 onDone: {
                     // Provider flips to codex only now — setup completed.
                     applyProvider(.codex)
+                    NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                    dismiss()
+                },
+                onBack: { setupMode = .chooseProvider }
+            )
+
+        case .antigravitySetup:
+            AntigravitySetupView(
+                onDone: {
+                    applyProvider(.antigravity)
                     NotificationCenter.default.post(name: .credentialsChanged, object: nil)
                     dismiss()
                 },
@@ -1026,6 +1039,17 @@ struct CLIDetectedSetupView: View {
         }
         .frame(width: 580, height: 680)
     }
+
+    private func providerHint(for provider: Provider) -> String {
+        switch provider {
+        case .anthropic:
+            return "setup.choose_provider.anthropic_hint".localized
+        case .codex:
+            return "setup.choose_provider.codex_hint".localized
+        case .antigravity:
+            return "setup.choose_provider.antigravity_hint".localized
+        }
+    }
 }
 
 // MARK: - Provider Choice (wizard step 0)
@@ -1068,15 +1092,13 @@ struct ProviderChoiceSetupView: View {
                                 ProviderLogoView(provider: provider, size: 32)
                                 Text(provider.descriptor.displayName)
                                     .font(.system(size: 14, weight: .semibold))
-                                Text(provider == .anthropic
-                                     ? "setup.choose_provider.anthropic_hint".localized
-                                     : "setup.choose_provider.codex_hint".localized)
+                                Text(providerHint(for: provider))
                                     .font(.system(size: 11))
                                     .foregroundColor(.secondary)
                                     .multilineTextAlignment(.center)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(width: 180)
+                            .frame(width: 164)
                             .padding(.vertical, 24)
                             .padding(.horizontal, 12)
                             .background(
@@ -1104,6 +1126,17 @@ struct ProviderChoiceSetupView: View {
             Spacer()
         }
         .frame(width: 580, height: 680)
+    }
+
+    private func providerHint(for provider: Provider) -> String {
+        switch provider {
+        case .anthropic:
+            return "setup.choose_provider.anthropic_hint".localized
+        case .codex:
+            return "setup.choose_provider.codex_hint".localized
+        case .antigravity:
+            return "setup.choose_provider.antigravity_hint".localized
+        }
     }
 }
 
@@ -1218,6 +1251,142 @@ struct CodexSetupView: View {
         profile.codexCredentialsJSON = manualJSON
         ProfileManager.shared.updateProfile(profile)
         onDone()
+    }
+}
+
+// MARK: - Antigravity Setup
+
+/// Wizard step for Google Antigravity profiles: detects the local `agy` CLI
+/// and verifies quota reading before completing setup.
+struct AntigravitySetupView: View {
+    let onDone: () -> Void
+    let onBack: () -> Void
+
+    @State private var detectedPath: String?
+    @State private var detectedVersion: AntigravityCLIVersion?
+    @State private var errorMessage: String?
+    @State private var isTesting = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer()
+
+            VStack(spacing: 24) {
+                ZStack {
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.12))
+                        .frame(width: 80, height: 80)
+
+                    ProviderLogoView(provider: .antigravity, size: 36)
+                        .foregroundColor(.accentColor)
+                }
+
+                if let path = detectedPath {
+                    Text("setup.antigravity_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    Text("setup.antigravity_detected.description".localized)
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 60)
+
+                    VStack(spacing: 4) {
+                        Text(path)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(.secondary)
+                        if let version = detectedVersion {
+                            Text("antigravity.cli_version".localized(with: version.formatted))
+                                .font(.system(size: 11))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.system(size: 11))
+                            .foregroundColor(.red)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 48)
+                    }
+
+                    Button(action: verifyAndStart) {
+                        HStack(spacing: 8) {
+                            if isTesting {
+                                ProgressView()
+                                    .controlSize(.small)
+                            } else {
+                                Image(systemName: "chart.bar.fill")
+                            }
+                            Text("setup.cli_detected.start".localized)
+                        }
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.horizontal, 28)
+                        .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(isTesting)
+                } else {
+                    Text("setup.antigravity_not_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    Text("setup.antigravity_not_detected.description".localized)
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 60)
+
+                    Button("antigravity.rescan".localized) {
+                        refreshDetection()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                }
+
+                Button(action: onBack) {
+                    Text("common.back".localized)
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Spacer()
+        }
+        .frame(width: 580, height: 680)
+        .onAppear { refreshDetection() }
+    }
+
+    private func refreshDetection() {
+        detectedPath = AntigravityCLIService.shared.resolveExecutablePath()
+        Task {
+            let detected = await AntigravityCLIService.shared.detectCLI()
+            await MainActor.run {
+                detectedPath = detected?.path
+                detectedVersion = detected?.version
+            }
+        }
+    }
+
+    private func verifyAndStart() {
+        errorMessage = nil
+        isTesting = true
+        Task {
+            do {
+                _ = try await AntigravityCLIService.shared.fetchUsage()
+                await MainActor.run {
+                    isTesting = false
+                    onDone()
+                }
+            } catch {
+                let message = (error as? AppError)?.message ?? error.localizedDescription
+                await MainActor.run {
+                    isTesting = false
+                    errorMessage = message
+                }
+            }
+        }
     }
 }
 

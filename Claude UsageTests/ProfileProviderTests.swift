@@ -152,5 +152,7 @@ final class ProfileProviderTests: XCTestCase {
         XCTAssertFalse(Provider.codex.descriptor.capabilities.cliAccountSync)
         XCTAssertFalse(Provider.codex.descriptor.capabilities.autoStartSession)
         XCTAssertTrue(Provider.codex.descriptor.capabilities.credits)
+        XCTAssertFalse(Provider.antigravity.descriptor.capabilities.tokenCounts)
+        XCTAssertTrue(Provider.antigravity.descriptor.capabilities.multiPoolBuckets)
     }
 }

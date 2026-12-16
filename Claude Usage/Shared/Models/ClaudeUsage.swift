@@ -1,5 +1,29 @@
 import Foundation
 
+/// Individual usage pool bucket for multi-pool providers (e.g. Antigravity
+/// reporting separate Gemini and Claude/GPT 5-hour and weekly quotas).
+struct UsageBucket: Codable, Equatable, Identifiable {
+    enum WindowKind: String, Codable, Equatable {
+        case session
+        case weekly
+        case other
+    }
+
+    let id: String
+    let groupName: String
+    let windowLabel: String
+    let windowKind: WindowKind
+    let usedPercentage: Double
+    let resetTime: Date?
+
+    /// True when this bucket represents third-party partner models (e.g. Antigravity's Claude/GPT pool).
+    var isThirdPartyPool: Bool {
+        let lowerId = id.lowercased()
+        let lowerGroup = groupName.lowercased()
+        return lowerId.hasPrefix("3p-") || lowerGroup.contains("claude") || lowerGroup.contains("gpt")
+    }
+}
+
 /// Main data model representing Claude Code usage statistics
 struct ClaudeUsage: Codable, Equatable {
     // Session data (5-hour rolling window)
@@ -65,6 +89,9 @@ struct ClaudeUsage: Codable, Equatable {
     var planType: String?
     var creditsBalance: Double?
     var creditsUnlimited: Bool?
+
+    // Multi-pool buckets (populated by providers with multiple quota groups, e.g. Antigravity)
+    var usageBuckets: [UsageBucket]? = nil
 
     // Metadata
     var lastUpdated: Date
@@ -157,6 +184,7 @@ extension ClaudeUsage {
         case overageBalance, overageBalanceCurrency
         case personalSpendUsed, personalSpendCurrency
         case planType, creditsBalance, creditsUnlimited
+        case usageBuckets
         case lastUpdated, userTimezone
     }
 
@@ -194,6 +222,7 @@ extension ClaudeUsage {
             planType: try c.decodeIfPresent(String.self, forKey: .planType),
             creditsBalance: try c.decodeIfPresent(Double.self, forKey: .creditsBalance),
             creditsUnlimited: try c.decodeIfPresent(Bool.self, forKey: .creditsUnlimited),
+            usageBuckets: try? c.decodeIfPresent([UsageBucket].self, forKey: .usageBuckets),
             lastUpdated: try c.decodeIfPresent(Date.self, forKey: .lastUpdated) ?? Date(),
             userTimezone: try c.decodeIfPresent(TimeZone.self, forKey: .userTimezone) ?? .current
         )

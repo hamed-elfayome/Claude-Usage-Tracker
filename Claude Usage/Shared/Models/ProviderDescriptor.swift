@@ -70,4 +70,7 @@ struct ProviderCapabilities {
 
     /// Provider reports a prepaid credits balance.
     let credits: Bool
+
+    /// Provider reports multiple quota pool buckets rendered individually in the popover.
+    let multiPoolBuckets: Bool
 }
