@@ -126,6 +126,30 @@ final class ClaudeAPIServiceParsingTests: XCTestCase {
         XCTAssertTrue(usage.hasSessionLimit)
     }
 
+    func testResetTimesWithoutFractionalSecondsAreParsed() throws {
+        // Issue #391: claude.ai started sending resets_at without fractional
+        // seconds, and the parser fell back to now + 5h and next Monday 12:59.
+        let json = #"""
+        {
+          "five_hour": { "utilization": 32, "resets_at": "2026-11-02T15:00:00+00:00" },
+          "seven_day": { "utilization": 12.5, "resets_at": "2026-11-03T17:00:00+00:00" },
+          "limits": [
+            { "kind": "weekly_scoped", "group": "weekly", "percent": 73,
+              "resets_at": "2026-11-03T17:00:00+00:00",
+              "scope": { "model": { "id": null, "display_name": "Fable" } } }
+          ]
+        }
+        """#
+
+        let usage = try service.parseUsageResponse(Data(json.utf8))
+
+        // 2026-11-02T15:00:00Z
+        XCTAssertEqual(usage.sessionResetTime.timeIntervalSince1970, 1_793_631_600, accuracy: 1)
+        // 2026-11-03T17:00:00Z
+        XCTAssertEqual(usage.weeklyResetTime.timeIntervalSince1970, 1_793_725_200, accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(usage.fableWeeklyResetTime).timeIntervalSince1970, 1_793_725_200, accuracy: 1)
+    }
+
     // MARK: - parseUsageFromRateLimitHeaders
 
     func testHeadersWithoutFiveHourWindowHaveNoSessionLimit() throws {
