@@ -187,7 +187,17 @@ class TerminalLauncherService {
         process.arguments = ["-l", "-c", "echo $PATH"]
         let pipe = Pipe()
         process.standardOutput = pipe
-        process.standardError = Pipe()
+        let errorPipe = Pipe()
+        process.standardError = errorPipe
+        // Close the pipe ends deterministically on every exit path (including the
+        // timeout return) instead of relying on Pipe deallocation, which left fds
+        // open in testing on macOS 26.
+        defer {
+            for p in [pipe, errorPipe] {
+                try? p.fileHandleForReading.close()
+                try? p.fileHandleForWriting.close()
+            }
+        }
         do {
             try process.run()
         } catch {
