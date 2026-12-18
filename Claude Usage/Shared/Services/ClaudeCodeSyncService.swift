@@ -193,6 +193,16 @@ class ClaudeCodeSyncService {
         process.standardOutput = outputPipe
         process.standardError = errorPipe
 
+        // Close all four pipe ends deterministically on every exit path. Relying on
+        // Pipe/FileHandle deallocation left ~2 fds open per call in testing on macOS 26
+        // (even with an autoreleasepool, and on a GCD queue); an explicit close does not.
+        defer {
+            for pipe in [outputPipe, errorPipe] {
+                try? pipe.fileHandleForReading.close()
+                try? pipe.fileHandleForWriting.close()
+            }
+        }
+
         do {
             try process.run()
         } catch {
