@@ -1,5 +1,26 @@
 import Foundation
 
+/// Parses ISO 8601 timestamps with or without fractional seconds.
+/// The usage API sends reset times like "2026-12-19T00:00:00+00:00" (no
+/// fractional part); a formatter that requires .withFractionalSeconds
+/// returns nil for those, which made every reset time fall back to defaults.
+final class FlexibleISO8601Parser {
+    private let fractional: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+    private let plain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    func date(from string: String) -> Date? {
+        fractional.date(from: string) ?? plain.date(from: string)
+    }
+}
+
 extension Date {
     /// Returns the next Monday at 12:59pm in the specified timezone
     func nextMonday1259pm(in timezone: TimeZone = .current) -> Date {

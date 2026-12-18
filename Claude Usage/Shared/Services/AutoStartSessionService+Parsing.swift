@@ -69,9 +69,7 @@ extension AutoStartSessionService {
 
     private func parseResetTime(_ value: Any?) -> Date? {
         guard let value = value as? String else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let date = formatter.date(from: value)
+        let date = FlexibleISO8601Parser().date(from: value)
         if date == nil {
             LoggingService.shared.logWarning(
                 "Invalid auto-start reset timestamp; retaining the existing reset fallback"

@@ -940,8 +940,7 @@ class ClaudeAPIService: APIServiceProtocol {
         if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
             // One shared formatter for every resets_at field in this response —
             // ISO8601DateFormatter construction is expensive.
-            let resetTimeFormatter = ISO8601DateFormatter()
-            resetTimeFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            let resetTimeFormatter = FlexibleISO8601Parser()
 
             // Extract session usage (five_hour)
             var sessionPercentage = 0.0
