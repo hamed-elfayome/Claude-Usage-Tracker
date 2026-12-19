@@ -101,7 +101,14 @@ class ClaudeAPIService: APIServiceProtocol {
             }
         }
 
-        // Fall back to reading CLI credentials directly from system Keychain
+        // Fall back to reading CLI credentials directly from system Keychain — but only
+        // when the live login could be this profile's account. A profile whose saved login
+        // died (or that was activated with "Switch Anyway", #363) would otherwise show
+        // another account's usage under its own name (#362).
+        if ClaudeCodeSyncService.shared.systemLoginBelongsToAnotherAccount(than: activeProfile) {
+            LoggingService.shared.log("ClaudeAPIService: System Keychain CLI login belongs to another account — not using it for '\(activeProfile.name)'")
+            throw AppError.sessionKeyNotFound()
+        }
         do {
             if let systemCredentials = try ClaudeCodeSyncService.shared.readSystemCredentials() {
                 LoggingService.shared.log("ClaudeAPIService: Found CLI credentials in system Keychain")

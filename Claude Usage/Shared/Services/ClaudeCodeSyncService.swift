@@ -734,6 +734,21 @@ class ClaudeCodeSyncService {
         return system == stored
     }
 
+    /// Whether Claude Code's live login provably belongs to a different account than `profile`.
+    /// Unlike `!systemHoldsAccount(of:)`, an unknown identity on either side is NOT a
+    /// mismatch, so profiles that never stored an `oauthAccount` keep using the live login.
+    func systemLoginBelongsToAnotherAccount(than profile: Profile) -> Bool {
+        Self.identitiesConflict(
+            system: accountIdentity(fromOAuthAccountJSON: readOAuthAccount()),
+            stored: accountIdentity(fromOAuthAccountJSON: profile.oauthAccountJSON)
+        )
+    }
+
+    static func identitiesConflict(system: String?, stored: String?) -> Bool {
+        guard let system = system, let stored = stored else { return false }
+        return system != stored
+    }
+
     /// Writes an `oauthAccount` object (serialized JSON string) back into
     /// Claude Code's `.claude.json` config file, replacing whatever was there.
     /// Preserves all other top-level keys in the file. Does nothing if no
