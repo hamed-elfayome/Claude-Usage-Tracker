@@ -241,7 +241,7 @@ final class StatusBarUIManager {
             // real (coarse-rounded, stable) width. No variable-width solve, no recursion.
             for profile in selectedProfiles {
                 let statusItem = NSStatusBar.system.statusItem(withLength: Self.multiProfilePlaceholderLength)
-                statusItem.autosaveName = Self.autosaveName(forProfileId: profile.id)
+                statusItem.autosaveName = uniqueMultiProfileAutosaveName(for: profile.id)
                 // Override any persisted false from a prior cmd-drag.
                 statusItem.isVisible = true
 
@@ -314,7 +314,7 @@ final class StatusBarUIManager {
                 // Fixed placeholder length (see setupMultiProfile) — avoids the macOS 26
                 // recursive variable-width solve; updateMultiProfileButtons pins the real width.
                 let statusItem = NSStatusBar.system.statusItem(withLength: Self.multiProfilePlaceholderLength)
-                statusItem.autosaveName = Self.autosaveName(forProfileId: profile.id)
+                statusItem.autosaveName = uniqueMultiProfileAutosaveName(for: profile.id)
                 // Override any persisted false from a prior cmd-drag.
                 statusItem.isVisible = true
                 if let button = statusItem.button {
@@ -527,7 +527,8 @@ final class StatusBarUIManager {
                     useSystemColor: false,
                     sessionPaceStatus: sessionPaceStatus,
                     weekPaceStatus: showWeek ? weekPaceStatus : nil,
-                    showPaceMarker: config.showPaceMarker
+                    showPaceMarker: config.showPaceMarker,
+                    reserveWeekWidth: config.showWeek && config.showSession
                 )
             }
 
@@ -590,6 +591,18 @@ final class StatusBarUIManager {
     /// Moves a multi-mode status item to another profile id without
     /// recreating it, so switching a provider's active profile keeps the same
     /// menu bar item (and any popover anchored to it).
+    /// A re-keyed item keeps the autosave name of the profile it was created for
+    /// (renaming a live item can make macOS move it). A new item for that profile
+    /// then gets a distinct name, so two live items never share saved state.
+    private func uniqueMultiProfileAutosaveName(for id: UUID) -> NSStatusItem.AutosaveName {
+        let base = Self.autosaveName(forProfileId: id)
+        let inUse = Set(multiProfileStatusItems.values.map(\.autosaveName))
+        guard inUse.contains(base) else { return base }
+        var n = 2
+        while inUse.contains("\(base).\(n)") { n += 1 }
+        return "\(base).\(n)"
+    }
+
     func rekeyMultiProfileItem(from oldId: UUID, to newId: UUID) {
         guard oldId != newId, multiProfileStatusItems[newId] == nil,
               let item = multiProfileStatusItems.removeValue(forKey: oldId) else { return }

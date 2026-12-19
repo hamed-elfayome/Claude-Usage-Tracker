@@ -75,4 +75,15 @@ final class MenuBarItemLengthTests: XCTestCase {
             }
         }
     }
+
+    /// Review fix: a weekly-only reading (or the first, empty one) must not change
+    /// a percentage item's width when Show Week is on.
+    func testPercentageWidthDoesNotDependOnWhetherTheReadingHasAWeek() {
+        let r = Self.renderer
+        let withWeek = r.createMultiProfilePercentage(sessionPercentage: 4, weekPercentage: 12, sessionStatus: .safe, weekStatus: .safe,
+                                                      profileName: "W", monochromeMode: false, isDarkMode: true, reserveWeekWidth: true)
+        let weeklyOnly = r.createMultiProfilePercentage(sessionPercentage: 8, weekPercentage: nil, sessionStatus: .safe, weekStatus: .safe,
+                                                        profileName: "Work", monochromeMode: false, isDarkMode: true, reserveWeekWidth: true)
+        XCTAssertEqual(withWeek.size.width, weeklyOnly.size.width)
+    }
 }

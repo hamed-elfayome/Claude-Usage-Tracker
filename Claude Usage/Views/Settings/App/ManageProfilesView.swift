@@ -162,51 +162,53 @@ struct ManageProfilesView: View {
                                     .padding(.top, 4)
                                 }
                             }
-
-                            Divider()
                         }
 
                         // Provider selection (visible when multi-profile is ON):
                         // one menu bar item per shown provider, showing its active profile
-                        if profileManager.displayMode == .multi && !profileManager.showsEveryProfile {
-                            Divider()
+                        if profileManager.displayMode == .multi {
+                            // One item per provider: choose the providers. (Every-profile
+                            // mode lists profiles above; the settings below apply to both.)
+                            if !profileManager.showsEveryProfile {
+                                Divider()
 
-                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
-                                Text("multiprofile.select_providers".localized)
-                                    .font(DesignTokens.Typography.caption)
-                                    .foregroundColor(.secondary)
+                                VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
+                                    Text("multiprofile.select_providers".localized)
+                                        .font(DesignTokens.Typography.caption)
+                                        .foregroundColor(.secondary)
 
-                                ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
-                                    let isShown = profileManager.shownProviders.contains(provider)
-                                    Toggle(isOn: Binding(
-                                        get: { isShown },
-                                        set: { _ in profileManager.toggleShownProvider(provider) }
-                                    )) {
-                                        HStack(spacing: 6) {
-                                            ProviderLogoView(provider: provider, size: 11)
-                                            Text(provider.descriptor.displayName)
-                                                .font(.system(size: 12, weight: .medium))
-                                            if let active = profileManager.activeProfile(for: provider) {
-                                                Text(active.name)
-                                                    .font(.system(size: 11))
-                                                    .foregroundColor(.secondary)
+                                    ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
+                                        let isShown = profileManager.shownProviders.contains(provider)
+                                        Toggle(isOn: Binding(
+                                            get: { isShown },
+                                            set: { _ in profileManager.toggleShownProvider(provider) }
+                                        )) {
+                                            HStack(spacing: 6) {
+                                                ProviderLogoView(provider: provider, size: 11)
+                                                Text(provider.descriptor.displayName)
+                                                    .font(.system(size: 12, weight: .medium))
+                                                if let active = profileManager.activeProfile(for: provider) {
+                                                    Text(active.name)
+                                                        .font(.system(size: 11))
+                                                        .foregroundColor(.secondary)
+                                                }
                                             }
                                         }
+                                        .toggleStyle(.checkbox)
+                                        .disabled(isShown && profileManager.shownProviders.count <= 1)
                                     }
-                                    .toggleStyle(.checkbox)
-                                    .disabled(isShown && profileManager.shownProviders.count <= 1)
-                                }
 
-                                if profileManager.shownProviders.count == 1 {
-                                    HStack(alignment: .top, spacing: 6) {
-                                        Image(systemName: "exclamationmark.triangle.fill")
-                                            .font(.system(size: 10))
-                                            .foregroundColor(.orange)
-                                        Text("multiprofile.at_least_one".localized)
-                                            .font(.system(size: 10))
-                                            .foregroundColor(.secondary)
+                                    if profileManager.shownProviders.count == 1 {
+                                        HStack(alignment: .top, spacing: 6) {
+                                            Image(systemName: "exclamationmark.triangle.fill")
+                                                .font(.system(size: 10))
+                                                .foregroundColor(.orange)
+                                            Text("multiprofile.at_least_one".localized)
+                                                .font(.system(size: 10))
+                                                .foregroundColor(.secondary)
+                                        }
+                                        .padding(.top, 4)
                                     }
-                                    .padding(.top, 4)
                                 }
                             }
 

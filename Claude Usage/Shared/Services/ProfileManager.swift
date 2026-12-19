@@ -279,7 +279,7 @@ class ProfileManager: ObservableObject {
         LoggingService.shared.log("Successfully deleted usage history for profile: \(profileName)")
 
         let deletedProvider = profiles.first(where: { $0.id == id })?.provider
-        let wasActiveForProvider = deletedProvider.map { activeProfileIds[$0] == id } ?? false
+        let wasActiveForProvider = deletedProvider.map { activeProfile(for: $0)?.id == id } ?? false
         profiles.removeAll { $0.id == id }
 
         // Remove the profile's credentials from the Keychain (they no longer live
@@ -321,6 +321,16 @@ class ProfileManager: ObservableObject {
                 syncDisplaySelection()
                 NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
             }
+        }
+
+        // Every-profile mode: the deleted profile's own item must go, and at least
+        // one profile stays selected.
+        if showsEveryProfile {
+            if !profiles.contains(where: \.isSelectedForDisplay),
+               let keep = activeProfile.flatMap({ a in profiles.firstIndex(where: { $0.id == a.id }) }) ?? profiles.indices.first {
+                profiles[keep].isSelectedForDisplay = true
+            }
+            NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
         }
 
         profileStore.saveProfiles(profiles)
@@ -917,17 +927,24 @@ class ProfileManager: ObservableObject {
         guard let index = profiles.firstIndex(where: { $0.id == profileId }) else { return }
         let old = profiles[index].provider
         guard old != provider else { return }
+        // The profile the user is setting up (the wizard edits the active profile)
+        // stays the one shown: active for its new provider, which becomes primary.
+        let wasShownProfile = activeProfile?.id == profileId
         profiles[index].provider = provider
         profileStore.saveProfiles(profiles)
 
         if activeProfileIds[old] == profileId {
             activeProfileIds.removeValue(forKey: old)
+            // The old provider keeps an active profile if it has another one.
+            if let next = ProviderProfilesMigration.mostRecentlyUsed(profiles(for: old)) {
+                activeProfileIds[old] = next.id
+            }
         }
-        if activeProfileIds[provider] == nil {
+        if wasShownProfile || activeProfileIds[provider] == nil {
             activeProfileIds[provider] = profileId
         }
         profileStore.saveActiveProfileIds(activeProfileIds)
-        if primaryProvider == old, profiles(for: old).isEmpty {
+        if wasShownProfile || (primaryProvider == old && profiles(for: old).isEmpty) {
             primaryProvider = provider
             dataStore.savePrimaryProvider(provider)
         }

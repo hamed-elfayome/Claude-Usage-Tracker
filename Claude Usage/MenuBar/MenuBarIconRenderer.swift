@@ -1096,7 +1096,7 @@ final class MenuBarIconRenderer {
         let labelHeight: CGFloat = 10
         let spacing: CGFloat = 1
         let totalHeight = circleSize + spacing + labelHeight
-        let labelWidth: CGFloat = max(circleSize, CGFloat(profileName.prefix(3).count) * 6 + 4)
+        let labelWidth: CGFloat = max(circleSize, 3 * 6 + 4)  // all 3 label characters, whatever the name
         let totalWidth = max(circleSize, labelWidth)
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
@@ -1439,7 +1439,8 @@ final class MenuBarIconRenderer {
         useSystemColor: Bool = false,
         sessionPaceStatus: PaceStatus? = nil,
         weekPaceStatus: PaceStatus? = nil,
-        showPaceMarker: Bool = false
+        showPaceMarker: Bool = false,
+        reserveWeekWidth: Bool? = nil
     ) -> NSImage {
         let font = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .semibold)
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1482,10 +1483,15 @@ final class MenuBarIconRenderer {
         // whenever it can appear, instead of measuring the current values.
         let widestNumber = NSAttributedString(string: "100", attributes: [.font: font]).size().width
         let separatorWidth = NSAttributedString(string: " · ", attributes: [.font: font]).size().width
-        let reservedTextWidth = weekPercentage != nil ? widestNumber * 2 + separatorWidth : widestNumber
+        // Reserved from the settings, not from this reading: a weekly-only plan (or
+        // the first, empty reading) must not change the item's width.
+        let reservesWeek = reserveWeekWidth ?? (weekPercentage != nil)
+        let reservedTextWidth = reservesWeek ? widestNumber * 2 + separatorWidth : widestNumber
         let reservedPaceExtra: CGFloat = showPaceMarker ? 6 : 0
+        // The label shows up to 3 characters; reserve all 3 so a re-keyed item
+        // (another profile's shorter name) keeps its width.
         let totalWidth = ceil(max(max(textSize.width, reservedTextWidth) + 2 + max(paceDotExtra, reservedPaceExtra),
-                                  profileName != nil ? CGFloat(String(profileName!.prefix(3)).count) * 6 + 4 : 0))
+                                  profileName != nil ? 3 * 6 + 4 : 0))
         let totalHeight = textSize.height + labelSpacing + labelHeight
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))

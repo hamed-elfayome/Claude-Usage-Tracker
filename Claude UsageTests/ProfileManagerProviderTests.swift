@@ -381,4 +381,47 @@ final class ProfileManagerProviderTests: XCTestCase {
         XCTAssertEqual(data.loadMultiDisplayEveryProfile(), false)
         XCTAssertEqual(manager.getSelectedProfiles().map(\.id), [manager.activeProfile(for: .anthropic)!.id])
     }
+
+    // MARK: - Review fixes: changeProvider and delete
+
+    func testWizardMovingTheActiveProfileKeepsItShownAndRefillsTheOldProvider() throws {
+        let a1 = profile("A1", .anthropic, lastUsed: 9)
+        let a2 = profile("A2", .anthropic, lastUsed: 1)
+        try seed([a1, a2], active: a1.id)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.activeProfile?.id, a1.id)
+
+        manager.changeProvider(of: a1.id, to: .codex)
+
+        XCTAssertEqual(manager.activeProfile?.id, a1.id, "the profile being set up stays the one shown")
+        XCTAssertEqual(manager.primaryProvider, .codex)
+        XCTAssertEqual(manager.activeProfile(for: .codex)?.id, a1.id)
+        XCTAssertEqual(manager.activeProfile(for: .anthropic)?.id, a2.id, "the old provider keeps an active profile")
+    }
+
+    func testWizardMovingTheShownProfileToAProviderWithAnActiveProfileStillShowsIt() throws {
+        let c1 = profile("C1", .codex, lastUsed: 9)
+        let a1 = profile("A1", .anthropic, lastUsed: 1)
+        try seed([c1, a1], active: c1.id)
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(manager.activeProfile?.id, c1.id)
+
+        manager.changeProvider(of: c1.id, to: .anthropic)
+        XCTAssertEqual(manager.activeProfile?.id, c1.id)
+        XCTAssertEqual(manager.activeProfile(for: .anthropic)?.id, c1.id)
+    }
+
+    func testDeletingASelectedProfileInEveryProfileModeKeepsOneSelected() throws {
+        let claudeA = profile("Claude A", .anthropic, lastUsed: 1)
+        let claudeB = profile("Claude B", .anthropic, lastUsed: 9)
+        try seed([claudeA, claudeB], active: claudeA.id)
+        defaults.set("multi", forKey: "profileDisplayMode")
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+        XCTAssertTrue(manager.showsEveryProfile)
+        try manager.deleteProfile(claudeB.id)
+        XCTAssertEqual(manager.profiles.filter(\.isSelectedForDisplay).map(\.id), [claudeA.id])
+    }
 }
