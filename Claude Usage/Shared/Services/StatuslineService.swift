@@ -459,6 +459,12 @@ if [ "$show_usage" = "1" ]; then
       if [ "$cache_age" -lt 300 ]; then
         cache_util=$(grep "^UTILIZATION=" "$cache_file" | cut -d= -f2)
         cache_reset=$(grep "^RESETS_AT=" "$cache_file" | cut -d= -f2)
+        # The app leaves RESETS_AT empty when claude.ai reported no reset (#391);
+        # Claude Code's own five-hour reset on stdin is then the best source.
+        if [ -n "$cache_util" ] && [ -z "$cache_reset" ]; then
+          stdin_reset=$(echo "$input" | grep -o '"five_hour": *{[^}]*}' | head -1 | grep -o '"resets_at": *[0-9]*' | sed 's/.*: *//')
+          [ -n "$stdin_reset" ] && cache_reset=$(date -u -r "$stdin_reset" "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null)
+        fi
         if [ -n "$cache_util" ]; then
           swift_result="${cache_util}|${cache_reset}"
         fi
@@ -662,6 +668,10 @@ if [ "$show_weekly" = "1" ] && [ "$show_usage" = "1" ]; then
       if [ "$cache_age" -lt 300 ]; then
         weekly_util=$(grep "^WEEKLY_UTILIZATION=" "$cache_file" | cut -d= -f2)
         weekly_reset=$(grep "^WEEKLY_RESETS_AT=" "$cache_file" | cut -d= -f2)
+        if [ -n "$weekly_util" ] && [ -z "$weekly_reset" ]; then
+          stdin_wreset=$(echo "$input" | grep -o '"seven_day": *{[^}]*}' | head -1 | grep -o '"resets_at": *[0-9]*' | sed 's/.*: *//')
+          [ -n "$stdin_wreset" ] && weekly_reset=$(date -u -r "$stdin_wreset" "+%Y-%m-%dT%H:%M:%SZ" 2>/dev/null)
+        fi
       fi
     fi
   fi
@@ -1296,10 +1306,12 @@ ELEMENT_COLOR_EXTRA=\(elementColors.extraUsageBaseHex ?? "")
         let formatter = ISO8601DateFormatter()
         // Without a session limit the "Usage:" segment shows weekly instead
         let utilization = usage.hasSessionLimit ? usage.effectiveSessionPercentage : usage.weeklyPercentage
-        let resetsAt = usage.hasSessionLimit ? usage.sessionResetTime : usage.weeklyResetTime
+        // Empty when the provider reported no reset (#391): the script then uses the
+        // reset Claude Code passes on stdin instead of a made-up one.
+        let resetsAt = usage.hasSessionLimit ? usage.knownSessionResetTime : usage.knownWeeklyResetTime
         var cacheContent = """
         UTILIZATION=\(Int(utilization))
-        RESETS_AT=\(formatter.string(from: resetsAt))
+        RESETS_AT=\(resetsAt.map { formatter.string(from: $0) } ?? "")
         TIMESTAMP=\(Int(Date().timeIntervalSince1970))
         """
 
@@ -1309,7 +1321,7 @@ ELEMENT_COLOR_EXTRA=\(elementColors.extraUsageBaseHex ?? "")
 
         let weeklyPct = Int(usage.weeklyPercentage)
         cacheContent += "\nWEEKLY_UTILIZATION=\(weeklyPct)"
-        cacheContent += "\nWEEKLY_RESETS_AT=\(formatter.string(from: usage.weeklyResetTime))"
+        cacheContent += "\nWEEKLY_RESETS_AT=\(usage.knownWeeklyResetTime.map { formatter.string(from: $0) } ?? "")"
 
         // Only accounts with a Fable weekly limit report one (#323)
         if usage.fableWeeklyTokensUsed > 0 || usage.fableWeeklyPercentage > 0 || usage.fableWeeklyResetTime != nil {

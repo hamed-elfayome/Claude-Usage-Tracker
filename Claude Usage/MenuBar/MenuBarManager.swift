@@ -1504,6 +1504,10 @@ class MenuBarManager: NSObject, ObservableObject {
             return
         }
 
+        // A synthesized reset moves on every refresh and would look like a reset each
+        // time (#391): only compare resets the provider actually reported.
+        guard newUsage.sessionResetKnown else { return }
+
         let lastKnown = lastKnownSessionResetTime[profileId]
         let newResetTime = newUsage.sessionResetTime
 
@@ -1546,6 +1550,8 @@ class MenuBarManager: NSObject, ObservableObject {
         previousUsage: ClaudeUsage?,
         newUsage: ClaudeUsage
     ) {
+        guard newUsage.weeklyResetKnown else { return }
+
         let lastKnown = lastKnownWeeklyResetTime[profileId]
         let newResetTime = newUsage.weeklyResetTime
 

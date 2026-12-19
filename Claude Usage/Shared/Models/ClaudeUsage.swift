@@ -17,6 +17,18 @@ struct ClaudeUsage: Codable, Equatable {
     /// no weekly window and no limits at all, as it does for the free plan (#312).
     var hasWeeklyLimit: Bool = true
 
+    /// Whether `sessionResetTime` / `weeklyResetTime` came from the provider. When the
+    /// API sends no parseable reset (e.g. `resets_at: null` before a session starts,
+    /// or a format the parser can't read, #391), those fields hold a synthesized
+    /// placeholder that must not be shown or used for pace.
+    var sessionResetKnown: Bool = true
+    var weeklyResetKnown: Bool = true
+
+    /// The session reset, or `nil` when the provider didn't report one.
+    var knownSessionResetTime: Date? { sessionResetKnown ? sessionResetTime : nil }
+    /// The weekly reset, or `nil` when the provider didn't report one.
+    var knownWeeklyResetTime: Date? { weeklyResetKnown ? weeklyResetTime : nil }
+
     /// Returns 0% if there is no session limit or its window has expired, otherwise the raw percentage.
     var effectiveSessionPercentage: Double {
         !hasSessionLimit || sessionResetTime < Date() ? 0.0 : sessionPercentage
@@ -222,6 +234,7 @@ enum UsageStatusLevel {
 extension ClaudeUsage {
     private enum CodingKeys: String, CodingKey {
         case sessionTokensUsed, sessionLimit, sessionPercentage, sessionResetTime, hasSessionLimit, hasWeeklyLimit
+        case sessionResetKnown, weeklyResetKnown
         case weeklyTokensUsed, weeklyLimit, weeklyPercentage, weeklyResetTime
         case opusWeeklyTokensUsed, opusWeeklyPercentage
         case sonnetWeeklyTokensUsed, sonnetWeeklyPercentage, sonnetWeeklyResetTime
@@ -274,5 +287,7 @@ extension ClaudeUsage {
             lastUpdated: try c.decodeIfPresent(Date.self, forKey: .lastUpdated) ?? Date(),
             userTimezone: try c.decodeIfPresent(TimeZone.self, forKey: .userTimezone) ?? .current
         )
+        sessionResetKnown = (try? c.decodeIfPresent(Bool.self, forKey: .sessionResetKnown)) ?? true
+        weeklyResetKnown = (try? c.decodeIfPresent(Bool.self, forKey: .weeklyResetKnown)) ?? true
     }
 }

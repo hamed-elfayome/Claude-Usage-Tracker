@@ -221,6 +221,46 @@ final class ClaudeAPIServiceParsingTests: XCTestCase {
         XCTAssertTrue(usage.hasSessionLimit)
     }
 
+    func testMissingResetsAreMarkedUnknownNotInvented() throws {
+        // #391 follow-up: a null or unreadable resets_at must not turn into a
+        // made-up "now + 5h" / "next Monday" that the UI shows as real.
+        let json = #"""
+        {
+          "five_hour": { "utilization": 0, "resets_at": null },
+          "seven_day": { "utilization": 12, "resets_at": "not a date" }
+        }
+        """#
+        let usage = try service.parseUsageResponse(Data(json.utf8))
+        XCTAssertFalse(usage.sessionResetKnown)
+        XCTAssertFalse(usage.weeklyResetKnown)
+        XCTAssertNil(usage.knownSessionResetTime)
+        XCTAssertNil(usage.knownWeeklyResetTime)
+    }
+
+    func testReportedResetsAreKnown() throws {
+        let json = #"{"five_hour":{"utilization":3,"resets_at":"2026-11-02T15:00:00+00:00"},"seven_day":{"utilization":1,"resets_at":"2026-11-03T17:00:00.123+00:00"}}"#
+        let usage = try service.parseUsageResponse(Data(json.utf8))
+        XCTAssertNotNil(usage.knownSessionResetTime)
+        XCTAssertNotNil(usage.knownWeeklyResetTime)
+    }
+
+    func testUsageSavedBeforeResetFlagsExistedCountsAsKnown() throws {
+        var legacy = try JSONSerialization.jsonObject(with: JSONEncoder().encode(ClaudeUsage.empty)) as! [String: Any]
+        legacy.removeValue(forKey: "sessionResetKnown")
+        legacy.removeValue(forKey: "weeklyResetKnown")
+        let decoded = try JSONDecoder().decode(ClaudeUsage.self, from: JSONSerialization.data(withJSONObject: legacy))
+        XCTAssertTrue(decoded.sessionResetKnown)
+        XCTAssertTrue(decoded.weeklyResetKnown)
+    }
+
+    func testResetFlagsSurviveEncodeDecode() throws {
+        var usage = ClaudeUsage.empty
+        usage.sessionResetKnown = false
+        let decoded = try JSONDecoder().decode(ClaudeUsage.self, from: JSONEncoder().encode(usage))
+        XCTAssertFalse(decoded.sessionResetKnown)
+        XCTAssertTrue(decoded.weeklyResetKnown)
+    }
+
     func testResetTimesWithoutFractionalSecondsAreParsed() throws {
         // Issue #391: claude.ai started sending resets_at without fractional
         // seconds, and the parser fell back to now + 5h and next Monday 12:59.

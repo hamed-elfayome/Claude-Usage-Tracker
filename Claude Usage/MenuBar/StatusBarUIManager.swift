@@ -396,7 +396,7 @@ final class StatusBarUIManager {
             let sessionElapsed: Double?
             if hasSessionLimit {
                 sessionElapsed = UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.sessionResetTime,
+                    resetTime: usage.knownSessionResetTime,
                     duration: Constants.sessionWindow,
                     showRemaining: false
                 )
@@ -408,13 +408,13 @@ final class StatusBarUIManager {
                 )
             } else {
                 sessionElapsed = UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.weeklyResetTime,
+                    resetTime: usage.knownWeeklyResetTime,
                     duration: Constants.weeklyWindow,
                     showRemaining: false
                 )
             }
             let weekElapsed = UsageStatusCalculator.elapsedFraction(
-                resetTime: usage.weeklyResetTime,
+                resetTime: usage.knownWeeklyResetTime,
                 duration: Constants.weeklyWindow,
                 showRemaining: false,
                 excludingWeekends: config.excludeWeekendsFromWeeklyPace

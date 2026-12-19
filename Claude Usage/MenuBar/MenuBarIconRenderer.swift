@@ -220,7 +220,7 @@ final class MenuBarIconRenderer {
             )
             let sessionElapsed: Double? = usePaceColoring
                 ? UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.sessionResetTime,
+                    resetTime: usage.knownSessionResetTime,
                     duration: Constants.sessionWindow,
                     showRemaining: false
                 )
@@ -235,7 +235,7 @@ final class MenuBarIconRenderer {
                 percentage: displayPercentage,
                 displayText: "\(Int(displayPercentage))%",
                 statusLevel: statusLevel,
-                sessionResetTime: usage.sessionResetTime
+                sessionResetTime: usage.knownSessionResetTime
             )
 
         case .week:
@@ -246,7 +246,7 @@ final class MenuBarIconRenderer {
             )
             let weekElapsed: Double? = usePaceColoring
                 ? UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.weeklyResetTime,
+                    resetTime: usage.knownWeeklyResetTime,
                     duration: Constants.weeklyWindow,
                     showRemaining: false,
                     excludingWeekends: excludeWeekends
@@ -285,7 +285,7 @@ final class MenuBarIconRenderer {
             )
             let fableElapsed: Double? = usePaceColoring
                 ? UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.fableWeeklyResetTime ?? usage.weeklyResetTime,
+                    resetTime: usage.fableWeeklyResetTime ?? usage.knownWeeklyResetTime,
                     duration: Constants.weeklyWindow,
                     showRemaining: false,
                     excludingWeekends: excludeWeekends
@@ -1505,13 +1505,13 @@ final class MenuBarIconRenderer {
 
         switch metricType {
         case .session:
-            resetTime = usage.sessionResetTime
+            resetTime = usage.knownSessionResetTime
             duration = Constants.sessionWindow
         case .week:
-            resetTime = usage.weeklyResetTime
+            resetTime = usage.knownWeeklyResetTime
             duration = Constants.weeklyWindow
         case .fable:
-            resetTime = usage.fableWeeklyResetTime ?? usage.weeklyResetTime
+            resetTime = usage.fableWeeklyResetTime ?? usage.knownWeeklyResetTime
             duration = Constants.weeklyWindow
         case .api:
             return nil

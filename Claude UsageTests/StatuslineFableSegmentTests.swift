@@ -144,4 +144,18 @@ final class StatuslineFableSegmentTests: XCTestCase {
         let hostile = #"{"model":{"display_name":"Opus 5.5"},"effort":{"level":"high\u001b[31m"}}"#
         XCTAssertFalse(try modelOutput(showEffort: "1", input: hostile).contains("·"))
     }
+
+    // MARK: - Unknown reset from the app (#391)
+
+    func testEmptyCachedResetFallsBackToStdinReset() throws {
+        // Cache written by the app when claude.ai reported no reset: RESETS_AT is empty.
+        let cache = ["UTILIZATION=40", "RESETS_AT=", "TIMESTAMP=\(Int(Date().timeIntervalSince1970))"]
+        // On a whole minute, so rounding in the script and truncation in DateFormatter agree.
+        let reset = (Int(Date().timeIntervalSince1970) / 60 + 125) * 60
+        let input = "{\"rate_limits\":{\"five_hour\":{\"used_percentage\":40,\"resets_at\":\(reset)}}}"
+        let output = try runScript(showFable: "0", cache: cache, input: input, extraConfig: ["SHOW_RESET_TIME=1", "USE_24_HOUR_TIME=1"])
+        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "HH:mm"
+        let expected = f.string(from: Date(timeIntervalSince1970: TimeInterval(reset)))
+        XCTAssertTrue(output.contains(expected), "expected \(expected) tz=\(TimeZone.current.identifier) in: \(output)")
+    }
 }

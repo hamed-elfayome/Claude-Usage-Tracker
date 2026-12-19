@@ -946,25 +946,33 @@ class ClaudeAPIService: APIServiceProtocol {
             // Extract session usage (five_hour)
             var sessionPercentage = 0.0
             var sessionResetTime = Date().addingTimeInterval(5 * 3600)
+            var sessionResetKnown = false
             let fiveHour = json["five_hour"] as? [String: Any]
             if let fiveHour {
                 if let utilization = fiveHour["utilization"] {
                     sessionPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = fiveHour["resets_at"] as? String {
-                    sessionResetTime = Date.fromISO8601(resetsAt) ?? sessionResetTime
+                    if let parsed = Date.fromISO8601(resetsAt) {
+                        sessionResetTime = parsed
+                        sessionResetKnown = true
+                    }
                 }
             }
 
             // Extract weekly usage (seven_day)
             var weeklyPercentage = 0.0
             var weeklyResetTime = Date().nextMonday1259pm()
+            var weeklyResetKnown = false
             if let sevenDay = json["seven_day"] as? [String: Any] {
                 if let utilization = sevenDay["utilization"] {
                     weeklyPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDay["resets_at"] as? String {
-                    weeklyResetTime = Date.fromISO8601(resetsAt) ?? weeklyResetTime
+                    if let parsed = Date.fromISO8601(resetsAt) {
+                        weeklyResetTime = parsed
+                        weeklyResetKnown = true
+                    }
                 }
             }
 
@@ -1100,6 +1108,9 @@ class ClaudeAPIService: APIServiceProtocol {
                 userTimezone: .current
             )
 
+            usage.sessionResetKnown = sessionResetKnown
+            usage.weeklyResetKnown = weeklyResetKnown
+
             // Member's monthly spend limit set by the organization (Enterprise
             // seats). The month-to-date spend comes with it; /usage/spend, when
             // available, overwrites that figure later with the same number.
@@ -1192,7 +1203,7 @@ class ClaudeAPIService: APIServiceProtocol {
 
         LoggingService.shared.log("ClaudeAPIService: Parsed usage from headers - session: \(String(format: "%.1f", sessionPercentage))%, weekly: \(String(format: "%.1f", weeklyPercentage))%")
 
-        return ClaudeUsage(
+        var usage = ClaudeUsage(
             sessionTokensUsed: 0,
             sessionLimit: 0,
             sessionPercentage: sessionPercentage,
@@ -1221,6 +1232,9 @@ class ClaudeAPIService: APIServiceProtocol {
             lastUpdated: Date(),
             userTimezone: .current
         )
+        usage.sessionResetKnown = sessionResetTimestamp > 0
+        usage.weeklyResetKnown = weeklyResetTimestamp > 0
+        return usage
     }
 
     // MARK: - Parsing Helpers
