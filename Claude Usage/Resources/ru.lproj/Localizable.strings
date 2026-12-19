@@ -265,6 +265,8 @@
 "error.session_key_not_found" = "Ключ сеанса не найден";
 "error.cli_login_expired" = "Сохранённый вход Claude Code для %@ истёк";
 "error.cli_login_expired_suggestion" = "Переключение отменено, текущий вход оставлен как есть, поэтому запущенные сеансы Claude Code продолжают работать. Чтобы снова связать %@, выполните /login в Claude Code с этой учётной записью, затем переключитесь на %@ ещё раз.";
+"error.cli_login_expired_switch_prompt" = "Текущий вход остаётся как есть, поэтому запущенные сеансы Claude Code продолжают работать. Всё равно переключиться на %@, чтобы снова его связать? После переключения выполните /login в Claude Code с учётной записью %@.";
+"error.cli_login_expired_switch_anyway" = "Всё равно переключиться";
 "error.session_key_not_found.suggestion" = "Укажите ключ сеанса Claude в настройках";
 "error.session_key_invalid" = "Неверный ключ сеанса";
 "error.session_key_invalid.suggestion" = "Проверьте формат ключа сеанса. Он должен начинаться с «sk-ant-»";
