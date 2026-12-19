@@ -12,10 +12,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Russian localization**: Russian (Русский) is now available as the 16th interface language, in the app and the desktop widgets. Profile counts use a number-neutral label.
 - **Profile icons**: each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: its initial letter (the default, as before), the provider logo, or one of 14 symbols. Click the icon in Manage Profiles to change it.
 - **Provider logos**: the Claude and OpenAI marks now ship in the app instead of SF Symbol stand-ins.
+- **Google Antigravity provider**: track Antigravity quota beside Claude and Codex. The app runs the signed-in Antigravity CLI (`agy --print /usage`, which uses no tokens) and stores no Google credential. The popover lists every quota group; each profile picks the group its menu bar shows: Claude & GPT models (5-hour and weekly) or Gemini models (weekly). Every Antigravity profile shares one `agy` call per refresh.
 
 ### Fixed
 
 - **Menu bar spacing with multiple profiles**: each profile's item is now as wide as a standard menu bar item. Before, AppKit's own padding came on top of the app's margin, so the items had about 1.5 times the space of their neighbours.
+
+### Changed
+
+- **Providers without a status page show no status** in the popover header, instead of Anthropic's.
+- **Setup wizard provider hints come from the provider registry**, so each provider card shows its own hint.
 
 ## [3.4.0] - 2026-11-13
 
