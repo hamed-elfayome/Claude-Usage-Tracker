@@ -210,6 +210,7 @@ struct UsageQuota: Codable, Equatable, Identifiable {
     enum Window: String, Codable {
         case session  // 5-hour rolling window
         case weekly
+        case daily    // e.g. Gemini's per-model daily quota
     }
 
     /// The provider's id for the quota (e.g. agy's `3p-weekly`).

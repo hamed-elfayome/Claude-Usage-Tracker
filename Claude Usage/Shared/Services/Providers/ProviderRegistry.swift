@@ -135,6 +135,30 @@ enum ProviderRegistry {
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.grok_hint"
         ),
+        .gemini: ProviderDescriptor(
+            id: .gemini,
+            displayName: "Gemini",
+            logoAssetName: "ProviderLogoGemini",
+            logoSystemSymbolFallback: "sparkle",
+            // Google publishes no Statuspage-compatible feed for the Gemini CLI.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                profileSwitching: .trackingOnly
+            ),
+            credentialSections: [.geminiAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.daily",
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.gemini_hint"
+        ),
     ]
 
     static func descriptor(for provider: Provider) -> ProviderDescriptor {
@@ -158,6 +182,8 @@ enum ProviderRegistry {
             return MuseUsageProvider.shared
         case .grok:
             return GrokUsageProvider.shared
+        case .gemini:
+            return GeminiUsageProvider.shared
         }
     }
 }

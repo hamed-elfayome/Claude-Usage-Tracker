@@ -1313,3 +1313,31 @@
 "grok.home_taken" = "Another Grok profile already uses this directory. Choose a different one.";
 "grok.create_failed" = "The profile could not be created. Check that the Grok home is valid and is not used by another profile.";
 "grok.test_success" = "Connected — %@, %d%% remaining";
+
+// MARK: - Gemini
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Gemini CLI daily quota per model";
+"setup.choose_provider.gemini_hint" = "Daily Gemini quota per model, from the Gemini CLI login";
+"usage.window.daily" = "Daily";
+"menubar.daily" = "Daily";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Daily quota per model, read with the Gemini CLI's Google login";
+"gemini.signed_in" = "Gemini CLI login found";
+"gemini.not_signed_in" = "No Gemini CLI login on this Mac";
+"gemini.test_connection" = "Test Connection";
+"gemini.test_success" = "Connected: %d models, most used %d%%";
+"gemini.login_title" = "Gemini CLI login";
+"gemini.login_subtitle" = "The app uses the Google account you signed in to the Gemini CLI with";
+"gemini.login_hint" = "Run this in Terminal and choose Login with Google, then click Rescan.";
+"gemini.install_hint" = "Install the Gemini CLI, run gemini and choose Login with Google, then click Rescan.";
+"gemini.accounts_note" = "Works with Gemini Code Assist Standard and Enterprise and with Google Workspace accounts. Since June 2026 Google no longer serves personal, AI Pro and Ultra accounts through the Gemini CLI; for those, add a Google Antigravity profile, which reports Gemini model quota too.";
+"gemini.privacy_note" = "The app reads the quota the way the CLI's /stats does: two read-only requests to Google, no prompt and no tokens. The CLI's login file is never changed, and a refreshed token is kept in memory only.";
+"gemini.rescan" = "Rescan";
+"gemini.use_gemini" = "Track Gemini";
+"error.gemini_not_signed_in" = "Not signed in to the Gemini CLI";
+"error.gemini_not_signed_in.suggestion" = "Run gemini in Terminal and choose Login with Google.";
+"error.gemini_login_expired" = "The Gemini CLI login has expired";
+"error.gemini_login_expired.suggestion" = "Run gemini once in Terminal to refresh the login.";
+"error.gemini_unsupported_account" = "Google no longer serves this account through the Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Personal, AI Pro and Ultra accounts can track Gemini quota with a Google Antigravity profile.";
+"error.gemini_unexpected_response" = "Unexpected response from the Gemini quota service";

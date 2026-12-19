@@ -978,12 +978,12 @@ struct SmartUsageDashboard: View {
                 UsageRow(
                     title: quota.titleKey.localized,
                     // Same labels as the session and All models rows of other providers.
-                    tag: quota.window == .weekly ? "menubar.weekly".localized : nil,
+                    tag: quota.window == .weekly ? "menubar.weekly".localized : quota.window == .daily ? "menubar.daily".localized : nil,
                     subtitle: quota.window == .session ? "menubar.5_hour_window".localized : nil,
                     usedPercentage: quota.usedPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: quota.resetTime,
-                    periodDuration: quota.window == .session ? Constants.sessionWindow : Constants.weeklyWindow,
+                    periodDuration: quota.window == .session ? Constants.sessionWindow : quota.window == .daily ? 24 * 3600 : Constants.weeklyWindow,
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,

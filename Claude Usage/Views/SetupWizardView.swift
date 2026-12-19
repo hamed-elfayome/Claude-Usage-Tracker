@@ -12,6 +12,7 @@ enum SetupMode {
     case antigravitySetup
     case museSetup
     case grokSetup(profileID: UUID, initialHomePath: String)
+    case geminiSetup
 }
 
 // MARK: - Wizard State Machine
@@ -67,6 +68,8 @@ struct SetupWizardView: View {
                         setupMode = .antigravitySetup
                     case .muse:
                         setupMode = .museSetup
+                    case .gemini:
+                        setupMode = .geminiSetup
                     case .grok:
                         if let profile = ProfileManager.shared.activeProfile {
                             let path = profile.provider == .grok
@@ -130,6 +133,14 @@ struct SetupWizardView: View {
                 },
                 onBack: { setupMode = .chooseProvider }
             )
+
+        case .geminiSetup:
+            GeminiAccountView(onDone: {
+                applyProvider(.gemini)
+                NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                dismiss()
+            }, onBack: { setupMode = .chooseProvider })
+            .frame(width: 580, height: 680)
 
         case .grokSetup(let profileID, let initialHomePath):
             GrokAccountView(setupProfileID: profileID, initialHomePath: initialHomePath, onDone: { homePath in

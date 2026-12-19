@@ -297,6 +297,8 @@ struct Profile: Codable, Identifiable, Equatable {
         case .grok:
             guard let home = GrokHome.resolve(grokHomePath) else { return false }
             return GrokCLIClient.locateExecutable() != nil && GrokCLIClient.authFileExists(in: home)
+        case .gemini:
+            return GeminiOAuthCredentials.fileExists()
         }
     }
 
@@ -316,7 +318,7 @@ struct Profile: Codable, Identifiable, Equatable {
             return AntigravityCLILocator.shared.cachedExecutable() != nil
         case .muse:
             return MuseCLIService.shared.isInstalled()
-        case .grok:
+        case .grok, .gemini:
             return hasUsageCredentials
         }
     }
