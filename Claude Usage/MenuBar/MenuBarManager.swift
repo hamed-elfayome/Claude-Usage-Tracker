@@ -1596,14 +1596,12 @@ class MenuBarManager: NSObject, ObservableObject {
 
         let profileId = currentProfile.id
 
-        // If usage dropped below 100%, clear the flag (session reset)
-        if usage.effectiveSessionPercentage < 100.0 {
+        // Room left (the session, or the weekly limit on weekly-only plans such as
+        // Grok): clear the flag and stay.
+        if usage.hasCapacityForAutoSwitch {
             autoSwitchedProfileIds.remove(profileId)
             return
         }
-
-        // Guard: usage must be >= 100%
-        guard usage.effectiveSessionPercentage >= 100.0 else { return }
 
         // Guard: don't re-trigger for this profile
         guard !autoSwitchedProfileIds.contains(profileId) else { return }
@@ -1666,7 +1664,7 @@ class MenuBarManager: NSObject, ObservableObject {
             guard let candidateUsage = candidate.claudeUsage else { return candidate }
 
             // Must be below 100%
-            if candidateUsage.effectiveSessionPercentage < 100.0 {
+            if candidateUsage.hasCapacityForAutoSwitch {
                 return candidate
             }
         }

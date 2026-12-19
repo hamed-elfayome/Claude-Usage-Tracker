@@ -171,12 +171,23 @@ class ProfileManager: ObservableObject {
 
     // MARK: - Profile Operations
 
-    func createProfile(name: String? = nil, provider: Provider = .anthropic, copySettingsFrom: Profile? = nil) -> Profile {
+    var hasGrokProfile: Bool { profiles.contains { $0.provider == .grok } }
+
+    /// `nil` only for a Grok profile whose CLI directory is missing or already
+    /// used by another profile (each Grok account needs its own GROK_HOME).
+    @discardableResult
+    func createProfile(name: String? = nil, provider: Provider = .anthropic, grokHomePath: String? = nil, copySettingsFrom: Profile? = nil) -> Profile? {
         // A provider that allows one profile never gets a second: hand back the existing one.
         if !provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles,
            let existing = profiles.first(where: { $0.provider == provider }) {
             LoggingService.shared.log("ProfileManager: \(provider.rawValue) allows one profile; returning the existing one")
             return existing
+        }
+
+        var grokHome: URL?
+        if provider == .grok {
+            guard let directory = GrokHome.available(for: nil, path: grokHomePath, in: profiles) else { return nil }
+            grokHome = directory
         }
 
         let usedNames = profiles.map { $0.name }
@@ -195,6 +206,7 @@ class ProfileManager: ObservableObject {
             id: UUID(),
             name: profileName,
             provider: provider,
+            grokHomePath: grokHome?.path,
             hasCliAccount: false,
             iconConfig: iconConfig,
             refreshInterval: copySettingsFrom?.refreshInterval ?? 30.0,

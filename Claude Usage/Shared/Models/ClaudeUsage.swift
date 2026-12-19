@@ -29,6 +29,13 @@ struct ClaudeUsage: Codable, Equatable {
     /// The weekly reset, or `nil` when the provider didn't report one.
     var knownWeeklyResetTime: Date? { weeklyResetKnown ? weeklyResetTime : nil }
 
+    /// Room left for auto-switch: the session window when the plan has one, otherwise
+    /// the weekly limit (weekly-only providers such as Grok).
+    var hasCapacityForAutoSwitch: Bool {
+        if hasSessionLimit { return effectiveSessionPercentage < 100 }
+        return !hasWeeklyLimit || weeklyPercentage < 100
+    }
+
     /// Returns 0% if there is no session limit or its window has expired, otherwise the raw percentage.
     var effectiveSessionPercentage: Double {
         !hasSessionLimit || sessionResetTime < Date() ? 0.0 : sessionPercentage

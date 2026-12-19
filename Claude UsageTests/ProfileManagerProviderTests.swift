@@ -149,7 +149,7 @@ final class ProfileManagerProviderTests: XCTestCase {
         manager.loadProfiles()
         XCTAssertFalse(manager.shownProviders.contains(.codex))
 
-        let codex = manager.createProfile(name: "Codex", provider: .codex)
+        let codex = try XCTUnwrap(manager.createProfile(name: "Codex", provider: .codex))
         XCTAssertEqual(manager.activeProfileIds[.codex], codex.id)
         XCTAssertTrue(manager.shownProviders.contains(.codex))
         XCTAssertEqual(manager.primaryProvider, .anthropic, "creating never changes the primary provider")
@@ -284,7 +284,7 @@ final class ProfileManagerProviderTests: XCTestCase {
         try seed([profile("Claude", .anthropic)], active: nil)
         let (manager, _, _) = makeManager()
         manager.loadProfiles()
-        let second = manager.createProfile(name: "Claude 2", provider: .anthropic)
+        let second = try XCTUnwrap(manager.createProfile(name: "Claude 2", provider: .anthropic))
         XCTAssertEqual(manager.profiles.first { $0.id == second.id }?.isSelectedForDisplay, false)
     }
 

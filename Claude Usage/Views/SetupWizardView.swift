@@ -11,6 +11,7 @@ enum SetupMode {
     case codexSetup
     case antigravitySetup
     case museSetup
+    case grokSetup(profileID: UUID, initialHomePath: String)
 }
 
 // MARK: - Wizard State Machine
@@ -57,9 +58,8 @@ struct SetupWizardView: View {
                 onSelect: { provider in
                     switch provider {
                     case .anthropic:
-                        // Anthropic is the default; make it explicit in case a
-                        // previous codex setup was completed and re-entered.
-                        applyProvider(.anthropic)
+                        // The profile becomes Anthropic once setup completes
+                        // (startTrackingWithCLI / the manual flow), not on Back.
                         setupMode = .loading
                     case .codex:
                         setupMode = .codexSetup
@@ -67,6 +67,13 @@ struct SetupWizardView: View {
                         setupMode = .antigravitySetup
                     case .muse:
                         setupMode = .museSetup
+                    case .grok:
+                        if let profile = ProfileManager.shared.activeProfile {
+                            let path = profile.provider == .grok
+                                ? (profile.grokHomePath ?? "")
+                                : GrokHome.suggestedPath(in: ProfileManager.shared.profiles, excluding: profile.id)
+                            setupMode = .grokSetup(profileID: profile.id, initialHomePath: path)
+                        }
                     }
                 },
                 onSkip: { dismiss() }
@@ -123,6 +130,30 @@ struct SetupWizardView: View {
                 },
                 onBack: { setupMode = .chooseProvider }
             )
+
+        case .grokSetup(let profileID, let initialHomePath):
+            GrokAccountView(setupProfileID: profileID, initialHomePath: initialHomePath, onDone: { homePath in
+                let manager = ProfileManager.shared
+                guard let configured = GrokUsageProvider.setupProfile(
+                    for: profileID, activeID: manager.activeProfile?.id,
+                    profiles: manager.profiles, homePath: homePath
+                ), var profile = manager.profiles.first(where: { $0.id == profileID }) else {
+                    setupMode = .chooseProvider
+                    return
+                }
+                // Store the CLI directory first, then flip the provider through
+                // changeProvider so per-provider state moves with it.
+                profile.grokHomePath = configured.grokHomePath
+                if profile.provider != .grok {
+                    profile.claudeUsage = nil
+                    profile.apiUsage = nil
+                }
+                manager.updateProfile(profile)
+                applyProvider(.grok)
+                NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                dismiss()
+            }, onBack: { setupMode = .chooseProvider })
+            .frame(width: 580, height: 680)
         }
     }
 
@@ -165,6 +196,7 @@ struct SetupWizardView: View {
 
         do {
             try ClaudeCodeSyncService.shared.syncToProfile(profileId)
+            applyProvider(.anthropic)
             NotificationCenter.default.post(name: .credentialsChanged, object: nil)
             dismiss()
         } catch {
@@ -821,6 +853,11 @@ struct ConfirmStepSetup: View {
 
                 // Also update the Profile model with the new credentials
                 if var profile = ProfileManager.shared.activeProfile {
+                    if profile.provider != .anthropic {
+                        let id = profile.id
+                        ProfileManager.shared.changeProvider(of: id, to: .anthropic)
+                        profile = ProfileManager.shared.profiles.first(where: { $0.id == id }) ?? profile
+                    }
                     profile.claudeSessionKey = wizardState.sessionKey
                     profile.organizationId = wizardState.selectedOrgId
                     profile.autoStartSessionEnabled = wizardState.autoStartSessionEnabled

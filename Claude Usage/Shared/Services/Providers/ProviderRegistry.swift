@@ -111,6 +111,30 @@ enum ProviderRegistry {
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.muse_hint"
         ),
+        .grok: ProviderDescriptor(
+            id: .grok,
+            displayName: "Grok",
+            logoAssetName: "ProviderLogoGrok",
+            logoSystemSymbolFallback: "sparkles",
+            // xAI publishes no Statuspage-compatible feed.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                profileSwitching: .trackingOnly
+            ),
+            credentialSections: [.grokAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.session",
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.grok_hint"
+        ),
     ]
 
     static func descriptor(for provider: Provider) -> ProviderDescriptor {
@@ -132,6 +156,8 @@ enum ProviderRegistry {
             return AntigravityUsageProvider.shared
         case .muse:
             return MuseUsageProvider.shared
+        case .grok:
+            return GrokUsageProvider.shared
         }
     }
 }
