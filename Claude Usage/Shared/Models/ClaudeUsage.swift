@@ -149,6 +149,16 @@ struct ClaudeUsage: Codable, Equatable {
         return used / limit * 100.0
     }
 
+    /// Takes the `/usage/spend` total only when `/usage` did not report the member's
+    /// spend itself. When `/usage` carries a `spend` object, its `used` is the figure
+    /// that sits next to the organization's limit, and `/usage/spend` has been seen to
+    /// disagree with it (0.00 against claude.ai's $1.12, #375).
+    mutating func applyPersonalSpendFallback(_ personal: (usedMinorUnits: Double, currency: String)) {
+        guard personalSpendLimit == nil else { return }
+        personalSpendUsed = personal.usedMinorUnits
+        personalSpendCurrency = personal.currency
+    }
+
     /// The calendar month containing `now`, as the reset time (start of the
     /// next month) and the month's length. Spend is month-to-date in the local
     /// calendar (see ClaudeAPIService.fetchPersonalSpend).

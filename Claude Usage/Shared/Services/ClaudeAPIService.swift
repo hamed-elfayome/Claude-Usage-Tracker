@@ -541,8 +541,7 @@ class ClaudeAPIService: APIServiceProtocol {
         }
 
         if let personal = await personalSpendTask {
-            claudeUsage.personalSpendUsed = personal.usedMinorUnits
-            claudeUsage.personalSpendCurrency = personal.currency
+            claudeUsage.applyPersonalSpendFallback(personal)
         }
 
         return claudeUsage
@@ -613,8 +612,7 @@ class ClaudeAPIService: APIServiceProtocol {
             }
 
             if let personal = await personalSpendTask {
-                claudeUsage.personalSpendUsed = personal.usedMinorUnits
-                claudeUsage.personalSpendCurrency = personal.currency
+                claudeUsage.applyPersonalSpendFallback(personal)
             }
 
             return claudeUsage

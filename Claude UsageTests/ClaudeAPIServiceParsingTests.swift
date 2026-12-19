@@ -102,6 +102,23 @@ final class ClaudeAPIServiceParsingTests: XCTestCase {
         XCTAssertNil(usage.reportedMonthlySpendPercentage(targetCents: nil))
     }
 
+    func testUsageSpendDoesNotOverrideSpendReportedWithTheLimit() {
+        var usage = ClaudeUsage.empty
+        usage.personalSpendLimit = 20_000
+        usage.personalSpendUsed = 112
+        usage.personalSpendCurrency = "USD"
+        usage.applyPersonalSpendFallback((usedMinorUnits: 0, currency: "EUR"))
+        XCTAssertEqual(usage.personalSpendUsed, 112)
+        XCTAssertEqual(usage.personalSpendCurrency, "USD")
+    }
+
+    func testUsageSpendFillsSpendWhenUsageReportsNone() {
+        var usage = ClaudeUsage.empty
+        usage.applyPersonalSpendFallback((usedMinorUnits: 345, currency: "USD"))
+        XCTAssertEqual(usage.personalSpendUsed, 345)
+        XCTAssertEqual(usage.personalSpendCurrency, "USD")
+    }
+
     func testCurrentMonthWindowSpansTheCalendarMonth() throws {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!
