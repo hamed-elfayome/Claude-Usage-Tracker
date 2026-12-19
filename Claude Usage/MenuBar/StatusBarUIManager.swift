@@ -29,7 +29,7 @@ final class StatusBarUIManager {
     private var lastImageData: [ObjectIdentifier: Data] = [:]
 
     // Icon renderer for creating menu bar images
-    private let renderer = MenuBarIconRenderer()
+    private let renderer = MenuBarIconRenderer.shared
 
     weak var delegate: StatusBarUIManagerDelegate?
 

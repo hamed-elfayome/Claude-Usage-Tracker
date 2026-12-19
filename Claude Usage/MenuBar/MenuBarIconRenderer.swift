@@ -10,6 +10,11 @@ import Cocoa
 /// Handles rendering of individual metric icons for the menu bar
 final class MenuBarIconRenderer {
 
+    /// One stateless renderer for the app's lifetime. Deallocating an instance aborts
+    /// inside the Swift runtime's main-actor deinit back-deploy shim (seen in the test
+    /// host), so the app never lets one go, including at quit.
+    static let shared = MenuBarIconRenderer()
+
     // MARK: - Public Methods
 
     /// Creates an image for a specific metric
