@@ -54,6 +54,14 @@ nonisolated struct GrokCLIClient {
         let input = Pipe()
         let output = Pipe()
         let exited = Pipe()
+        // Registered before anything can throw, so a failed launch can't leak the
+        // pipes (#393). Runs last, after the process cleanup below.
+        defer {
+            for pipe in [input, output, exited] {
+                try? pipe.fileHandleForReading.close()
+                try? pipe.fileHandleForWriting.close()
+            }
+        }
         process.executableURL = executable
         // Each request uses its profile's login, never a shared leader or a process-wide API key.
         var environment = ProcessInfo.processInfo.environment

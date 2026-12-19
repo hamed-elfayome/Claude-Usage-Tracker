@@ -1379,10 +1379,16 @@ struct UsageRow: View {
     /// "1h 20m ahead of pace" / "40m under pace", shown with the pace marker. Hidden
     /// within a minute of even pace.
     private var paceOffsetText: String? {
-        guard showPaceMarker, let elapsed = rawElapsedFraction, let period = periodDuration else { return nil }
+        // The timeline counts only paced time (weekdays, or working hours when a
+        // schedule is on), so the gap converts to the time that actually counts.
+        guard showPaceMarker, let period = periodDuration,
+              let timeline = UsageStatusCalculator.pacingTimeline(
+                resetTime: resetTime, duration: period,
+                excludingWeekends: excludeWeekends, workingTimeSchedule: workingTimeSchedule
+              ) else { return nil }
         let offset = UsageStatusCalculator.paceOffset(
-            usedPercentage: usedPercentage, elapsedFraction: elapsed,
-            period: period, excludeWeekends: excludeWeekends
+            usedPercentage: usedPercentage, elapsedFraction: timeline.elapsedFraction,
+            period: timeline.totalPacedSeconds
         )
         guard abs(offset) >= 60 else { return nil }
         let amount = Date(timeIntervalSinceNow: abs(offset)).timeRemainingString()

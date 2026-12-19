@@ -83,6 +83,13 @@ enum AntigravityUsageMapper {
         usage.weeklyPercentage = usedPercent(weekly)
         usage.weeklyResetTime = resetTime(weekly, previous: previous?.weeklyResetTime, window: weeklyWindow, now: now)
 
+        // Placeholders (window not started, nothing to carry over) are never shown
+        // or used for pace (#391); a carried-over reset is only as known as before.
+        usage.sessionResetKnown = resetIsKnown(session, previousKnown: previous?.sessionResetKnown ?? false,
+                                               previous: previous?.sessionResetTime, now: now)
+        usage.weeklyResetKnown = resetIsKnown(weekly, previousKnown: previous?.weeklyResetKnown ?? false,
+                                              previous: previous?.weeklyResetTime, now: now)
+
         usage.quotas = allQuotas(response, menuBarPool: pool, now: now)
         usage.planType = nil
         usage.lastUpdated = now
@@ -131,6 +138,13 @@ enum AntigravityUsageMapper {
         }
         if let previous, previous > now { return previous }
         return now.addingTimeInterval(window)
+    }
+
+    /// Whether `resetTime(...)` returned a real reset rather than a placeholder.
+    static func resetIsKnown(_ bucket: AntigravityQuotaBucket?, previousKnown: Bool, previous: Date?, now: Date) -> Bool {
+        if let bucket, isStarted(bucket, now: now), bucket.resetTime != nil { return true }
+        if let previous, previous > now { return previousKnown }
+        return false
     }
 
     static func isStarted(_ bucket: AntigravityQuotaBucket, now: Date) -> Bool {

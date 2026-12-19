@@ -264,147 +264,41 @@ final class MuseCLIService {
         arguments: [String],
         timeoutSeconds: TimeInterval
     ) async throws -> ProcessResult {
-        try await withCheckedThrowingContinuation { continuation in
-            DispatchQueue.global(qos: .utility).async {
-                let process = Process()
-                process.executableURL = URL(fileURLWithPath: executable)
-                process.arguments = arguments
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        var env = ProcessInfo.processInfo.environment
+        env["MUSE_NO_AUTO_UPDATE"] = "1"
+        env["MUSE_LOGIN"] = "0"
+        env["MUSE_LAUNCHER_INSTALL"] = "0"
+        let existingPath = env["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
+        env["PATH"] = "\(home)/.local/bin:/opt/homebrew/bin:/usr/local/bin:\(existingPath)"
 
-                let home = FileManager.default.homeDirectoryForCurrentUser.path
-                var env = ProcessInfo.processInfo.environment
-                env["MUSE_NO_AUTO_UPDATE"] = "1"
-                env["MUSE_LOGIN"] = "0"
-                env["MUSE_LAUNCHER_INSTALL"] = "0"
-                let existingPath = env["PATH"] ?? "/usr/bin:/bin:/usr/sbin:/sbin"
-                env["PATH"] = "\(home)/.local/bin:/opt/homebrew/bin:/usr/local/bin:\(existingPath)"
-                process.environment = env
-
-                let stdoutPipe = Pipe()
-                let stderrPipe = Pipe()
-                process.standardOutput = stdoutPipe
-                process.standardError = stderrPipe
-                process.standardInput = FileHandle.nullDevice
-
-                let dataLock = NSLock()
-                var stdoutData = Data()
-                var stderrData = Data()
-                var didResume = false
-                var didTimeOut = false
-                var timeoutWorkItem: DispatchWorkItem?
-
-                func append(_ chunk: Data, to buffer: inout Data) {
-                    dataLock.lock()
-                    defer { dataLock.unlock() }
-                    if buffer.count < Self.maxOutputBytes {
-                        let remaining = Self.maxOutputBytes - buffer.count
-                        buffer.append(chunk.prefix(remaining))
-                    }
-                }
-
-                // Reads and the final close are serialized: a readability handler
-                // already in flight must not read a descriptor finish() has closed.
-                let ioLock = NSLock()
-                var pipesClosed = false
-                func readChunk(_ handle: FileHandle) -> Data? {
-                    ioLock.lock()
-                    defer { ioLock.unlock() }
-                    return pipesClosed ? nil : handle.availableData
-                }
-
-                stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
-                    guard let chunk = readChunk(handle) else { return }
-                    if chunk.isEmpty {
-                        handle.readabilityHandler = nil
-                    } else {
-                        append(chunk, to: &stdoutData)
-                    }
-                }
-
-                stderrPipe.fileHandleForReading.readabilityHandler = { handle in
-                    guard let chunk = readChunk(handle) else { return }
-                    if chunk.isEmpty {
-                        handle.readabilityHandler = nil
-                    } else {
-                        append(chunk, to: &stderrData)
-                    }
-                }
-
-                func finish(result: Result<ProcessResult, Error>) {
-                    dataLock.lock()
-                    guard !didResume else {
-                        dataLock.unlock()
-                        return
-                    }
-                    didResume = true
-                    timeoutWorkItem?.cancel()
-                    stdoutPipe.fileHandleForReading.readabilityHandler = nil
-                    stderrPipe.fileHandleForReading.readabilityHandler = nil
-                    dataLock.unlock()
-
-                    // Releasing a Pipe does not close its descriptors (#393); finish runs
-                    // once on every path, after the last read, so close them all here.
-                    ioLock.lock()
-                    pipesClosed = true
-                    for pipe in [stdoutPipe, stderrPipe] {
-                        try? pipe.fileHandleForReading.close()
-                        try? pipe.fileHandleForWriting.close()
-                    }
-                    ioLock.unlock()
-
-                    continuation.resume(with: result)
-                }
-
-                process.terminationHandler = { proc in
-                    let trailingOut = stdoutPipe.fileHandleForReading.readDataToEndOfFile()
-                    let trailingErr = stderrPipe.fileHandleForReading.readDataToEndOfFile()
-
-                    dataLock.lock()
-                    if !trailingOut.isEmpty && stdoutData.count < Self.maxOutputBytes {
-                        stdoutData.append(trailingOut.prefix(Self.maxOutputBytes - stdoutData.count))
-                    }
-                    if !trailingErr.isEmpty && stderrData.count < Self.maxOutputBytes {
-                        stderrData.append(trailingErr.prefix(Self.maxOutputBytes - stderrData.count))
-                    }
-                    let outText = String(data: stdoutData, encoding: .utf8) ?? ""
-                    let errText = String(data: stderrData, encoding: .utf8) ?? ""
-                    let timedOut = didTimeOut
-                    dataLock.unlock()
-
-                    finish(result: .success(ProcessResult(
-                        exitCode: proc.terminationStatus,
-                        stdout: outText,
-                        stderr: errText,
-                        timedOut: timedOut
-                    )))
-                }
-
-                let workItem = DispatchWorkItem {
-                    dataLock.lock()
-                    didTimeOut = true
-                    dataLock.unlock()
-                    if process.isRunning {
-                        process.terminate()
-                    }
-                }
-                timeoutWorkItem = workItem
-                DispatchQueue.global(qos: .utility).asyncAfter(
-                    deadline: .now() + timeoutSeconds,
-                    execute: workItem
-                )
-
-                do {
-                    try process.run()
-                } catch {
-                    finish(result: .failure(AppError(
-                        code: .providerCredentialsNotFound,
-                        message: "error.muse_cli_not_found".localized,
-                        technicalDetails: error.localizedDescription,
-                        underlyingError: error,
-                        isRecoverable: true,
-                        recoverySuggestion: "error.muse_cli_not_found.suggestion".localized
-                    )))
-                }
-            }
+        // The shared runner polls with one deadline, escalates SIGTERM to SIGKILL,
+        // caps output and closes every pipe, so a CLI that ignores SIGTERM or a
+        // child that keeps the pipes open can't hang a refresh.
+        let result: AntigravityProcessResult
+        do {
+            result = try await AntigravityProcessRunner.run(
+                executable: URL(fileURLWithPath: executable),
+                arguments: arguments,
+                environment: env,
+                timeout: timeoutSeconds,
+                maxOutputBytes: Self.maxOutputBytes
+            )
+        } catch {
+            throw AppError(
+                code: .providerCredentialsNotFound,
+                message: "error.muse_cli_not_found".localized,
+                technicalDetails: error.localizedDescription,
+                underlyingError: error,
+                isRecoverable: true,
+                recoverySuggestion: "error.muse_cli_not_found.suggestion".localized
+            )
         }
+        return ProcessResult(
+            exitCode: result.exitCode ?? -1,
+            stdout: String(decoding: result.stdout, as: UTF8.self),
+            stderr: String(decoding: result.stderr, as: UTF8.self),
+            timedOut: result.timedOut
+        )
     }
 }

@@ -85,8 +85,13 @@ final class MenuBarIconRenderer {
                 isMonthlySpend: monthlySpendPercentage != nil
             ) else { return nil }
             // Get raw used percentage
-            let rawUsed: Double = limitingAssessment?.candidate.usedPercentage
-                ?? (metricType == .session ? usage.sessionPercentage : monthlySpendPercentage ?? usage.weeklyPercentage)
+            let rawUsed: Double = limitingAssessment?.candidate.usedPercentage ?? {
+                switch metricType {
+                case .session: return usage.sessionPercentage
+                case .fable: return usage.fableWeeklyPercentage
+                default: return monthlySpendPercentage ?? usage.weeklyPercentage
+                }
+            }()
             return PaceStatus.calculate(
                 usedPercentage: rawUsed,
                 elapsedFraction: Double(rawElapsed)
@@ -796,7 +801,7 @@ final class MenuBarIconRenderer {
 
         // Draw the number (#184), or S/W, in the CENTER of the circle
         if showValueInRing {
-            let value = "\(Int(metricData.percentage.rounded()))" as NSString
+            let value = "\(Int(metricData.percentage))" as NSString  // truncated, like every other label
             let valueAttributes: [NSAttributedString.Key: Any] = [
                 .font: NSFont.monospacedDigitSystemFont(ofSize: value.length > 2 ? 7 : 8.5, weight: .bold),
                 .foregroundColor: textColor

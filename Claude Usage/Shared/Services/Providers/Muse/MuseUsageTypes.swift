@@ -63,7 +63,7 @@ struct MuseUsageReading: Equatable {
     let weekly: MuseUsageWindow?
 
     func toClaudeUsage(now: Date = Date()) -> ClaudeUsage {
-        ClaudeUsage(
+        var usage = ClaudeUsage(
             sessionTokensUsed: 0,
             sessionLimit: 0,
             sessionPercentage: window?.usedPercent ?? 0,
@@ -86,6 +86,11 @@ struct MuseUsageReading: Equatable {
             lastUpdated: now,
             userTimezone: .current
         )
+        // A window muse reports without a reset gets a placeholder that is never
+        // shown or used for pace (#391).
+        usage.sessionResetKnown = window?.resetsAt != nil
+        usage.weeklyResetKnown = weekly?.resetsAt != nil
+        return usage
     }
 }
 
@@ -130,7 +135,7 @@ enum MuseUsageParser {
 
         let object = try decodeJSONObject(from: clean)
 
-        guard let schemaVersion = numberValue(object["schemaVersion"]), Int(schemaVersion) == 1,
+        guard let schemaVersion = numberValue(object["schemaVersion"]), schemaVersion == 1,
               object.keys.contains("allowance") else {
             throw AppError(
                 code: .apiInvalidResponse,
