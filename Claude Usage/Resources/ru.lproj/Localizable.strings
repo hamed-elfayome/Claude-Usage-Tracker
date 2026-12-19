@@ -1156,3 +1156,24 @@
 "keep_awake.consent_confirm" = "Добавить хуки и включить";
 "keep_awake.problem_hooks" = "Авторежим не видит Claude Code: хуков нет в ~/.claude/settings.json. Выключите авторежим и включите снова, чтобы установить их заново.";
 "keep_awake.problem_listener" = "Авторежим не видит Claude Code: порт локального слушателя занят другим приложением или другой копией Claude Usage.";
+
+/* Profile icon */
+"profile_icon.title" = "Значок профиля";
+"profile_icon.hint" = "Показывается в круге в строке меню и во всплывающем окне.";
+"profile_icon.choose" = "Выбрать значок профиля";
+"profile_icon.initial" = "Первая буква";
+"profile_icon.logo" = "Логотип %@";
+"profile_icon.symbol.work" = "Работа";
+"profile_icon.symbol.home" = "Дом";
+"profile_icon.symbol.leisure" = "Досуг";
+"profile_icon.symbol.study" = "Учёба";
+"profile_icon.symbol.school" = "Школа";
+"profile_icon.symbol.sideProject" = "Сторонний проект";
+"profile_icon.symbol.personal" = "Личное";
+"profile_icon.symbol.favourite" = "Избранное";
+"profile_icon.symbol.fast" = "Быстро";
+"profile_icon.symbol.nature" = "Природа";
+"profile_icon.symbol.travel" = "Путешествия";
+"profile_icon.symbol.team" = "Команда";
+"profile_icon.symbol.client" = "Клиент";
+"profile_icon.symbol.code" = "Код";
