@@ -564,6 +564,9 @@
 "multiprofile.info" = "Her sağlayıcı, etkin profilinin kullanımını durumu gösteren renkle (yeşil/turuncu/kırmızı) gösterir";
 "multiprofile.active_badge" = "Etkin";
 "multiprofile.at_least_one" = "En az bir sağlayıcı seçilmelidir";
+"multiprofile.every_profile" = "Seçilen her profili göster";
+"multiprofile.every_profile_description" = "Sağlayıcı başına değil profil başına bir simge; aynı sağlayıcının iki hesabı yan yana görünebilir";
+"multiprofile.at_least_one_profile" = "En az bir profil seçilmelidir";
 "multiprofile.icon_style" = "Simge Stili";
 "multiprofile.style_circles" = "Daireler";
 "multiprofile.style_bars" = "Çubuklar";

@@ -553,6 +553,9 @@
 "multiprofile.info" = "هر ارائه‌دهنده مصرف نمایهٔ فعال خود را با رنگ نشان‌دهندهٔ وضعیت (سبز/نارنجی/قرمز) نمایش می‌دهد";
 "multiprofile.active_badge" = "فعال";
 "multiprofile.at_least_one" = "دست‌کم یک ارائه‌دهنده باید انتخاب شود";
+"multiprofile.every_profile" = "نمایش همهٔ نمایه‌های انتخاب‌شده";
+"multiprofile.every_profile_description" = "یک آیکن برای هر نمایه به‌جای هر ارائه‌دهنده، تا دو حساب از یک ارائه‌دهنده کنار هم دیده شوند";
+"multiprofile.at_least_one_profile" = "دست‌کم یک نمایه باید انتخاب شود";
 "multiprofile.icon_style" = "سبک آیکون";
 "multiprofile.style_circles" = "دایره‌ها";
 "multiprofile.style_bars" = "نوارها";

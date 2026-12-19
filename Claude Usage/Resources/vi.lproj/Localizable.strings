@@ -564,6 +564,9 @@
 "multiprofile.info" = "Mỗi nhà cung cấp hiển thị mức sử dụng của hồ sơ đang hoạt động, với màu biểu thị trạng thái (xanh lá/cam/đỏ)";
 "multiprofile.active_badge" = "Đang hoạt động";
 "multiprofile.at_least_one" = "Phải chọn ít nhất một nhà cung cấp";
+"multiprofile.every_profile" = "Hiện mọi hồ sơ đã chọn";
+"multiprofile.every_profile_description" = "Mỗi hồ sơ một biểu tượng thay vì mỗi nhà cung cấp, để hai tài khoản cùng nhà cung cấp nằm cạnh nhau";
+"multiprofile.at_least_one_profile" = "Phải chọn ít nhất một hồ sơ";
 "multiprofile.icon_style" = "Kiểu biểu tượng";
 "multiprofile.style_circles" = "Hình tròn";
 "multiprofile.style_bars" = "Thanh";

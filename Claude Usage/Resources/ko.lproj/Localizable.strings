@@ -157,6 +157,9 @@
 "multiprofile.info" = "각 제공자는 활성 프로필의 사용량을 상태 색상(녹색/주황색/빨간색)과 함께 표시";
 "multiprofile.active_badge" = "활성";
 "multiprofile.at_least_one" = "최소한 하나의 제공자가 선택되어야 합니다";
+"multiprofile.every_profile" = "선택한 모든 프로필 표시";
+"multiprofile.every_profile_description" = "제공자별이 아닌 프로필별로 하나씩 표시해 같은 제공자의 두 계정을 나란히 볼 수 있습니다";
+"multiprofile.at_least_one_profile" = "프로필을 하나 이상 선택해야 합니다";
 "multiprofile.icon_style" = "아이콘 스타일";
 "multiprofile.style_circles" = "원";
 "multiprofile.style_bars" = "막대";

@@ -23,6 +23,11 @@ class ProfileManager: ObservableObject {
     @Published private(set) var primaryProvider: Provider = .anthropic
     /// Providers shown as menu bar items in multi mode, in order.
     @Published private(set) var shownProviders: [Provider] = [.anthropic]
+
+    /// Multi mode shows every profile whose "show in menu bar" flag is set, several
+    /// of one provider side by side, instead of one item per provider (the
+    /// display before provider profiles; kept for people who track two accounts).
+    @Published private(set) var showsEveryProfile = false
     /// The profile the Settings window is editing (picked in its provider →
     /// profile tree). Editing a profile never activates it. Nil means the
     /// primary provider's active profile.
@@ -137,6 +142,19 @@ class ProfileManager: ObservableObject {
             }
         }
         shownProviders = dataStore.loadStoredShownProviders().flatMap { $0.isEmpty ? nil : $0 } ?? [primaryProvider]
+        // Decided once, BEFORE the first sync can rewrite the per-profile flags: a
+        // multi-mode setup that shows two profiles of one provider keeps doing so.
+        if let decided = dataStore.loadMultiDisplayEveryProfile() {
+            showsEveryProfile = decided
+        } else {
+            let keep = ProviderProfilesMigration.showsSeveralProfilesOfOneProvider(
+                profiles: profiles, multiMode: profileStore.loadDisplayMode() == .multi)
+            dataStore.saveMultiDisplayEveryProfile(keep)
+            showsEveryProfile = keep
+            if keep {
+                LoggingService.shared.log("ProfileManager: keeping side-by-side profiles in multi mode")
+            }
+        }
         syncDisplaySelection()
 
         // Resolve the primary provider's active profile
@@ -299,8 +317,32 @@ class ProfileManager: ObservableObject {
 
     /// Toggles whether the profile's PROVIDER is shown in the multi-mode menu bar.
     func toggleProfileSelection(_ id: UUID) {
+        if showsEveryProfile {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let index = self.profiles.firstIndex(where: { $0.id == id }) else { return }
+                let selectedCount = self.profiles.filter(\.isSelectedForDisplay).count
+                if self.profiles[index].isSelectedForDisplay && selectedCount <= 1 { return }  // keep one item
+                self.profiles[index].isSelectedForDisplay.toggle()
+                self.profileStore.saveProfiles(self.profiles)
+                NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
+            }
+            return
+        }
         guard let provider = profiles.first(where: { $0.id == id })?.provider else { return }
         toggleShownProvider(provider)
+    }
+
+    /// Switches multi mode between one item per provider and every selected profile.
+    func setShowsEveryProfile(_ on: Bool) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self, self.showsEveryProfile != on else { return }
+            self.showsEveryProfile = on
+            self.dataStore.saveMultiDisplayEveryProfile(on)
+            // Turning it on starts from what is shown now (the flags already match);
+            // turning it off goes back to the active profile of each shown provider.
+            self.syncDisplaySelection()
+            NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
+        }
     }
 
     func toggleShownProvider(_ provider: Provider) {
@@ -330,15 +372,17 @@ class ProfileManager: ObservableObject {
     /// Single mode: the primary provider's active profile. Multi mode: the active
     /// profile of each shown provider, in `shownProviders` order.
     func getSelectedProfiles() -> [Profile] {
-        displayMode == .single
-            ? [activeProfile].compactMap { $0 }
-            : shownProviders.compactMap { activeProfile(for: $0) }
+        if displayMode == .single { return [activeProfile].compactMap { $0 } }
+        if showsEveryProfile { return profiles.filter(\.isSelectedForDisplay) }
+        return shownProviders.compactMap { activeProfile(for: $0) }
     }
 
     /// Keeps the per-profile `isSelectedForDisplay` flag equal to "active
     /// profile of a shown provider". The status bar reads it, and an older app
     /// version's multi mode then shows the same items.
     private func syncDisplaySelection() {
+        // Every-profile mode: the user picks each profile; leave the flags alone.
+        guard !showsEveryProfile else { return }
         var changed = false
         for index in profiles.indices {
             let profile = profiles[index]

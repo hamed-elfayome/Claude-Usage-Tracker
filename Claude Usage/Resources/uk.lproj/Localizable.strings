@@ -564,6 +564,9 @@
 "multiprofile.info" = "Кожен провайдер показує використання свого активного профілю з кольором, що вказує на статус (зелений/помаранчевий/червоний)";
 "multiprofile.active_badge" = "Активний";
 "multiprofile.at_least_one" = "Повинен бути вибраний принаймні один провайдер";
+"multiprofile.every_profile" = "Показувати кожен вибраний профіль";
+"multiprofile.every_profile_description" = "Окрема іконка для кожного профілю, а не провайдера: два облікові записи одного провайдера можна бачити поруч";
+"multiprofile.at_least_one_profile" = "Потрібно вибрати принаймні один профіль";
 "multiprofile.icon_style" = "Стиль іконки";
 "multiprofile.style_circles" = "Кола";
 "multiprofile.style_bars" = "Смуги";

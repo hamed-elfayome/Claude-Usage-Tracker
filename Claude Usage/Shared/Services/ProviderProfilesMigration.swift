@@ -58,6 +58,15 @@ enum ProviderProfilesMigration {
 
     /// Providers to show in the multi-mode menu bar: every provider with a
     /// profile marked `isSelectedForDisplay`, else just the primary provider.
+    /// Whether an existing multi-mode setup shows two or more profiles of one
+    /// provider side by side. Such a setup keeps every-profile display on upgrade,
+    /// so nobody loses an item from the menu bar.
+    static func showsSeveralProfilesOfOneProvider(profiles: [Profile], multiMode: Bool) -> Bool {
+        guard multiMode else { return false }
+        let counts = Dictionary(grouping: profiles.filter(\.isSelectedForDisplay), by: \.provider).mapValues(\.count)
+        return counts.values.contains { $0 >= 2 }
+    }
+
     static func seedShownProviders(profiles: [Profile], primary: Provider) -> [Provider] {
         let selected = Provider.allCases.filter { provider in
             profiles.contains { $0.provider == provider && $0.isSelectedForDisplay }

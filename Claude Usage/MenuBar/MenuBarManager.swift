@@ -396,16 +396,22 @@ class MenuBarManager: NSObject, ObservableObject {
     private func handleProviderActiveProfilesChanged(_ ids: [Provider: UUID]) {
         // Keep each provider's multi-mode item: move it to the new profile id
         // instead of removing it and creating another.
-        for (provider, newId) in ids {
-            if let oldId = lastActiveProfileIds[provider], oldId != newId {
-                statusBarUIManager?.rekeyMultiProfileItem(from: oldId, to: newId)
+        // In every-profile mode an item belongs to its profile, not to the
+        // provider's active one, so items stay where they are.
+        let itemsFollowActiveProfile = !profileManager.showsEveryProfile
+        if itemsFollowActiveProfile {
+            for (provider, newId) in ids {
+                if let oldId = lastActiveProfileIds[provider], oldId != newId {
+                    statusBarUIManager?.rekeyMultiProfileItem(from: oldId, to: newId)
+                }
             }
         }
         lastActiveProfileIds = ids
 
         // Keep an open multi-mode popover on the same provider, now showing
         // that provider's new active profile.
-        if let clickedId = clickedProfileId,
+        if itemsFollowActiveProfile,
+           let clickedId = clickedProfileId,
            let clicked = profileManager.profiles.first(where: { $0.id == clickedId }),
            let newId = ids[clicked.provider], newId != clickedId,
            let newProfile = profileManager.profiles.first(where: { $0.id == newId }) {

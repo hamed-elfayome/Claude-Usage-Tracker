@@ -584,6 +584,9 @@
 "multiprofile.info" = "Cada provedor mostra o uso do seu perfil ativo, com uma cor que indica o status (verde/laranja/vermelho)";
 "multiprofile.active_badge" = "Ativo";
 "multiprofile.at_least_one" = "Pelo menos um provedor deve estar selecionado";
+"multiprofile.every_profile" = "Mostrar cada perfil selecionado";
+"multiprofile.every_profile_description" = "Um ícone por perfil em vez de por provedor, para ver lado a lado duas contas do mesmo provedor";
+"multiprofile.at_least_one_profile" = "Selecione pelo menos um perfil";
 "multiprofile.icon_style" = "Estilo do Ícone";
 "multiprofile.show_session" = "Mostrar Uso da Sessão";
 "multiprofile.show_session_description" = "Exibir a sessão de 5 horas; desative para mostrar só o uso semanal";

@@ -586,6 +586,9 @@
 "multiprofile.info" = "Jeder Anbieter zeigt die Nutzung seines aktiven Profils, die Farbe zeigt den Status (grün/orange/rot)";
 "multiprofile.active_badge" = "Aktiv";
 "multiprofile.at_least_one" = "Mindestens ein Anbieter muss ausgewählt sein";
+"multiprofile.every_profile" = "Jedes ausgewählte Profil anzeigen";
+"multiprofile.every_profile_description" = "Ein Symbol pro Profil statt pro Anbieter, sodass zwei Konten desselben Anbieters nebeneinander stehen können";
+"multiprofile.at_least_one_profile" = "Mindestens ein Profil muss ausgewählt sein";
 "multiprofile.icon_style" = "Icon-Stil";
 "multiprofile.style_circles" = "Kreise";
 "multiprofile.style_bars" = "Balken";

@@ -479,10 +479,10 @@
 "appearance.pace_coloring_title" = "Цвета индикатора по темпу";
 "appearance.pace_coloring_description" = "Красить индикаторы по прогнозному темпу, а не по текущему уровню. Показывает, будет ли лимит исчерпан к концу периода.";
 "appearance.exclude_weekends_title" = "Не учитывать выходные в недельном темпе";
-"appearance.exclude_weekends_description" = "Недельная метка времени и темп двигаются только по будням и стоят на выходных. Удобно, если Claude нужен в основном в рабочие дни.";
+"appearance.exclude_weekends_description" = "Недельная метка времени и темп двигаются только по будням и стоят на выходных. Удобно, если вы в основном работаете по будням.";
 "appearance.multiprofile_locked_title" = "Настройки оформления заблокированы";
-"appearance.multiprofile_locked_description" = "Эти настройки недоступны, пока включён показ нескольких профилей. В этом режиме у каждого профиля своё оформление.";
-"appearance.disable_multiprofile" = "Выключить показ нескольких профилей";
+"appearance.multiprofile_locked_description" = "Эти настройки недоступны, пока включён показ нескольких провайдеров. В этом режиме у каждого провайдера свой вид.";
+"appearance.disable_multiprofile" = "Выключить показ нескольких провайдеров";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -535,14 +535,17 @@
 /* ==================== */
 /* MARK: - Multi-Profile Display */
 /* ==================== */
-"multiprofile.title" = "Несколько профилей";
-"multiprofile.subtitle" = "Показывать несколько профилей в строке меню";
-"multiprofile.enable_title" = "Показывать несколько профилей";
-"multiprofile.enable_description" = "Показывать выбранные профили компактными значками рядом";
+"multiprofile.title" = "Несколько провайдеров";
+"multiprofile.subtitle" = "Показывать несколько провайдеров в строке меню";
+"multiprofile.enable_title" = "Показывать несколько провайдеров";
+"multiprofile.enable_description" = "Показывать выбранных провайдеров компактными значками рядом";
 "multiprofile.select_profiles" = "Профили для показа:";
-"multiprofile.info" = "У каждого профиля цвет показывает состояние (зелёный/оранжевый/красный)";
+"multiprofile.info" = "Каждый провайдер показывает использование своего активного профиля, цвет обозначает состояние (зелёный/оранжевый/красный)";
 "multiprofile.active_badge" = "Активный";
-"multiprofile.at_least_one" = "Нужно выбрать хотя бы один профиль";
+"multiprofile.at_least_one" = "Нужно выбрать хотя бы одного провайдера";
+"multiprofile.every_profile" = "Показывать каждый выбранный профиль";
+"multiprofile.every_profile_description" = "Отдельный значок для каждого профиля, а не для провайдера: две учётные записи одного провайдера можно видеть рядом";
+"multiprofile.at_least_one_profile" = "Нужно выбрать хотя бы один профиль";
 "multiprofile.icon_style" = "Стиль значка";
 "multiprofile.style_circles" = "Круги";
 "multiprofile.style_bars" = "Полосы";
@@ -943,8 +946,8 @@
 /* ==================== */
 "section.popover_title" = "Панель";
 "section.popover_desc" = "Настройка отображения панели";
-"section.app_settings_title" = "Настройки";
-"section.app_settings_desc" = "Настройки приложения и запуск";
+"section.app_settings_title" = "Запуск";
+"section.app_settings_desc" = "Открывать приложение при входе в систему";
 "popover.title" = "Панель";
 "popover.subtitle" = "Как панель показывает сведения об использовании";
 "popover.display_section" = "Отображение";
@@ -1256,3 +1259,23 @@
 "profile_icon.symbol.team" = "Команда";
 "profile_icon.symbol.client" = "Клиент";
 "profile_icon.symbol.code" = "Код";
+
+/* Provider profiles */
+"appearance.multiprovider_locked_where" = "Пока строку меню делят несколько провайдеров, её вид настраивается в «Управление профилями» → «Несколько провайдеров». Эти настройки снова действуют, когда показан один провайдер.";
+"appearance.open_multiprovider_settings" = "Изменить показ нескольких провайдеров";
+"multiprofile.primary_provider" = "Основной провайдер";
+"multiprofile.primary_provider_description" = "Показывается в строке меню в одиночном режиме и переключается сочетанием «Следующий профиль».";
+"multiprofile.select_providers" = "Какие провайдеры показывать:";
+"popover.add_provider_profile" = "Добавить профиль %@";
+"popover.provider_no_data" = "Данных об использовании пока нет";
+"popover.provider_updated_ago" = "Обновлено %@";
+"popover.status_open_help" = "Открыть %@";
+"profiles.single_profile_provider" = "Только один профиль";
+"section.app_all_profiles" = "ПРИЛОЖЕНИЕ · ВСЕ ПРОФИЛИ";
+"section.provider_all_profiles" = "%@ · ВСЕ ПРОФИЛИ";
+"settings.scope.active" = "Активный";
+"settings.tree.active" = "Активный профиль этого провайдера";
+"settings.tree.add_profile" = "Добавить профиль";
+"settings.tree.add_provider" = "Добавить провайдера";
+"settings.tree.provider_help" = "Вид в строке меню для этого провайдера";
+"settings.tree.set_active" = "Сделать активным";

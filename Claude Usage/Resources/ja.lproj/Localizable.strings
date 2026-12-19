@@ -586,6 +586,9 @@
 "multiprofile.info" = "各プロバイダはアクティブなプロファイルの使用量を、状態を示す色（緑/オレンジ/赤）で表示";
 "multiprofile.active_badge" = "アクティブ";
 "multiprofile.at_least_one" = "少なくとも1つのプロバイダを選択する必要があります";
+"multiprofile.every_profile" = "選択したすべてのプロファイルを表示";
+"multiprofile.every_profile_description" = "プロバイダごとではなくプロファイルごとに1つ表示し、同じプロバイダの2つのアカウントを並べて表示します";
+"multiprofile.at_least_one_profile" = "少なくとも1つのプロファイルを選択する必要があります";
 "multiprofile.icon_style" = "アイコンスタイル";
 "multiprofile.style_circles" = "サークル";
 "multiprofile.style_bars" = "バー";

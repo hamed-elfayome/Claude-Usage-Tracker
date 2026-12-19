@@ -234,8 +234,9 @@ struct PopoverContentView: View {
                 }
             }
 
-            // Viewing usage tag (shown in multi-profile mode)
-            if profileManager.displayMode == .multi,
+            // Viewing usage tag: in every-profile mode several items can belong to one
+            // provider, so name the profile whose numbers are shown.
+            if profileManager.displayMode == .multi, profileManager.showsEveryProfile,
                let viewingProfile = manager.clickedProfileId.flatMap({ id in
                    profileManager.profiles.first(where: { $0.id == id })
                }) ?? profileManager.activeProfile {
@@ -262,8 +263,8 @@ struct PopoverContentView: View {
 
                     Spacer()
 
-                    if viewingProfile.id == profileManager.activeProfile?.id {
-                        Text("Active")
+                    if viewingProfile.id == profileManager.activeProfile(for: viewingProfile.provider)?.id {
+                        Text("settings.scope.active".localized)
                             .font(.system(size: 8, weight: .semibold))
                             .foregroundColor(.accentColor)
                             .padding(.horizontal, 5)

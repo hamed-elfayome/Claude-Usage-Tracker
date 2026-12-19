@@ -584,6 +584,9 @@
 "multiprofile.info" = "Ogni provider mostra l'utilizzo del suo profilo attivo, con un colore che indica lo stato (verde/arancione/rosso)";
 "multiprofile.active_badge" = "Attivo";
 "multiprofile.at_least_one" = "Almeno un provider deve essere selezionato";
+"multiprofile.every_profile" = "Mostra ogni profilo selezionato";
+"multiprofile.every_profile_description" = "Un'icona per profilo invece che per provider, così due account dello stesso provider stanno affiancati";
+"multiprofile.at_least_one_profile" = "Deve essere selezionato almeno un profilo";
 "multiprofile.icon_style" = "Stile Icona";
 "multiprofile.style_circles" = "Cerchi";
 "multiprofile.style_bars" = "Barre";

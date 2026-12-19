@@ -565,6 +565,9 @@
 "multiprofile.info" = "每个提供商显示其活动配置文件的使用情况，颜色表示状态（绿色/橙色/红色）";
 "multiprofile.active_badge" = "活动";
 "multiprofile.at_least_one" = "至少必须选择一个提供商";
+"multiprofile.every_profile" = "显示每个选定的配置文件";
+"multiprofile.every_profile_description" = "每个配置文件一个图标，而不是每个提供商一个，让同一提供商的两个账号并排显示";
+"multiprofile.at_least_one_profile" = "至少要选择一个配置文件";
 "multiprofile.icon_style" = "图标样式";
 "multiprofile.style_circles" = "圆圈";
 "multiprofile.style_bars" = "条形";

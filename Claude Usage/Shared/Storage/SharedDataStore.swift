@@ -88,6 +88,7 @@ class SharedDataStore {
         static let providerIconConfigs = "providerIconConfigs"
         static let providerProfilesMigrationCompleted = "providerProfilesMigrationCompleted_v1"
         static let shownProviders = "shownProviders"
+        static let multiDisplayEveryProfile = "multiDisplayEveryProfile"
         static let shownProvidersMigrationCompleted = "shownProvidersMigrationCompleted_v1"
     }
 
@@ -855,6 +856,16 @@ class SharedDataStore {
 
     func saveShownProviders(_ providers: [Provider]) {
         defaults.set(providers.map(\.rawValue), forKey: Keys.shownProviders)
+    }
+
+    /// Multi mode shows every selected profile (several of one provider side by
+    /// side) instead of one item per provider. `nil` until decided on first launch.
+    func loadMultiDisplayEveryProfile() -> Bool? {
+        defaults.object(forKey: Keys.multiDisplayEveryProfile) as? Bool
+    }
+
+    func saveMultiDisplayEveryProfile(_ on: Bool) {
+        defaults.set(on, forKey: Keys.multiDisplayEveryProfile)
     }
 
     func loadShownProvidersMigrationCompleted() -> Bool {

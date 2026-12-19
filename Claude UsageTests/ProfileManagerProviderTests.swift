@@ -237,6 +237,9 @@ final class ProfileManagerProviderTests: XCTestCase {
         let codex = profile("Codex", .codex)
         try seed([claudeA, claudeB, codex], active: claudeA.id)
         defaults.set("multi", forKey: "profileDisplayMode")
+        // The user chose one item per provider (a setup with two Claude profiles
+        // shown would otherwise keep every-profile display on upgrade).
+        defaults.set(false, forKey: "multiDisplayEveryProfile")
         let (manager, _, _) = makeManager()
         manager.loadProfiles()
         XCTAssertEqual(manager.displayMode, .multi)
@@ -311,5 +314,71 @@ final class ProfileManagerProviderTests: XCTestCase {
         // Synchronously, before the replacement activation runs
         XCTAssertEqual(manager.activeProfile?.id, b.id)
         XCTAssertTrue(manager.profiles.first { $0.id == b.id }!.isSelectedForDisplay)
+    }
+
+    // MARK: - Every-profile display (side-by-side profiles of one provider)
+
+    private func waitForMain() {
+        let done = expectation(description: "main queue")
+        DispatchQueue.main.async { done.fulfill() }
+        wait(for: [done], timeout: 2)
+    }
+
+    func testMultiModeUpgradeWithTwoClaudeProfilesKeepsBothShown() throws {
+        let claudeA = profile("Claude A", .anthropic, lastUsed: 1)
+        let claudeB = profile("Claude B", .anthropic, lastUsed: 9)
+        let codex = profile("Codex", .codex, lastUsed: 5, selected: false)
+        try seed([claudeA, claudeB, codex], active: claudeA.id)
+        defaults.set("multi", forKey: "profileDisplayMode")
+
+        let (manager, store, data) = makeManager()
+        manager.loadProfiles()
+
+        XCTAssertEqual(data.loadMultiDisplayEveryProfile(), true, "decided once, on first launch")
+        XCTAssertTrue(manager.showsEveryProfile)
+        XCTAssertEqual(manager.profiles.count, 3, "no profile lost")
+        XCTAssertEqual(Set(manager.getSelectedProfiles().map(\.id)), [claudeA.id, claudeB.id], "both Claude profiles keep their item")
+        XCTAssertEqual(Set(store.loadProfiles().filter(\.isSelectedForDisplay).map(\.id)), [claudeA.id, claudeB.id], "flags not rewritten on disk")
+        XCTAssertNotNil(store.loadActiveProfileId(), "legacy active id still written")
+    }
+
+    func testMultiModeUpgradeWithOneProfilePerProviderUsesPerProviderDisplay() throws {
+        try seed([profile("Claude", .anthropic), profile("Codex", .codex)], active: nil)
+        defaults.set("multi", forKey: "profileDisplayMode")
+        let (manager, _, data) = makeManager()
+        manager.loadProfiles()
+        XCTAssertEqual(data.loadMultiDisplayEveryProfile(), false)
+        XCTAssertFalse(manager.showsEveryProfile)
+    }
+
+    func testEveryProfileModeTogglesSingleProfilesAndKeepsOne() throws {
+        let claudeA = profile("Claude A", .anthropic, lastUsed: 1)
+        let claudeB = profile("Claude B", .anthropic, lastUsed: 9)
+        try seed([claudeA, claudeB], active: claudeA.id)
+        defaults.set("multi", forKey: "profileDisplayMode")
+        let (manager, _, _) = makeManager()
+        manager.loadProfiles()
+
+        manager.toggleProfileSelection(claudeA.id)
+        waitForMain()
+        XCTAssertEqual(manager.getSelectedProfiles().map(\.id), [claudeB.id])
+        manager.toggleProfileSelection(claudeB.id)
+        waitForMain()
+        XCTAssertEqual(manager.getSelectedProfiles().map(\.id), [claudeB.id], "the last item can't be removed")
+    }
+
+    func testTurningEveryProfileOffFallsBackToActiveProfilePerProvider() throws {
+        let claudeA = profile("Claude A", .anthropic, lastUsed: 1)
+        let claudeB = profile("Claude B", .anthropic, lastUsed: 9)
+        try seed([claudeA, claudeB], active: claudeB.id)
+        defaults.set("multi", forKey: "profileDisplayMode")
+        let (manager, _, data) = makeManager()
+        manager.loadProfiles()
+        XCTAssertTrue(manager.showsEveryProfile)
+
+        manager.setShowsEveryProfile(false)
+        waitForMain()
+        XCTAssertEqual(data.loadMultiDisplayEveryProfile(), false)
+        XCTAssertEqual(manager.getSelectedProfiles().map(\.id), [manager.activeProfile(for: .anthropic)!.id])
     }
 }

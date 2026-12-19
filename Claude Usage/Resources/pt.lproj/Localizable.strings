@@ -584,6 +584,9 @@
 "multiprofile.info" = "Cada fornecedor mostra a utilização do seu perfil ativo, com uma cor que indica o estado (verde/laranja/vermelho)";
 "multiprofile.active_badge" = "Ativo";
 "multiprofile.at_least_one" = "Pelo menos um fornecedor tem de estar selecionado";
+"multiprofile.every_profile" = "Mostrar cada perfil selecionado";
+"multiprofile.every_profile_description" = "Um ícone por perfil em vez de por fornecedor, para ver lado a lado duas contas do mesmo fornecedor";
+"multiprofile.at_least_one_profile" = "Selecione pelo menos um perfil";
 "multiprofile.icon_style" = "Estilo do Ícone";
 "multiprofile.style_circles" = "Círculos";
 "multiprofile.style_bars" = "Barras";

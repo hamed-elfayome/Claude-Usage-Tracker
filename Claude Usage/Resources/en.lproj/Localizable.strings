@@ -564,6 +564,9 @@
 "multiprofile.info" = "Each provider shows its active profile's usage, with color indicating status (green/orange/red)";
 "multiprofile.active_badge" = "Active";
 "multiprofile.at_least_one" = "At least one provider must be selected";
+"multiprofile.every_profile" = "Show every selected profile";
+"multiprofile.every_profile_description" = "One item per profile instead of per provider, so two accounts of the same provider can sit side by side";
+"multiprofile.at_least_one_profile" = "At least one profile must be selected";
 "multiprofile.icon_style" = "Icon Style";
 "multiprofile.style_circles" = "Circles";
 "multiprofile.style_bars" = "Bars";

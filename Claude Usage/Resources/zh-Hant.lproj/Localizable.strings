@@ -565,6 +565,9 @@
 "multiprofile.info" = "每個供應商顯示其使用中設定檔的使用情況，色彩表示狀態（綠色/橙色/紅色）";
 "multiprofile.active_badge" = "使用中";
 "multiprofile.at_least_one" = "至少必須選擇一個供應商";
+"multiprofile.every_profile" = "顯示每個已選取的設定檔";
+"multiprofile.every_profile_description" = "每個設定檔一個圖示，而不是每個供應商一個，讓同一供應商的兩個帳號並排顯示";
+"multiprofile.at_least_one_profile" = "至少要選取一個設定檔";
 "multiprofile.icon_style" = "圖示樣式";
 "multiprofile.style_circles" = "圓圈";
 "multiprofile.style_bars" = "長條形";

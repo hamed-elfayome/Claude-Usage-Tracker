@@ -113,9 +113,55 @@ struct ManageProfilesView: View {
                             }
                         }
 
+                        // Every selected profile (several of one provider side by side)
+                        // instead of one item per provider.
+                        if profileManager.displayMode == .multi {
+                            Divider()
+
+                            SettingToggle(
+                                title: "multiprofile.every_profile".localized,
+                                description: "multiprofile.every_profile_description".localized,
+                                isOn: Binding(
+                                    get: { profileManager.showsEveryProfile },
+                                    set: { profileManager.setShowsEveryProfile($0) }
+                                )
+                            )
+                        }
+
+                        if profileManager.displayMode == .multi && profileManager.showsEveryProfile {
+                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
+                                Text("multiprofile.select_profiles".localized)
+                                    .font(DesignTokens.Typography.caption)
+                                    .foregroundColor(.secondary)
+
+                                ForEach(profileManager.profiles) { profile in
+                                    ProfileSelectionRow(
+                                        profile: profile,
+                                        isSelected: profile.isSelectedForDisplay,
+                                        isActive: profileManager.activeProfile(for: profile.provider)?.id == profile.id,
+                                        onToggle: { profileManager.toggleProfileSelection(profile.id) }
+                                    )
+                                }
+
+                                if profileManager.profiles.filter(\.isSelectedForDisplay).count == 1 {
+                                    HStack(alignment: .top, spacing: 6) {
+                                        Image(systemName: "exclamationmark.triangle.fill")
+                                            .font(.system(size: 10))
+                                            .foregroundColor(.orange)
+                                        Text("multiprofile.at_least_one_profile".localized)
+                                            .font(.system(size: 10))
+                                            .foregroundColor(.secondary)
+                                    }
+                                    .padding(.top, 4)
+                                }
+                            }
+
+                            Divider()
+                        }
+
                         // Provider selection (visible when multi-profile is ON):
                         // one menu bar item per shown provider, showing its active profile
-                        if profileManager.displayMode == .multi {
+                        if profileManager.displayMode == .multi && !profileManager.showsEveryProfile {
                             Divider()
 
                             VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
