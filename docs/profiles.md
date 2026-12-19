@@ -79,4 +79,13 @@ Choose **Google Antigravity** as the provider to track Antigravity quota.
 - Antigravity has no status page the app can read, so the popover shows no service status for these profiles.
 - The Antigravity logo is the mark from Google's [antigravity.google](https://antigravity.google) site icon, drawn in one colour. It is Google's trademark and only identifies the service.
 
+## SuperGrok profiles
+
+Choose **Grok** as the provider to track a SuperGrok weekly quota.
+
+- You need Grok Build (the `grok` CLI) installed and signed in. The app asks the CLI for its billing data over its local protocol; this starts no prompt and uses no tokens. It never reads or stores the CLI token.
+- Each Grok profile has its own Grok home directory (`GROK_HOME`). The first one uses the CLI's default; for another account, enter a different directory when you create the profile, then run `grok login` with `GROK_HOME` set to it. Two profiles can't share a directory, and a profile's directory can't change after setup.
+- SuperGrok reports a weekly quota only, so these profiles show the weekly value alone. A failed refresh keeps the last reading.
+- Grok has no status page the app can read, so the popover shows no service status for these profiles.
+
 Adding another provider is documented in [ADDING_A_PROVIDER.md](ADDING_A_PROVIDER.md).
