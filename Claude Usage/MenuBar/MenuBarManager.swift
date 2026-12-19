@@ -1619,6 +1619,12 @@ class MenuBarManager: NSObject, ObservableObject {
         lastKnownAPIResetTime[profileId] = newResetTime
     }
 
+    /// Opens Settings from outside the menu bar, e.g. when the app is launched again
+    /// while its menu bar item is hidden (#346).
+    func openSettings() {
+        preferencesClicked()
+    }
+
     @objc private func preferencesClicked() {
         // Close the popover or detached window first
         closePopoverOrWindow()
