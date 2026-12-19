@@ -51,6 +51,9 @@ struct AntigravityCLIClient: AntigravityUsageFetching {
     }
 
     func fetchUsage() async throws -> AntigravityUsageResponse {
+        if AntigravityModelTurnBreaker.shared.isTripped {
+            throw Self.modelTurnError()
+        }
         guard let executable = await locator.resolve() else {
             throw Self.cliNotFoundError()
         }
@@ -74,7 +77,12 @@ struct AntigravityCLIClient: AntigravityUsageFetching {
             + "timedOut=\(result.timedOut) stoppedEarly=\(result.stoppedEarly) "
             + "stdout=\(result.stdout.count)B stderr=\(result.stderr.count)B"
         )
-        return try Self.interpret(result)
+        do {
+            return try Self.interpret(result)
+        } catch let error as AppError where error.technicalDetails?.hasPrefix(Self.modelTurnMarker) == true {
+            AntigravityModelTurnBreaker.shared.trip()
+            throw error
+        }
     }
 
     // MARK: - Interpretation (pure, tested)
@@ -87,15 +95,13 @@ struct AntigravityCLIClient: AntigravityUsageFetching {
         let response = try? JSONDecoder().decode(AntigravityUsageResponse.self, from: result.stdout)
 
         if let response {
+            // A model turn means agy treated "/usage" as a prompt: every refresh would
+            // spend the quota this app measures. A SUCCESS answer without quota groups
+            // is what a model's reply looks like, so it counts the same.
+            if (response.numTurns ?? 0) > 0 || (response.isSuccess && response.groups.isEmpty) {
+                throw modelTurnError(details: "turns=\(response.numTurns.map(String.init) ?? "nil") groups=\(response.groups.count)")
+            }
             if response.isSuccess {
-                guard !response.groups.isEmpty else {
-                    throw AppError(
-                        code: .apiParsingFailed,
-                        message: "error.antigravity_unexpected_output".localized,
-                        technicalDetails: "agy /usage returned SUCCESS without quota groups",
-                        isRecoverable: true
-                    )
-                }
                 return response
             }
             let errorText = response.error ?? ""
@@ -126,6 +132,17 @@ struct AntigravityCLIClient: AntigravityUsageFetching {
         )
     }
 
+    static let modelTurnMarker = "agy /usage ran a model turn"
+
+    static func modelTurnError(details: String = "stopped earlier this session") -> AppError {
+        AppError(
+            code: .apiParsingFailed,
+            message: "error.antigravity_unexpected_output".localized,
+            technicalDetails: "\(modelTurnMarker) (\(details)); agy calls stop until the app restarts",
+            isRecoverable: true
+        )
+    }
+
     static func cliNotFoundError(details: String = "agy not found in AGY_BIN, ~/.local/bin, /opt/homebrew/bin, /usr/local/bin or the login shell PATH") -> AppError {
         AppError(
             code: .providerCredentialsNotFound,
@@ -145,4 +162,22 @@ struct AntigravityCLIClient: AntigravityUsageFetching {
             recoverySuggestion: "error.antigravity_auth_required.suggestion".localized
         )
     }
+}
+
+/// Stops all agy calls for the rest of the session once one of them ran a model
+/// turn, so a CLI change can't turn every refresh into a paid prompt.
+final class AntigravityModelTurnBreaker: @unchecked Sendable {
+    static let shared = AntigravityModelTurnBreaker()
+    private let lock = NSLock()
+    private var tripped = false
+
+    var isTripped: Bool { lock.lock(); defer { lock.unlock() }; return tripped }
+
+    func trip() {
+        lock.lock(); tripped = true; lock.unlock()
+        LoggingService.shared.logError("Antigravity: agy ran a model turn for /usage; no more agy calls until the app restarts")
+    }
+
+    /// Tests only.
+    func reset() { lock.lock(); tripped = false; lock.unlock() }
 }

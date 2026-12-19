@@ -23,8 +23,11 @@ struct AntigravityUsageResponse: Decodable, Equatable {
     let status: String?
     let error: String?
     let groups: [AntigravityQuotaGroup]
+    /// Model turns the call ran. `/usage` runs none; anything else means agy took
+    /// the command as a prompt and spent quota.
+    let numTurns: Int?
 
-    private enum CodingKeys: String, CodingKey { case status, error, command }
+    private enum CodingKeys: String, CodingKey { case status, error, command, numTurns = "num_turns" }
     private enum CommandKeys: String, CodingKey { case name, data }
     private enum DataKeys: String, CodingKey { case groups }
 
@@ -35,12 +38,14 @@ struct AntigravityUsageResponse: Decodable, Equatable {
         let command = try? c.nestedContainer(keyedBy: CommandKeys.self, forKey: .command)
         let data = try? command?.nestedContainer(keyedBy: DataKeys.self, forKey: .data)
         groups = data.flatMap { AntigravityDecoding.lossyArray(AntigravityQuotaGroup.self, $0, .groups) } ?? []
+        numTurns = try? c.decodeIfPresent(Int.self, forKey: .numTurns)
     }
 
-    init(status: String?, error: String? = nil, groups: [AntigravityQuotaGroup]) {
+    init(status: String?, error: String? = nil, groups: [AntigravityQuotaGroup], numTurns: Int? = nil) {
         self.status = status
         self.error = error
         self.groups = groups
+        self.numTurns = numTurns
     }
 
     var isSuccess: Bool { status?.uppercased() == "SUCCESS" }

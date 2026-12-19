@@ -572,4 +572,34 @@ final class AntigravityProviderTests: XCTestCase {
         let hints = Provider.allCases.map(\.descriptor.setupHintKey)
         XCTAssertEqual(Set(hints).count, hints.count)
     }
+
+    // MARK: - Model-turn breaker
+
+    func testResponseThatRanAModelTurnIsRejected() {
+        let stdout = #"{"status":"SUCCESS","num_turns":1,"command":{"data":{"groups":[{"name":"Gemini","buckets":[]}]}}}"#
+        XCTAssertThrowsError(try AntigravityCLIClient.interpret(result(stdout: stdout))) { error in
+            XCTAssertTrue((error as? AppError)?.technicalDetails?.hasPrefix(AntigravityCLIClient.modelTurnMarker) == true)
+        }
+    }
+
+    func testSuccessWithoutQuotaGroupsCountsAsAModelTurn() {
+        XCTAssertThrowsError(try AntigravityCLIClient.interpret(result(stdout: #"{"status":"SUCCESS","response":"Here is your usage"}"#))) { error in
+            XCTAssertTrue((error as? AppError)?.technicalDetails?.hasPrefix(AntigravityCLIClient.modelTurnMarker) == true)
+        }
+    }
+
+    func testRealSampleWithZeroTurnsPasses() throws {
+        XCTAssertNoThrow(try AntigravityCLIClient.interpret(result(stdout: Self.realSample)))
+    }
+
+    func testTrippedBreakerStopsFetchesBeforeRunningAgy() async {
+        AntigravityModelTurnBreaker.shared.trip()
+        defer { AntigravityModelTurnBreaker.shared.reset() }
+        do {
+            _ = try await AntigravityCLIClient().fetchUsage()
+            XCTFail("fetch should not run once the breaker tripped")
+        } catch {
+            XCTAssertTrue((error as? AppError)?.technicalDetails?.hasPrefix(AntigravityCLIClient.modelTurnMarker) == true)
+        }
+    }
 }
