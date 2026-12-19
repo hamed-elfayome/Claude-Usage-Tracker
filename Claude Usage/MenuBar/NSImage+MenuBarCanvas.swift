@@ -5,18 +5,22 @@
 //  #374: `lockFocus()` rasterizes at the backing scale of the *main* screen at
 //  draw time. With a 1x external monitor as the main display, every menu bar
 //  image became a 1x bitmap that the built-in Retina screen then upscaled, so
-//  percentages and rings looked soft. These draw into a fixed 2x bitmap instead:
-//  identical to before on a Retina main display, sharp on Retina whichever
-//  screen is main, and downsampled cleanly on 1x screens.
+//  percentages and rings looked soft. These draw at the densest attached screen's
+//  scale instead: identical to before on a Retina main display or a 1x-only Mac,
+//  and sharp on the Retina screen whichever screen is main.
 //
 
 import AppKit
 
 extension NSImage {
-    /// Pixel density of menu bar canvases. Every Mac with a Retina display is 2x.
-    static let menuBarCanvasScale: CGFloat = 2
+    /// Pixel density of menu bar canvases: the densest attached screen, so a Retina
+    /// screen gets a sharp image even when a 1x monitor is the main display, and a
+    /// Mac with only 1x screens keeps the 1x rendering it had before.
+    static var menuBarCanvasScale: CGFloat {
+        NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
+    }
 
-    /// Drop-in replacement for `lockFocus()` that always draws at 2x.
+    /// Drop-in replacement for `lockFocus()` that draws at `menuBarCanvasScale`.
     /// Pair with `unlockFocusAtMenuBarScale()`.
     func lockFocusAtMenuBarScale() {
         NSGraphicsContext.saveGraphicsState()

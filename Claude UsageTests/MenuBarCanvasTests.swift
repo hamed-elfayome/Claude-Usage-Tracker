@@ -2,7 +2,8 @@
 //  MenuBarCanvasTests.swift
 //  Claude UsageTests
 //
-//  #374: menu bar images must be 2x bitmaps whatever the main screen's scale.
+//  #374: menu bar images are drawn at the densest attached screen's scale,
+//  whatever the main screen's scale is.
 //
 
 import XCTest
@@ -21,12 +22,13 @@ final class MenuBarCanvasTests: XCTestCase {
         NSRect(x: 0, y: 0, width: 30, height: 18).fill()
         image.unlockFocusAtMenuBarScale()
 
+        let scale = NSImage.menuBarCanvasScale
         let rep = try XCTUnwrap(image.representations.first as? NSBitmapImageRep)
         XCTAssertEqual(image.representations.count, 1)
-        XCTAssertEqual(rep.pixelsWide, 60)
-        XCTAssertEqual(rep.pixelsHigh, 36)
+        XCTAssertEqual(CGFloat(rep.pixelsWide), (30 * scale).rounded(.up))
+        XCTAssertEqual(CGFloat(rep.pixelsHigh), (18 * scale).rounded(.up))
         XCTAssertEqual(rep.size, NSSize(width: 30, height: 18))
-        let pixel = try XCTUnwrap(rep.colorAt(x: 30, y: 18)?.usingColorSpace(.deviceRGB))
+        let pixel = try XCTUnwrap(rep.colorAt(x: rep.pixelsWide / 2, y: rep.pixelsHigh / 2)?.usingColorSpace(.deviceRGB))
         XCTAssertEqual(pixel.redComponent, 1, accuracy: 0.01)
         XCTAssertEqual(pixel.alphaComponent, 1, accuracy: 0.01)
     }
@@ -39,9 +41,14 @@ final class MenuBarCanvasTests: XCTestCase {
         XCTAssertTrue(NSGraphicsContext.current === before)
     }
 
-    func testRendererOutputIsTwoX() throws {
+    func testScaleIsTheDensestAttachedScreen() {
+        let densest = NSScreen.screens.map(\.backingScaleFactor).max() ?? 2
+        XCTAssertEqual(NSImage.menuBarCanvasScale, densest)
+    }
+
+    func testRendererOutputUsesTheCanvasScale() throws {
         let image = Self.renderer.createDefaultAppLogo(isDarkMode: true)
         let rep = try XCTUnwrap(image.representations.compactMap { $0 as? NSBitmapImageRep }.first)
-        XCTAssertEqual(CGFloat(rep.pixelsWide), image.size.width * 2)
+        XCTAssertEqual(CGFloat(rep.pixelsWide), (image.size.width * NSImage.menuBarCanvasScale).rounded(.up))
     }
 }
