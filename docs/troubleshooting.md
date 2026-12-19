@@ -25,6 +25,16 @@ Update to 3.4.0 or later, then sign in again under **Settings → Claude.ai**.
 - On macOS 26 and later, dragging an icon out of the menu bar turns the app off under **System Settings → Menu Bar**. Turn **Claude Usage** back on there; reinstalling does not reset it.
 - On a crowded menu bar, macOS hides icons behind the notch. Quit another menu bar app or use fewer icons (**Settings → Appearance**).
 
+## Codex, Gemini, Grok, Antigravity or Muse shows no usage
+
+These services are read from their own CLI logins. Check the profile's account page in Settings and click **Test Connection**; the message says what is missing.
+
+- **CLI not found:** install it, then click **Rescan**. The app looks in `/opt/homebrew/bin`, `/usr/local/bin`, `~/.local/bin` and your `PATH`.
+- **Not signed in:** sign in once in Terminal (`codex login`, `gemini` → *Login with Google*, `grok login`, `agy`, `muse login`).
+- **Gemini: login expired:** run `gemini` once to refresh it, or install the Gemini CLI so the app can refresh it on its own.
+- **Gemini: account not served through the Gemini CLI:** Google reports this for some account types (personal, AI Pro and Ultra accounts can be affected). Add a **Google Antigravity** profile instead; it reports Gemini model quota too.
+- **A reset time is missing:** the service didn't report one (for example before a window starts). The app shows none rather than a made-up time.
+
 ## Claude Code asks me to log in after switching profile
 
 The profile's saved Claude Code login had expired. Run `/login` in Claude Code with that account, then switch to the profile again. See [Profiles](profiles.md).

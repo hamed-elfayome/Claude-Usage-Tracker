@@ -19,7 +19,7 @@ A profile that has stopped updating turns grey and shows how old its reading is.
 
 ## Choosing a profile
 
-Right-click a widget and choose **Edit Widget** to pick a profile. Left empty, the widget follows whichever profile is active in the app. Usage Overview has no picker: it shows the profiles selected under **Manage Profiles**.
+Right-click a widget and choose **Edit Widget** to pick a profile, or a service to follow that service's active profile. Left empty, the widget follows whichever profile is active in the app. Usage Overview has no picker: it shows the profiles selected under **Manage Profiles**.
 
 The app only refreshes profiles it is displaying, so a widget pinned to a profile that is neither active nor shown in the menu bar will usually be grey.
 

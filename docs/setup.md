@@ -28,15 +28,15 @@ To track API spend as well, open **Settings → API Console** and sign in to the
 
 ## Where things are
 
-Settings has a sidebar. The top part belongs to the selected profile; the rest applies to the whole app.
+Settings has a sidebar. At the top, a tree lists each service and its profiles: pick a profile to edit it (this doesn't switch to it; **Set as active** in its context menu does). The pages under it belong to that profile; the rest applies to the whole app.
 
 | Section | What you set there |
 |---|---|
-| Claude.ai, API Console, CLI Account, Codex Account | The profile's credentials |
+| Claude.ai, API Console, CLI Account, Codex Account, Gemini, Grok, Antigravity Account, Muse Code CLI | The profile's credentials (only the selected service's pages show) |
 | Appearance | Menu bar icon style, which metrics get an icon, colors, used or remaining, pace options |
 | General | Refresh interval (10 to 300 seconds), auto-start, notifications, terminal launcher |
 | History | Charts of past usage, and export |
-| Manage Profiles | Create, rename and delete profiles; show one or all in the menu bar; auto-switch |
+| Manage Profiles | Create, rename and delete profiles and pick their icons; the primary service; Multi-Provider Display (one item per service, or every selected profile side by side) and its look; auto-switch |
 | Claude CLI | The terminal statusline |
 | Dynamic Island, Keep Awake | See [Claude Code](claude-code.md) |
 | Popover, Shortcuts, Language, Updates | App-wide preferences |

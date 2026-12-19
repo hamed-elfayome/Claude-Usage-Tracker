@@ -87,7 +87,7 @@ Choose **Gemini** as the provider to track the Gemini CLI's daily quota for each
 - It reads the quota the way the CLI's `/stats` does: two read-only requests to Google's Code Assist service. No prompt is sent and no quota is used.
 - When the saved access token has expired, the app refreshes it with the OAuth client of the gemini-cli installed on your Mac and keeps the new token in memory. The CLI's login file is never changed. If the app can't find an installed gemini-cli, run `gemini` once to refresh the login.
 - The popover lists every model with its daily quota, reset time and pace. The menu bar shows the most-used model.
-- Works with Gemini Code Assist Standard and Enterprise and with Google Workspace accounts. Since June 2026 Google no longer serves personal, AI Pro and Ultra accounts through the Gemini CLI; for those, an **Antigravity** profile reports Gemini model quota too.
+- Works with Gemini Code Assist Standard and Enterprise and with Google Workspace accounts. If Google reports that an account isn't served through the Gemini CLI (this can be the case for personal, AI Pro and Ultra accounts), the app says so, and an **Antigravity** profile reports Gemini model quota instead.
 - API-key and Vertex AI setups of the Gemini CLI have no quota to read and aren't supported.
 - The Gemini CLI has one Google login per Mac, so every Gemini profile shows that account.
 

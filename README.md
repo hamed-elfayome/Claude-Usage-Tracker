@@ -43,7 +43,7 @@
 | **Google Antigravity** | Claude & GPT and Gemini model groups (5-hour and weekly) | The signed-in `agy` CLI |
 | **Meta Muse Code** | 5-hour window and weekly allowance | The signed-in `muse` CLI |
 
-None of these reads spends quota: the app never sends a prompt, and CLI logins are read, not copied. Personal Google accounts that Google no longer serves through the Gemini CLI can track Gemini quota with an Antigravity profile.
+None of these reads spends quota: the app never sends a prompt, and CLI logins are read, not copied. If Google doesn't serve your account through the Gemini CLI (this can be the case for personal, AI Pro and Ultra accounts), an Antigravity profile reports Gemini model quota too.
 
 ## Install
 
@@ -128,7 +128,7 @@ Add more accounts or services any time in **Settings → Manage Profiles**. Clic
 
 ## What's new
 
-- **v3.5.0**: **Google Gemini** (daily quota per model, from the Gemini CLI login), **xAI Grok** (#368), **Google Antigravity** (#378) and **Meta Muse Code** (#390) providers; **one active profile per service** with Multi-Provider Display (#382), keeping side-by-side profiles for people who track two accounts; **working hours and the Limiting Quota metric** (#383); **profile icons** (#381); monthly spend limits (#372); live reasoning effort in the statusline (#376); pace distance in the popover (#306); hideable model rows (#247); Russian localization (#369) — 16 languages. Fixes: reset times after claude.ai's format change (#391), Settings crash on macOS 13/14 (#388), memory growth on signed builds (#366), leaked pipes (#393), white popover on macOS 26 (#384), blurry menu bar on mixed displays (#374), profile-switch crash and dead-login dead end (#386, #363). Thanks to 11 community contributors.
+- **v3.5.0**: **Google Gemini** (daily quota per model, from the Gemini CLI login), **xAI Grok** (#368), **Google Antigravity** (#378) and **Meta Muse Code** (#390) providers; **one active profile per service** with Multi-Provider Display (#382), keeping side-by-side profiles for people who track two accounts; **working hours and the Limiting Quota metric** (#383); **profile icons** (#381); monthly spend limits (#372); live reasoning effort in the statusline (#376); pace distance in the popover (#306); hideable model rows (#247); Russian localization (#369) — 16 languages. Fixes: reset times after claude.ai's format change (#391), Settings crash on macOS 13/14 (#388), memory growth on signed builds (#366), leaked pipes (#393), white popover on macOS 26 (#384), blurry menu bar on mixed displays (#374), profile-switch crash and dead-login dead end (#386, #363). Thanks to 10 community contributors.
 
 - **v3.4.0 (2026-11-13)**: desktop widgets, Keep Awake, macOS 13 support, Fable weekly metric, weekends out of weekly pace, Enterprise monthly spend, prompt-cache hit rate, and a long list of sign-in and stability fixes; Persian localization.
 
@@ -138,7 +138,7 @@ Earlier releases are in the [changelog](CHANGELOG.md).
 
 - Credentials the app stores are kept in the macOS Keychain, never in plain files. CLI logins (Codex, Gemini, Grok, Antigravity, Muse) stay where the CLI keeps them; the app reads them and never rewrites them.
 - Usage data stays on your Mac. There is no account and no cloud sync.
-- The app only contacts the services you track, over HTTPS: claude.ai and Anthropic's API, OpenAI's Codex usage endpoint, and Google's Code Assist quota endpoint. Grok, Antigravity and Muse are read through their own CLIs.
+- The app only contacts the services you track, over HTTPS: claude.ai and Anthropic's API, OpenAI's Codex usage endpoint, Google's Code Assist quota endpoint (and Google's OAuth token endpoint to refresh an expired Gemini CLI token), and each tracked service's public status page. Grok, Antigravity and Muse are read through their own CLIs.
 - It sends one anonymous heartbeat a day containing the app version, and nothing else.
 - The sponsor placement in Settings reads a small JSON file from claudetracker.com, at most every 6 hours, with no cookies or identifiers.
 - Updates are delivered over HTTPS and verified by signature.

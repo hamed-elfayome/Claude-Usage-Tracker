@@ -94,6 +94,18 @@ denominator every provider has):
     unknown enum values), auth parsing variants, and a 0-token mapping test.
     See `CodexProviderTests`.
 
+## Rules every provider must follow
+
+These come from real bugs; the release review checks them.
+
+- **Never spend the quota you measure.** Read usage with a request or CLI command that runs no model turn, and guard against a CLI update turning it into a prompt (see the Antigravity breaker: a reply with model turns stops all calls until restart).
+- **Run CLIs through `AntigravityProcessRunner`.** It has one deadline, escalates SIGTERM to SIGKILL, caps output and closes every pipe. Releasing a `Pipe` does not close its file descriptors (#393).
+- **Stored async closures must be `@concurrent`.** A plain one needs `swift_getExtendedFunctionTypeMetadata`, which only exists from macOS 15, and crashes macOS 13/14 (#388). Check with `nm -u` on a Release build.
+- **Never invent a reset time.** If the service reports none, store a placeholder and set `sessionResetKnown` / `weeklyResetKnown` to `false`; display and pace code use `knownSessionResetTime` / `knownWeeklyResetTime` (#391).
+- **Windows that are neither 5 hours nor a week** (e.g. Gemini's daily quota): list them in `ClaudeUsage.quotas` with the right `UsageQuota.Window`; the popover shows those rows in place of session/weekly, with the correct pace.
+- **Never write another tool's login files**, and never log tokens or CLI output that can contain an email.
+- **`toolSections`** in the descriptor lists app-wide pages that belong to the provider (Anthropic's statusline and Dynamic Island); most providers leave it empty.
+
 ## What you should NOT need to touch
 
 `MenuBarManager`, `ProfileManager`, `PopoverContentView`, `SetupWizardView`
