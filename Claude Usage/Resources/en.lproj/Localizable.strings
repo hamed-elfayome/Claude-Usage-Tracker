@@ -621,6 +621,8 @@
 /* ==================== */
 "metric.show_countdown" = "Show time until next session";
 "metric.countdown_description" = "Display time remaining (e.g., →2H) in the icon";
+"metric.ring_value" = "Show the number in the ring";
+"metric.ring_value_description" = "Draws the percentage inside the circle (e.g., 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

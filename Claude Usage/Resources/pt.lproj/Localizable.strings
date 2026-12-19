@@ -639,6 +639,8 @@
 /* ==================== */
 "metric.show_countdown" = "Mostrar tempo até a próxima sessão";
 "metric.countdown_description" = "Exibir tempo restante (ex., →2H) no ícone";
+"metric.ring_value" = "Mostrar o número no anel";
+"metric.ring_value_description" = "Mostra a percentagem dentro do círculo (p. ex., 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

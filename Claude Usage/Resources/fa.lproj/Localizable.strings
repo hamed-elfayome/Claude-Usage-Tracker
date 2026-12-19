@@ -607,6 +607,8 @@
 /* ==================== */
 "metric.show_countdown" = "نمایش زمان باقی‌مانده تا نشست بعدی";
 "metric.countdown_description" = "نمایش زمان باقی‌مانده (مانند →2H) در آیکون";
+"metric.ring_value" = "نمایش عدد درون حلقه";
+"metric.ring_value_description" = "درصد را داخل دایره نشان می‌دهد (مثلاً 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

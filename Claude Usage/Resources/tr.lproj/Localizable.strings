@@ -621,6 +621,8 @@
 /* ==================== */
 "metric.show_countdown" = "Sonraki oturuma kalan süreyi göster";
 "metric.countdown_description" = "Simgede kalan süreyi göster (ör. →2S)";
+"metric.ring_value" = "Sayıyı halkanın içinde göster";
+"metric.ring_value_description" = "Yüzdeyi dairenin içinde gösterir (ör. 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

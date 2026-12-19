@@ -269,6 +269,8 @@
 /* ==================== */
 "metric.show_countdown" = "다음 세션까지 시간 표시";
 "metric.countdown_description" = "아이콘에 남은 시간(예: →2H) 표시";
+"metric.ring_value" = "링 안에 숫자 표시";
+"metric.ring_value_description" = "원 안에 퍼센트를 표시(예: 45)";
 "metric.session_usage" = "세션 사용량";
 "metric.session_usage.description" = "5시간 롤링 윈도우 사용량";
 "metric.week_usage" = "주간 사용량";

@@ -641,6 +641,8 @@
 /* ==================== */
 "metric.show_countdown" = "次のセッションまでの時間を表示";
 "metric.countdown_description" = "アイコンに残り時間（例：→2H）を表示";
+"metric.ring_value" = "リング内に数値を表示";
+"metric.ring_value_description" = "円の中にパーセンテージを表示（例：45）";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

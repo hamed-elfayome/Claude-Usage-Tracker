@@ -621,6 +621,8 @@
 /* ==================== */
 "metric.show_countdown" = "Показувати час до наступної сесії";
 "metric.countdown_description" = "Відображати залишок часу (напр., →2Г) в іконці";
+"metric.ring_value" = "Показувати число в кільці";
+"metric.ring_value_description" = "Відсоток відображається всередині кола (напр., 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

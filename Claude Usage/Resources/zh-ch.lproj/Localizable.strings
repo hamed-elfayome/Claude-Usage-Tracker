@@ -622,6 +622,8 @@
 /* ==================== */
 "metric.show_countdown" = "显示到下次会话的时间";
 "metric.countdown_description" = "在图标中显示剩余时间（例如 →2H）";
+"metric.ring_value" = "在圆环中显示数字";
+"metric.ring_value_description" = "在圆圈内显示百分比（例如 45）";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

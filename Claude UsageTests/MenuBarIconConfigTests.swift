@@ -19,6 +19,20 @@ final class MenuBarIconConfigTests: XCTestCase {
         XCTAssertTrue(try JSONDecoder().decode(MultiProfileDisplayConfig.self, from: legacy).showSession)
     }
 
+    // MARK: - Number inside the ring (#184)
+
+    func testRingValueIsOffForSettingsSavedBeforeItExisted() throws {
+        // The default leaves the key out entirely, exactly like settings from older versions.
+        let legacy = try JSONEncoder().encode(MetricIconConfig.sessionDefault)
+        XCTAssertFalse(String(decoding: legacy, as: UTF8.self).contains("showValueInRing"))
+        let decoded = try JSONDecoder().decode(MetricIconConfig.self, from: legacy)
+        XCTAssertNotEqual(decoded.showValueInRing, true)
+
+        var on = MetricIconConfig.sessionDefault
+        on.showValueInRing = true
+        XCTAssertEqual(try JSONDecoder().decode(MetricIconConfig.self, from: JSONEncoder().encode(on)).showValueInRing, true)
+    }
+
     // MARK: - Exclude Weekends from Weekly Pace
 
     func testExcludeWeekendsIsOffByDefault() {

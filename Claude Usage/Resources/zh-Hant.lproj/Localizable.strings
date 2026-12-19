@@ -622,6 +622,8 @@
 /* ==================== */
 "metric.show_countdown" = "顯示到下次 Session 的時間";
 "metric.countdown_description" = "在圖示中顯示剩餘時間（例如 →2H）";
+"metric.ring_value" = "在圓環中顯示數字";
+"metric.ring_value_description" = "在圓圈內顯示百分比（例如 45）";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

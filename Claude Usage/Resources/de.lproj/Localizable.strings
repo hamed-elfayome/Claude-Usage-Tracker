@@ -641,6 +641,8 @@
 /* ==================== */
 "metric.show_countdown" = "Zeit bis zur nächsten Sitzung anzeigen";
 "metric.countdown_description" = "Verbleibende Zeit (z.B. →2H) im Symbol anzeigen";
+"metric.ring_value" = "Zahl im Ring anzeigen";
+"metric.ring_value_description" = "Zeigt den Prozentwert im Kreis an (z. B. 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

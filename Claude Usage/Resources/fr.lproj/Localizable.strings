@@ -619,6 +619,8 @@
 /* ==================== */
 "metric.show_countdown" = "Afficher le temps jusqu'à la prochaine session";
 "metric.countdown_description" = "Afficher le temps restant (ex., →2H) dans l'icône";
+"metric.ring_value" = "Afficher le nombre dans l'anneau";
+"metric.ring_value_description" = "Affiche le pourcentage dans le cercle (p. ex. 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

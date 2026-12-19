@@ -76,6 +76,11 @@ struct MetricIconCard: View {
                         .padding(.vertical, Spacing.xs)
 
                     WeekDisplayOptions(config: $config, onConfigChanged: onConfigChanged)
+                } else if config.iconStyle == .icon && metricType != .api {
+                    Divider()
+                        .padding(.vertical, Spacing.xs)
+
+                    RingDisplayOptions(config: $config, onConfigChanged: onConfigChanged)
                 } else if metricType == .api {
                     Divider()
                         .padding(.vertical, Spacing.xs)
@@ -124,6 +129,32 @@ private struct SessionDisplayOptions: View {
             }
             .toggleStyle(.switch)
         }
+    }
+}
+
+// MARK: - Ring Display Options (#184)
+
+private struct RingDisplayOptions: View {
+    @Binding var config: MetricIconConfig
+    let onConfigChanged: () -> Void
+
+    var body: some View {
+        Toggle(isOn: Binding(
+            get: { config.showValueInRing == true },
+            set: { newValue in
+                config.showValueInRing = newValue
+                onConfigChanged()
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("metric.ring_value".localized)
+                    .font(.system(size: 11, weight: .medium))
+                Text("metric.ring_value_description".localized)
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .toggleStyle(.switch)
     }
 }
 

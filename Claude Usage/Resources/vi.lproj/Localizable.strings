@@ -621,6 +621,8 @@
 /* ==================== */
 "metric.show_countdown" = "Hiện thời gian đến phiên tiếp theo";
 "metric.countdown_description" = "Hiển thị thời gian còn lại (ví dụ: →2H) trong biểu tượng";
+"metric.ring_value" = "Hiện số trong vòng";
+"metric.ring_value_description" = "Hiển thị phần trăm bên trong vòng tròn (ví dụ: 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

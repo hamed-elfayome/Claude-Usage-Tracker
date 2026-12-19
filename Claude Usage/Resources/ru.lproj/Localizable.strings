@@ -602,6 +602,8 @@
 /* ==================== */
 "metric.show_countdown" = "Показывать время до следующего сеанса";
 "metric.countdown_description" = "Показывать на значке оставшееся время (например, →2H)";
+"metric.ring_value" = "Показывать число в кольце";
+"metric.ring_value_description" = "Процент отображается внутри круга (например, 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */

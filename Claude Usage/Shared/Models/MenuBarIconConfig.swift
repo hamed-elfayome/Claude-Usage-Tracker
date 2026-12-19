@@ -178,6 +178,10 @@ struct MetricIconConfig: Codable, Equatable {
     /// Session-specific configuration
     var showNextSessionTime: Bool
 
+    /// "Icon with Bar" style: draw the percentage inside the ring (#184). Optional so
+    /// settings saved before it existed still decode; nil means off.
+    var showValueInRing: Bool?
+
     init(
         metricType: MenuBarMetricType,
         isEnabled: Bool = false,

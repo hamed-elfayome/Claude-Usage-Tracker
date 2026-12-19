@@ -140,6 +140,7 @@ final class MenuBarIconRenderer {
                 colorMode: colorMode,
                 singleColorHex: singleColorHex,
                 showIconName: showIconName,
+                showValueInRing: config.showValueInRing == true,
                 timeMarkerFraction: timeMarkerFraction,
                 paceStatus: paceStatus,
                 showPaceMarker: showPaceMarker
@@ -436,8 +437,10 @@ final class MenuBarIconRenderer {
                 // Show "S (→2H)" when labels enabled
                 text = "S (\(resetTime.timeRemainingHoursString()))" as NSString
             } else {
-                // Show just "→2H" when labels disabled
-                text = resetTime.timeRemainingHoursString() as NSString
+                // Percentage and time together, e.g. "45% →2H" (#195); before, the
+                // time replaced the percentage.
+                let hours = resetTime.timeRemainingHoursString().replacingOccurrences(of: "→", with: "")
+                text = "\(Int(metricData.percentage))% \(hours)" as NSString
             }
         } else if showIconName {
             // Show full word: "Session", "Week" or "Fable"
@@ -453,10 +456,15 @@ final class MenuBarIconRenderer {
             text = "\(Int(metricData.percentage))%" as NSString
         }
 
-        let textSize = text.size(withAttributes: textAttributes)
+        // Long labels ("100% <1H") step down so they stay inside the battery.
+        var labelAttributes = textAttributes
+        for size: CGFloat in [8, 7] where text.size(withAttributes: labelAttributes).width > batteryWidth - 2 {
+            labelAttributes[.font] = NSFont.systemFont(ofSize: size, weight: .medium)
+        }
+        let textSize = text.size(withAttributes: labelAttributes)
         let textX = xOffset + (batteryWidth - textSize.width) / 2
         let textY: CGFloat = 2
-        text.draw(at: NSPoint(x: textX, y: textY), withAttributes: textAttributes)
+        text.draw(at: NSPoint(x: textX, y: textY), withAttributes: labelAttributes)
 
         return image
     }
@@ -622,13 +630,14 @@ final class MenuBarIconRenderer {
         colorMode: MenuBarColorMode,
         singleColorHex: String,
         showIconName: Bool,
+        showValueInRing: Bool = false,
         timeMarkerFraction: CGFloat? = nil,
         paceStatus: PaceStatus? = nil,
         showPaceMarker: Bool = false
     ) -> NSImage {
-        // For circle: make it bigger to fit S/W in center
-        let circleSize: CGFloat = showIconName ? 22 : 18  // Bigger when showing label
-        let size: CGFloat = showIconName ? 22 : 18
+        // For circle: make it bigger to fit S/W (or the number) in center
+        let circleSize: CGFloat = showIconName || showValueInRing ? 22 : 18  // Bigger when showing label
+        let size: CGFloat = showIconName || showValueInRing ? 22 : 18
         let totalWidth = circleSize + 1
 
         let image = NSImage(size: NSSize(width: totalWidth, height: size))
@@ -698,8 +707,17 @@ final class MenuBarIconRenderer {
             drawPaceMarkerTick(tickPath, paceStatus: paceStatus, showPaceMarker: showPaceMarker, isDarkMode: isDarkMode)
         }
 
-        // Draw S/W in the CENTER of the circle
-        if showIconName {
+        // Draw the number (#184), or S/W, in the CENTER of the circle
+        if showValueInRing {
+            let value = "\(Int(metricData.percentage.rounded()))" as NSString
+            let valueAttributes: [NSAttributedString.Key: Any] = [
+                .font: NSFont.monospacedDigitSystemFont(ofSize: value.length > 2 ? 7 : 8.5, weight: .bold),
+                .foregroundColor: textColor
+            ]
+            let valueSize = value.size(withAttributes: valueAttributes)
+            value.draw(at: NSPoint(x: center.x - valueSize.width / 2, y: center.y - valueSize.height / 2),
+                       withAttributes: valueAttributes)
+        } else if showIconName {
             let labelAttributes: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: 9, weight: .bold),
                 .foregroundColor: textColor
