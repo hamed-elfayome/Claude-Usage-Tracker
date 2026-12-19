@@ -516,6 +516,25 @@
 "profiles.name_label" = "نام نمایه (اختیاری)";
 "profiles.name_placeholder" = "برای نام تصادفی، خالی بگذارید";
 "profiles.name_hint" = "اگر خالی بماند، یک نام تصادفی جالب ایجاد خواهد شد!";
+"profile_icon.title" = "آیکون نمایه";
+"profile_icon.hint" = "در دایرهٔ نوار منو و پنجرهٔ بازشو نمایش داده می‌شود.";
+"profile_icon.choose" = "انتخاب آیکون نمایه";
+"profile_icon.initial" = "حرف اول";
+"profile_icon.logo" = "لوگوی %@";
+"profile_icon.symbol.work" = "کار";
+"profile_icon.symbol.home" = "خانه";
+"profile_icon.symbol.leisure" = "تفریح";
+"profile_icon.symbol.study" = "مطالعه";
+"profile_icon.symbol.school" = "مدرسه";
+"profile_icon.symbol.sideProject" = "پروژهٔ جانبی";
+"profile_icon.symbol.personal" = "شخصی";
+"profile_icon.symbol.favourite" = "مورد علاقه";
+"profile_icon.symbol.fast" = "سریع";
+"profile_icon.symbol.nature" = "طبیعت";
+"profile_icon.symbol.travel" = "سفر";
+"profile_icon.symbol.team" = "تیم";
+"profile_icon.symbol.client" = "مشتری";
+"profile_icon.symbol.code" = "کد";
 
 /* ==================== */
 /* MARK: - Multi-Profile Display */

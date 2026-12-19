@@ -63,6 +63,17 @@ struct Profile: Codable, Identifiable, Equatable {
     // MARK: - Appearance Settings (Per-Profile)
     var iconConfig: MenuBarIconConfiguration
 
+    /// Stored `ProfileIcon` id; `nil` means the default (provider logo).
+    /// Kept as a raw string so unknown ids from newer versions survive a
+    /// round-trip through this version unchanged.
+    var iconId: String?
+
+    /// The glyph shown for this profile in the menu bar, popover and Settings.
+    var icon: ProfileIcon {
+        get { ProfileIcon(id: iconId) }
+        set { iconId = newValue == .default ? nil : newValue.id }
+    }
+
     // MARK: - Behavior Settings (Per-Profile)
     var refreshInterval: TimeInterval
     var autoStartSessionEnabled: Bool
@@ -159,6 +170,7 @@ struct Profile: Codable, Identifiable, Equatable {
         case oauthAccountJSON
         case claudeUsage, apiUsage
         case iconConfig
+        case iconId
         case refreshInterval, autoStartSessionEnabled, checkOverageLimitEnabled
         case monthlySpendLimitCents
         case notificationSettings
@@ -194,6 +206,7 @@ struct Profile: Codable, Identifiable, Equatable {
         claudeUsage = (try? c.decodeIfPresent(ClaudeUsage.self, forKey: .claudeUsage)) ?? nil
         apiUsage = (try? c.decodeIfPresent(APIUsage.self, forKey: .apiUsage)) ?? nil
         iconConfig = try c.decodeIfPresent(MenuBarIconConfiguration.self, forKey: .iconConfig) ?? .default
+        iconId = (try? c.decodeIfPresent(String.self, forKey: .iconId)) ?? nil
         refreshInterval = try c.decodeIfPresent(TimeInterval.self, forKey: .refreshInterval) ?? 30.0
         autoStartSessionEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoStartSessionEnabled) ?? false
         checkOverageLimitEnabled = try c.decodeIfPresent(Bool.self, forKey: .checkOverageLimitEnabled) ?? true
@@ -228,6 +241,7 @@ struct Profile: Codable, Identifiable, Equatable {
         try c.encodeIfPresent(claudeUsage, forKey: .claudeUsage)
         try c.encodeIfPresent(apiUsage, forKey: .apiUsage)
         try c.encode(iconConfig, forKey: .iconConfig)
+        try c.encodeIfPresent(iconId, forKey: .iconId)
         try c.encode(refreshInterval, forKey: .refreshInterval)
         try c.encode(autoStartSessionEnabled, forKey: .autoStartSessionEnabled)
         try c.encode(checkOverageLimitEnabled, forKey: .checkOverageLimitEnabled)
