@@ -87,11 +87,11 @@ extension MenuBarIconRenderer {
         // Tint: draw the template image into its own canvas, then fill the
         // colour over its alpha so only the glyph's shape is painted.
         let tinted = NSImage(size: drawSize)
-        tinted.lockFocus()
+        tinted.lockFocusAtMenuBarScale()
         source.draw(in: NSRect(origin: .zero, size: drawSize), from: .zero, operation: .sourceOver, fraction: 1.0)
         color.set()
         NSRect(origin: .zero, size: drawSize).fill(using: .sourceAtop)
-        tinted.unlockFocus()
+        tinted.unlockFocusAtMenuBarScale()
 
         tinted.draw(in: drawRect, from: .zero, operation: .sourceOver, fraction: 1.0)
     }

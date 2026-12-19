@@ -366,8 +366,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -478,8 +478,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: height))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -591,8 +591,8 @@ final class MenuBarIconRenderer {
         let paceDotExtra: CGFloat = hasPaceDot ? 8 : 0  // dot(4) + gaps(2+2)
         let image = NSImage(size: NSSize(width: textSize.width + 2 + paceDotExtra, height: 18))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let textY = (18 - textSize.height) / 2
         fullText.draw(at: NSPoint(x: 2, y: textY), withAttributes: attributes)
@@ -628,8 +628,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: size))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -729,8 +729,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: height))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -804,8 +804,8 @@ final class MenuBarIconRenderer {
         let textSize = fullText.size(withAttributes: attributes)
         let image = NSImage(size: NSSize(width: textSize.width + 4, height: 18))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let textY = (18 - textSize.height) / 2
         fullText.draw(at: NSPoint(x: 2, y: textY), withAttributes: attributes)
@@ -845,8 +845,8 @@ final class MenuBarIconRenderer {
         let size: CGFloat = 24
         let image = NSImage(size: NSSize(width: size, height: size))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let center = NSPoint(x: size / 2, y: size / 2)
 
@@ -986,8 +986,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let circleCenter = NSPoint(x: totalWidth / 2, y: totalHeight - circleSize / 2)
 
@@ -1132,8 +1132,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1225,8 +1225,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1273,8 +1273,8 @@ final class MenuBarIconRenderer {
         if let logo = NSImage(named: "HeaderLogo") {
             // Create a copy to avoid modifying the original
             let resizedLogo = NSImage(size: NSSize(width: 20, height: 20))
-            resizedLogo.lockFocus()
-            defer { resizedLogo.unlockFocus() }
+            resizedLogo.lockFocusAtMenuBarScale()
+            defer { resizedLogo.unlockFocusAtMenuBarScale() }
 
             // Draw the logo centered
             logo.draw(in: NSRect(x: 0, y: 0, width: 20, height: 20),
@@ -1289,8 +1289,8 @@ final class MenuBarIconRenderer {
         let size: CGFloat = 20
         let image = NSImage(size: NSSize(width: size, height: size))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let color: NSColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1375,8 +1375,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Draw percentage text at top, centered (shift left slightly if pace dot present)
         let textX = (totalWidth - textSize.width - paceDotExtra) / 2

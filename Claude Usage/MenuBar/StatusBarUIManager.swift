@@ -341,8 +341,8 @@ final class StatusBarUIManager {
     /// Adds a thin green underline to an image to indicate the active profile
     private func addGreenUnderline(to image: NSImage) -> NSImage {
         let newImage = NSImage(size: image.size)
-        newImage.lockFocus()
-        defer { newImage.unlockFocus() }
+        newImage.lockFocusAtMenuBarScale()
+        defer { newImage.unlockFocusAtMenuBarScale() }
         // Shift content up 2px to create a 1px gap above the underline
         image.draw(at: NSPoint(x: 0, y: 2), from: .zero, operation: .copy, fraction: 1.0)
         NSColor.systemGreen.setFill()
