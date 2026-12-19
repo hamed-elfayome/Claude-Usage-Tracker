@@ -346,6 +346,8 @@
 "claudecode.preview_label" = "Vista Previa en Vivo";
 "claudecode.preview_description" = "Así se verá tu línea de estado en Claude CLI";
 "claudecode.component_model" = "Nombre del modelo";
+"claudecode.component_effort" = "Nivel de razonamiento";
+"claudecode.component_effort_description" = "El nivel de esfuerzo actual de la sesión tras el modelo (p. ej., Opus · high)";
 "claudecode.component_directory" = "Nombre de directorio";
 "claudecode.component_branch" = "Rama Git";
 "claudecode.component_context" = "Ventana de contexto";

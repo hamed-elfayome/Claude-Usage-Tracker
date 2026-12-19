@@ -363,6 +363,8 @@
 "claudecode.preview_label" = "پیش‌نمایش زنده";
 "claudecode.preview_description" = "نوار وضعیت شما در Claude CLI به این صورت نمایش داده می‌شود";
 "claudecode.component_model" = "نام مدل";
+"claudecode.component_effort" = "سطح استدلال";
+"claudecode.component_effort_description" = "سطح Effort فعلی جلسه پس از نام مدل (مثلاً Opus · high)";
 "claudecode.component_directory" = "نام پوشه";
 "claudecode.component_branch" = "شاخهٔ Git";
 "claudecode.component_context" = "پنجرهٔ زمینه";

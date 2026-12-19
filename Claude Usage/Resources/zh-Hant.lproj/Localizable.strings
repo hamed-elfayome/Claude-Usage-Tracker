@@ -369,6 +369,8 @@
 "claudecode.preview_label" = "即時預覽";
 "claudecode.preview_description" = "這是您的狀態行在 Claude CLI 中的顯示方式";
 "claudecode.component_model" = "模型名稱";
+"claudecode.component_effort" = "推理強度";
+"claudecode.component_effort_description" = "在模型後顯示工作階段目前的 effort 等級（例如 Opus · high）";
 "claudecode.component_directory" = "目錄名稱";
 "claudecode.component_branch" = "Git 分支";
 "claudecode.component_context" = "上下文視窗";

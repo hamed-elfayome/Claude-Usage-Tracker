@@ -368,6 +368,8 @@
 "claudecode.preview_label" = "Canlı Önizleme";
 "claudecode.preview_description" = "Durum satırınız Claude CLI'da böyle görünecek";
 "claudecode.component_model" = "Model adı";
+"claudecode.component_effort" = "Akıl yürütme düzeyi";
+"claudecode.component_effort_description" = "Oturumun güncel effort düzeyi, modelden sonra (ör. Opus · high)";
 "claudecode.component_directory" = "Dizin adı";
 "claudecode.component_branch" = "Git dalı";
 "claudecode.component_context" = "Bağlam penceresi";

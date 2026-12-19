@@ -35,6 +35,7 @@ struct ClaudeCodeView: View {
     @State private var showExtraUsage: Bool = SharedDataStore.shared.loadStatuslineShowExtraUsage()
     @State private var showCache: Bool = SharedDataStore.shared.loadStatuslineShowCache()
     @State private var showFable: Bool = SharedDataStore.shared.loadStatuslineShowFable()
+    @State private var showEffort: Bool = SharedDataStore.shared.loadStatuslineShowEffort()
 
     // Appearance settings
     @State private var colorMode: StatuslineColorMode = SharedDataStore.shared.loadStatuslineColorMode()
@@ -219,6 +220,14 @@ struct ClaudeCodeView: View {
                             title: "claudecode.component_model".localized,
                             isOn: $showModel
                         )
+
+                        SettingToggle(
+                            title: "claudecode.component_effort".localized,
+                            description: "claudecode.component_effort_description".localized,
+                            isOn: $showEffort
+                        )
+                        .disabled(!showModel)
+                        .padding(.leading, DesignTokens.Spacing.cardPadding)
 
                         SettingToggle(
                             title: "claudecode.component_profile".localized,
@@ -616,7 +625,7 @@ struct ClaudeCodeView: View {
             }
 
             if showModel {
-                Text("Opus")
+                Text(showEffort ? "Opus · high" : "Opus")
                     .foregroundColor(modelColor)
                 if showProfile || showContext || showUsage {
                     Text(" │ ").foregroundColor(sepColor)
@@ -915,6 +924,7 @@ struct ClaudeCodeView: View {
         SharedDataStore.shared.saveStatuslineShowExtraUsage(showExtraUsage)
         SharedDataStore.shared.saveStatuslineShowCache(showCache)
         SharedDataStore.shared.saveStatuslineShowFable(showFable)
+        SharedDataStore.shared.saveStatuslineShowEffort(showEffort)
 
         do {
             // Write configuration file
@@ -945,7 +955,8 @@ struct ClaudeCodeView: View {
                 showWeeklyLabel: showWeeklyLabel,
                 showExtraUsage: showExtraUsage,
                 showCache: showCache,
-                showFable: showFable
+                showFable: showFable,
+                showEffort: showEffort
             )
 
             // Update Claude CLI settings.json

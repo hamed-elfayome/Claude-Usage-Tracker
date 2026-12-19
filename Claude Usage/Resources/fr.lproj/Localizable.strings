@@ -343,6 +343,8 @@
 "claudecode.preview_label" = "Aperçu en Direct";
 "claudecode.preview_description" = "Voici comment votre ligne d'état apparaîtra dans Claude CLI";
 "claudecode.component_model" = "Nom du modèle";
+"claudecode.component_effort" = "Niveau de raisonnement";
+"claudecode.component_effort_description" = "Le niveau d'effort actuel de la session après le modèle (p. ex. Opus · high)";
 "claudecode.component_directory" = "Nom du répertoire";
 "claudecode.component_branch" = "Branche Git";
 "claudecode.component_context" = "Fenêtre de contexte";

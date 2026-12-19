@@ -368,6 +368,8 @@
 "claudecode.preview_label" = "Живой просмотр";
 "claudecode.preview_description" = "Так строка статуса будет выглядеть в Claude CLI";
 "claudecode.component_model" = "Название модели";
+"claudecode.component_effort" = "Уровень рассуждения";
+"claudecode.component_effort_description" = "Текущий уровень effort сеанса после модели (например, Opus · high)";
 "claudecode.component_directory" = "Имя каталога";
 "claudecode.component_branch" = "Ветка Git";
 "claudecode.component_context" = "Окно контекста";

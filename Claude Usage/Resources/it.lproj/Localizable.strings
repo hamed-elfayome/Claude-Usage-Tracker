@@ -345,6 +345,8 @@
 "claudecode.preview_label" = "Anteprima dal Vivo";
 "claudecode.preview_description" = "Così apparirà la tua barra di stato in Claude CLI";
 "claudecode.component_model" = "Nome del modello";
+"claudecode.component_effort" = "Livello di ragionamento";
+"claudecode.component_effort_description" = "Il livello di effort attuale della sessione dopo il modello (es. Opus · high)";
 "claudecode.component_directory" = "Nome directory";
 "claudecode.component_branch" = "Branch Git";
 "claudecode.component_context" = "Finestra di contesto";

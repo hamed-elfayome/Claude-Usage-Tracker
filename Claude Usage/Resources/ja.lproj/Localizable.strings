@@ -361,6 +361,8 @@
 "claudecode.preview_label" = "ライブプレビュー";
 "claudecode.preview_description" = "Claude CLIでのステータスラインの表示方法";
 "claudecode.component_model" = "モデル名";
+"claudecode.component_effort" = "推論の Effort";
+"claudecode.component_effort_description" = "モデル名の後にセッションの現在の Effort レベルを表示（例：Opus · high）";
 "claudecode.component_directory" = "ディレクトリ名";
 "claudecode.component_branch" = "Gitブランチ";
 "claudecode.component_context" = "コンテキストウィンドウ";

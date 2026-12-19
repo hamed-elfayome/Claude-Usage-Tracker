@@ -45,6 +45,7 @@ class SharedDataStore {
         static let statuslineShowExtraUsage = "statuslineShowExtraUsage"
         static let statuslineShowCache = "statuslineShowCache"
         static let statuslineShowFable = "statuslineShowFable"
+        static let statuslineShowEffort = "statuslineShowEffort"
         static let statuslineColorMode = "statuslineColorMode"
         static let statuslineSingleColorHex = "statuslineSingleColorHex"
         static let statuslineElementColors = "statuslineElementColors"
@@ -440,6 +441,16 @@ class SharedDataStore {
     /// Off unless the user turned it on.
     func loadStatuslineShowFable() -> Bool {
         defaults.bool(forKey: Keys.statuslineShowFable)
+    }
+
+    /// Statusline: the session's live reasoning effort next to the model (#376).
+    func saveStatuslineShowEffort(_ show: Bool) {
+        defaults.set(show, forKey: Keys.statuslineShowEffort)
+    }
+
+    /// Off unless the user turned it on.
+    func loadStatuslineShowEffort() -> Bool {
+        defaults.bool(forKey: Keys.statuslineShowEffort)
     }
 
     func saveStatuslineShowCache(_ show: Bool) {

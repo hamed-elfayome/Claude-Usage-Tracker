@@ -157,6 +157,7 @@ if [ -f "$config_file" ]; then
   show_weekly_label=$SHOW_WEEKLY_LABEL
   show_extra_usage=$SHOW_EXTRA_USAGE
   show_fable=$SHOW_FABLE
+  show_effort=$SHOW_EFFORT
   show_cache=$SHOW_CACHE
   element_color_dir=$ELEMENT_COLOR_DIR
   element_color_branch=$ELEMENT_COLOR_BRANCH
@@ -194,6 +195,7 @@ else
   show_weekly_label=1
   show_extra_usage=0
   show_fable=0
+  show_effort=0
   show_cache=0
   element_color_dir="#0000EE"
   element_color_branch="#00BB00"
@@ -211,6 +213,9 @@ input=$(cat)
 current_dir_path=$(echo "$input" | grep -o '"current_dir":"[^"]*"' | sed 's/"current_dir":"//;s/"$//')
 current_dir=$(basename "$current_dir_path")
 model=$(echo "$input" | grep -o '"display_name":"[^"]*"' | sed 's/"display_name":"//;s/"$//')
+# Live reasoning effort of this session (#376): Claude Code sends "effort":{"level":"high"}
+# only for models that support it. Lowercase letters only, so nothing else reaches the terminal.
+effort=$(echo "$input" | tr -d '\\n' | grep -o '"effort"[[:space:]]*:[[:space:]]*{[^}]*}' | grep -o '"level"[[:space:]]*:[[:space:]]*"[a-z]*"' | sed 's/.*"\\([a-z]*\\)"$/\\1/')
 
 # Function to convert hex color to ANSI escape code
 hex_to_ansi() {
@@ -384,7 +389,11 @@ fi
 
 model_text=""
 if [ "$show_model" = "1" ] && [ -n "$model" ]; then
-  model_text="${YELLOW}${model}${RESET}"
+  if [ "$show_effort" = "1" ] && [ -n "$effort" ]; then
+    model_text="${YELLOW}${model} · ${effort}${RESET}"
+  else
+    model_text="${YELLOW}${model}${RESET}"
+  fi
 fi
 
 profile_text=""
@@ -1132,7 +1141,8 @@ printf "%s\\n" "$output"
         showWeeklyLabel: Bool = true,
         showExtraUsage: Bool = false,
         showCache: Bool = false,
-        showFable: Bool = false
+        showFable: Bool = false,
+        showEffort: Bool = false
     ) throws {
         let configPath = Constants.ClaudePaths.claudeDirectory
             .appendingPathComponent("statusline-config.txt")
@@ -1177,6 +1187,7 @@ SHOW_WEEKLY_RESET_TIME=\(showWeeklyResetTime ? "1" : "0")
 SHOW_WEEKLY_LABEL=\(showWeeklyLabel ? "1" : "0")
 SHOW_EXTRA_USAGE=\(showExtraUsage ? "1" : "0")
 SHOW_FABLE=\(showFable ? "1" : "0")
+SHOW_EFFORT=\(showEffort ? "1" : "0")
 SHOW_CACHE=\(showCache ? "1" : "0")
 ELEMENT_COLOR_DIR=\(elementColors.directoryHex)
 ELEMENT_COLOR_BRANCH=\(elementColors.branchHex)

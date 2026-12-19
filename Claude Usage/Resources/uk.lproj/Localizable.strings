@@ -368,6 +368,8 @@
 "claudecode.preview_label" = "Попередній перегляд";
 "claudecode.preview_description" = "Ось як виглядатиме ваш рядок статусу в Claude CLI";
 "claudecode.component_model" = "Назва моделі";
+"claudecode.component_effort" = "Рівень міркування";
+"claudecode.component_effort_description" = "Поточний рівень effort сесії після моделі (напр., Opus · high)";
 "claudecode.component_directory" = "Назва директорії";
 "claudecode.component_branch" = "Гілка Git";
 "claudecode.component_context" = "Контекстне вікно";

@@ -347,6 +347,8 @@
 "claudecode.preview_label" = "Live-Vorschau";
 "claudecode.preview_description" = "So wird Ihre Statuszeile in Claude CLI erscheinen";
 "claudecode.component_model" = "Modellname";
+"claudecode.component_effort" = "Reasoning-Aufwand";
+"claudecode.component_effort_description" = "Der aktuelle Aufwand der Sitzung nach dem Modell (z. B. Opus · high)";
 "claudecode.component_directory" = "Verzeichnisname";
 "claudecode.component_branch" = "Git-Branch";
 "claudecode.component_context" = "Kontextfenster";

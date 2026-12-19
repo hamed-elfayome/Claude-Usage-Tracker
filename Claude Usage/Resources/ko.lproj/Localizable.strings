@@ -506,6 +506,8 @@
 "claudecode.preview_label" = "라이브 미리보기";
 "claudecode.preview_description" = "Claude CLI에서 상태 표시줄이 표시되는 방법입니다";
 "claudecode.component_model" = "모델 이름";
+"claudecode.component_effort" = "추론 Effort";
+"claudecode.component_effort_description" = "모델 뒤에 세션의 현재 Effort 수준 표시(예: Opus · high)";
 "claudecode.component_context" = "컨텍스트 사용률";
 "claudecode.component_context_tokens" = "토큰으로 표시 (% 대신)";
 "claudecode.component_directory" = "디렉토리 이름";

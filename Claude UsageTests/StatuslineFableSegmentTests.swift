@@ -114,4 +114,34 @@ final class StatuslineFableSegmentTests: XCTestCase {
             ["statusLine": ["type": "command", "command": "~/.config/my-statusline.sh"]]))
         XCTAssertFalse(StatuslineService.statusLineUsesOurScript([:]))
     }
+
+    // MARK: - Reasoning effort (#376)
+
+    private func modelOutput(showEffort: String?, input: String) throws -> String {
+        var extra = ["SHOW_MODEL=1"]
+        if let showEffort { extra.append("SHOW_EFFORT=\(showEffort)") }
+        return try runScript(showFable: "0", cache: freshCache(), input: input, extraConfig: extra)
+    }
+
+    func testEffortFollowsTheModelWhenEnabled() throws {
+        let compact = #"{"model":{"display_name":"Opus 5.5"},"effort":{"level":"high"}}"#
+        XCTAssertTrue(try modelOutput(showEffort: "1", input: compact).contains("Opus 5.5 · high"))
+        let spaced = "{\"model\":{\"display_name\":\"Opus 5.5\"},\n  \"effort\": { \"level\": \"xhigh\" }\n}"
+        XCTAssertTrue(try modelOutput(showEffort: "1", input: spaced).contains("Opus 5.5 · xhigh"))
+    }
+
+    func testEffortIsHiddenWhenOffOrAbsent() throws {
+        let withEffort = #"{"model":{"display_name":"Opus 5.5"},"effort":{"level":"high"}}"#
+        XCTAssertFalse(try modelOutput(showEffort: "0", input: withEffort).contains("high"))
+        XCTAssertFalse(try modelOutput(showEffort: nil, input: withEffort).contains("high"))
+        let without = #"{"model":{"display_name":"Haiku 5.5"}}"#
+        let output = try modelOutput(showEffort: "1", input: without)
+        XCTAssertTrue(output.contains("Haiku 5.5"), output)
+        XCTAssertFalse(output.contains("·"), output)
+    }
+
+    func testEffortOnlyPassesLowercaseLetters() throws {
+        let hostile = #"{"model":{"display_name":"Opus 5.5"},"effort":{"level":"high\u001b[31m"}}"#
+        XCTAssertFalse(try modelOutput(showEffort: "1", input: hostile).contains("·"))
+    }
 }

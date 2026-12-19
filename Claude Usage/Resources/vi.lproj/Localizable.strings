@@ -368,6 +368,8 @@
 "claudecode.preview_label" = "Xem trước trực tiếp";
 "claudecode.preview_description" = "Đây là cách thanh trạng thái của bạn sẽ hiển thị trong Claude CLI";
 "claudecode.component_model" = "Tên mô hình";
+"claudecode.component_effort" = "Mức suy luận";
+"claudecode.component_effort_description" = "Mức effort hiện tại của phiên, sau tên mô hình (ví dụ: Opus · high)";
 "claudecode.component_directory" = "Tên thư mục";
 "claudecode.component_branch" = "Nhánh Git";
 "claudecode.component_context" = "Cửa sổ ngữ cảnh";
