@@ -17,7 +17,9 @@ nonisolated final class AntigravityCLILocator: @unchecked Sendable {
     private let environment: [String: String]
     private let candidates: [URL]
     private let isExecutable: (URL) -> Bool
-    private let shellLookup: () async -> URL?
+    /// `@concurrent` on purpose: a plain stored async closure needs
+    /// swift_getExtendedFunctionTypeMetadata, absent before macOS 15 (#388).
+    private let shellLookup: @concurrent () async -> URL?
     /// When the quick check misses, start the login-shell lookup in the
     /// background, so a refresh after launch finds an `agy` that is only on
     /// the login shell's PATH without anyone opening Settings first.
@@ -32,7 +34,7 @@ nonisolated final class AntigravityCLILocator: @unchecked Sendable {
         environment: [String: String] = ProcessInfo.processInfo.environment,
         homeDirectory: URL = FileManager.default.homeDirectoryForCurrentUser,
         isExecutable: @escaping (URL) -> Bool = { FileManager.default.isExecutableFile(atPath: $0.path) },
-        shellLookup: (() async -> URL?)? = nil,
+        shellLookup: (@concurrent () async -> URL?)? = nil,
         warmUpInBackground: Bool = false
     ) {
         self.environment = environment
