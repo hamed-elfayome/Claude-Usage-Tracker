@@ -993,7 +993,7 @@ printf "%s\\n" "$output"
         // updateClaudeCodeSettings(enabled: true) would otherwise proceed to
         // point ~/.claude/settings.json at a script that was never installed.
         if injectSessionKey,
-           let activeProfile = ProfileManager.shared.activeProfile,
+           let activeProfile = ProfileManager.shared.cliSwapProfile,
            !activeProfile.provider.descriptor.capabilities.cliAccountSync {
             throw StatuslineError.providerNotSupported
         }
@@ -1010,7 +1010,7 @@ printf "%s\\n" "$output"
 
         if injectSessionKey {
             // Load session key and org ID from active profile
-            guard let activeProfile = ProfileManager.shared.activeProfile else {
+            guard let activeProfile = ProfileManager.shared.cliSwapProfile else {
                 throw StatuslineError.noActiveProfile
             }
 
@@ -1368,7 +1368,7 @@ ELEMENT_COLOR_EXTRA=\(elementColors.extraUsageBaseHex ?? "")
 
     /// Checks if active profile has a valid session key
     func hasValidSessionKey() -> Bool {
-        guard let activeProfile = ProfileManager.shared.activeProfile,
+        guard let activeProfile = ProfileManager.shared.cliSwapProfile,
               let key = activeProfile.claudeSessionKey else {
             return false
         }

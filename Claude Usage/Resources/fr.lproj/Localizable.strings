@@ -442,10 +442,12 @@
 "appearance.pace_coloring_title" = "Couleurs de barre par rythme";
 "appearance.pace_coloring_description" = "Colorer les barres de progression selon le rythme projeté au lieu du niveau d'utilisation actuel. Projette si vous atteindrez les limites d'ici la fin de la période.";
 "appearance.exclude_weekends_title" = "Exclure les week-ends du rythme hebdomadaire";
-"appearance.exclude_weekends_description" = "Le marqueur de temps et le rythme hebdomadaires n'avancent qu'en semaine et se mettent en pause le week-end. Utile si vous utilisez surtout Claude pendant la semaine de travail.";
+"appearance.exclude_weekends_description" = "Le marqueur de temps et le rythme hebdomadaires n'avancent qu'en semaine et se mettent en pause le week-end. Utile si vous travaillez surtout en semaine.";
 "appearance.multiprofile_locked_title" = "Paramètres d'Apparence Verrouillés";
-"appearance.multiprofile_locked_description" = "Ces paramètres sont désactivés pendant que l'Affichage Multi-Profil est actif. Chaque profil utilise sa propre apparence en mode multi-profil.";
-"appearance.disable_multiprofile" = "Désactiver l'Affichage Multi-Profil";
+"appearance.multiprofile_locked_description" = "Ces paramètres sont désactivés pendant que l'Affichage Multi-Fournisseur est actif. Chaque fournisseur utilise sa propre apparence en mode multi-fournisseur.";
+"appearance.disable_multiprofile" = "Désactiver l'Affichage Multi-Fournisseur";
+"appearance.multiprovider_locked_where" = "Tant que plusieurs fournisseurs partagent la barre des menus, son apparence se règle dans Gérer les profils → Affichage multi-fournisseurs. Ces réglages s’appliquent de nouveau lorsqu’un seul fournisseur est affiché.";
+"appearance.open_multiprovider_settings" = "Modifier l’affichage multi-fournisseurs";
 
 /* Setup Wizard */
 "setup.step_number_1" = "1";
@@ -552,16 +554,16 @@
 "profile_icon.symbol.code" = "Code";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Affichage Multi-Profil";
-"multiprofile.subtitle" = "Afficher plusieurs profils dans la barre de menu";
-"multiprofile.enable_title" = "Afficher Plusieurs Profils";
-"multiprofile.enable_description" = "Afficher les profils sélectionnés comme icônes compactes côte à côte";
+"multiprofile.title" = "Affichage Multi-Fournisseur";
+"multiprofile.subtitle" = "Afficher plusieurs fournisseurs dans la barre de menu";
+"multiprofile.enable_title" = "Afficher Plusieurs Fournisseurs";
+"multiprofile.enable_description" = "Afficher les fournisseurs sélectionnés comme icônes compactes côte à côte";
 "multiprofile.select_profiles" = "Sélectionner les profils à afficher :";
-"multiprofile.info" = "Chaque profil affiche session (anneau intérieur) et semaine (anneau extérieur) avec le nom du profil";
+"multiprofile.info" = "Chaque fournisseur affiche l'utilisation de son profil actif, la couleur indiquant l'état (vert/orange/rouge)";
 "multiprofile.active_badge" = "Actif";
-"multiprofile.at_least_one" = "Au moins un profil doit être sélectionné";
+"multiprofile.at_least_one" = "Au moins un fournisseur doit être sélectionné";
 "multiprofile.icon_style" = "Style d'Icône";
 "multiprofile.style_circles" = "Cercles";
 "multiprofile.style_bars" = "Barres";
@@ -931,8 +933,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Personnaliser l'affichage du popover";
-"section.app_settings_title" = "Réglages";
-"section.app_settings_desc" = "Réglages de l'application et démarrage";
+"section.app_settings_title" = "Démarrage";
+"section.app_settings_desc" = "Ouvrir l'app à l'ouverture de session";
 "popover.title" = "Popover";
 "popover.subtitle" = "Personnalisez l'affichage des informations d'utilisation dans le popover";
 "popover.display_section" = "Affichage";
@@ -975,6 +977,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Identifiants expirés. Mettre à jour dans Réglages.";
 "popover.banner.refresh_failed" = "Échec de l'actualisation %d fois";
+"popover.status_open_help" = "Ouvrir %@";
 "popover.banner.updated_ago" = "Mis à jour il y a %dm";
 
 // MARK: - Overage Balance
@@ -1235,3 +1238,22 @@
 "error.muse_api_key.suggestion" = "Connectez-vous avec un abonnement Muse Code (`muse login`) pour suivre les limites de fenêtre et hebdomadaires.";
 "error.muse_no_allowance" = "Aucune allocation d'abonnement Muse Code signalée";
 "error.muse_invalid_response" = "Réponse inattendue de `muse usage --json`";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Ajouter un profil %@";
+"popover.provider_updated_ago" = "Mis à jour %@";
+"popover.provider_no_data" = "Pas encore de données d’utilisation";
+"multiprofile.primary_provider" = "Fournisseur principal";
+"multiprofile.primary_provider_description" = "Affiché dans la barre des menus en mode unique et changé par le raccourci du profil suivant.";
+"multiprofile.select_providers" = "Fournisseurs à afficher :";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Apparence dans la barre des menus pour ce fournisseur";
+"settings.tree.add_profile" = "Ajouter un profil";
+"settings.tree.add_provider" = "Ajouter un fournisseur";
+"settings.tree.active" = "Profil actif de ce fournisseur";
+"settings.tree.set_active" = "Définir comme actif";
+"profiles.single_profile_provider" = "Un seul profil";
+"section.app_all_profiles" = "APPLICATION · TOUS LES PROFILS";
+"section.provider_all_profiles" = "%@ · TOUS LES PROFILS";
+"settings.scope.active" = "Actif";

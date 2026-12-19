@@ -67,7 +67,7 @@ final class AnthropicUsageProvider: UsageProviderService {
         // It must also not be provably another account's login: a profile whose saved login
         // died, or one activated with "Switch Anyway" (#363), would show that account's usage
         // under its own name (#362). Unknown identities still fall through as before.
-        if profile.id == ProfileManager.shared.activeProfile?.id,
+        if profile.id == ProfileManager.shared.activeProfile(for: .anthropic)?.id,
            !ClaudeCodeSyncService.shared.systemLoginBelongsToAnotherAccount(than: profile),
            let systemCredentials = try? ClaudeCodeSyncService.shared.readSystemCredentials(),
            !ClaudeCodeSyncService.shared.isTokenExpired(systemCredentials),

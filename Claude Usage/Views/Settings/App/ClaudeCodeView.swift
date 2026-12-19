@@ -522,7 +522,7 @@ struct ClaudeCodeView: View {
             let preview = generatePreview()
             if showPaceMarker && paceMarkerStepColors && showProgressBar && showUsage,
                let markerRange = preview.range(of: "┃") {
-                let usage = profileManager.activeProfile?.claudeUsage
+                let usage = profileManager.cliSwapProfile?.claudeUsage
                 let percentage = usage != nil ? Int(usage!.sessionPercentage) : 29
                 let paceColor = previewPaceColor(percentage: percentage)
                 HStack(spacing: 0) {
@@ -596,7 +596,7 @@ struct ClaudeCodeView: View {
     /// Multi-color preview showing each element in different colors.
     /// Used for both `.colored` and `.perElement` modes.
     private var multiColorPreview: some View {
-        let usage = profileManager.activeProfile?.claudeUsage
+        let usage = profileManager.cliSwapProfile?.claudeUsage
         let percentage = usage != nil ? Int(usage!.sessionPercentage) : 29
         let isPerElement = colorMode == .perElement
         let dirColor    = isPerElement ? previewDirectoryColor : TerminalColors.blue
@@ -633,7 +633,7 @@ struct ClaudeCodeView: View {
             }
 
             if showProfile {
-                let name = ProfileManager.shared.activeProfile?.name ?? "Profile"
+                let name = ProfileManager.shared.cliSwapProfile?.name ?? "Profile"
                 Text(name)
                     .foregroundColor(profColor)
                 if showContext || showUsage {
@@ -693,7 +693,7 @@ struct ClaudeCodeView: View {
             }
 
             if showWeekly && showUsage {
-                let usage = profileManager.activeProfile?.claudeUsage
+                let usage = profileManager.cliSwapProfile?.claudeUsage
                 let weeklyPct = usage != nil ? Int(usage!.weeklyPercentage) : 45
                 let weeklyColor = previewWeeklyColor(percentage: weeklyPct)
                 if showDirectory || showBranch || showModel || showProfile || showContext || showUsage {
@@ -729,7 +729,7 @@ struct ClaudeCodeView: View {
                 if showDirectory || showBranch || showModel || showProfile || showContext || showUsage || (showWeekly && showUsage) {
                     Text(" │ ").foregroundColor(TerminalColors.gray)
                 }
-                if let claudeUsage = profileManager.activeProfile?.claudeUsage,
+                if let claudeUsage = profileManager.cliSwapProfile?.claudeUsage,
                    let costUsed = claudeUsage.costUsed,
                    let costLimit = claudeUsage.costLimit,
                    let costCurrency = claudeUsage.costCurrency,
@@ -807,7 +807,7 @@ struct ClaudeCodeView: View {
 
     /// Marker position for preview (0-9), based on real elapsed time or demo
     private var previewMarkerPosition: Int {
-        if let usage = profileManager.activeProfile?.claudeUsage {
+        if let usage = profileManager.cliSwapProfile?.claudeUsage {
             let remaining = usage.sessionResetTime.timeIntervalSince(Date())
             if remaining > 0 && remaining < 18000 {
                 let elapsed = 18000 - remaining
@@ -819,7 +819,7 @@ struct ClaudeCodeView: View {
 
     /// Marker position for weekly preview (0-9), based on real elapsed time or demo
     private var previewWeeklyMarkerPosition: Int {
-        if let usage = profileManager.activeProfile?.claudeUsage {
+        if let usage = profileManager.cliSwapProfile?.claudeUsage {
             let remaining = usage.weeklyResetTime.timeIntervalSince(Date())
             if remaining > 0 && remaining < 604800 {
                 let elapsed = 604800 - remaining
@@ -836,7 +836,7 @@ struct ClaudeCodeView: View {
         }
 
         let elapsedFraction: Double
-        if let usage = profileManager.activeProfile?.claudeUsage {
+        if let usage = profileManager.cliSwapProfile?.claudeUsage {
             let remaining = usage.sessionResetTime.timeIntervalSince(Date())
             if remaining > 0 && remaining < 18000 {
                 elapsedFraction = (18000 - remaining) / 18000
@@ -860,7 +860,7 @@ struct ClaudeCodeView: View {
         }
 
         let elapsedFraction: Double
-        if let usage = profileManager.activeProfile?.claudeUsage {
+        if let usage = profileManager.cliSwapProfile?.claudeUsage {
             let remaining = usage.weeklyResetTime.timeIntervalSince(Date())
             if remaining > 0 && remaining < 604800 {
                 elapsedFraction = (604800 - remaining) / 604800
@@ -928,7 +928,7 @@ struct ClaudeCodeView: View {
 
         do {
             // Write configuration file
-            let profileName = ProfileManager.shared.activeProfile?.name ?? ""
+            let profileName = ProfileManager.shared.cliSwapProfile?.name ?? ""
             try StatuslineService.shared.updateConfiguration(
                 showModel: showModel,
                 showDirectory: showDirectory,
@@ -999,7 +999,7 @@ struct ClaudeCodeView: View {
         }
 
         if showProfile {
-            let name = ProfileManager.shared.activeProfile?.name ?? "Profile"
+            let name = ProfileManager.shared.cliSwapProfile?.name ?? "Profile"
             parts.append(name)
         }
 
@@ -1014,7 +1014,7 @@ struct ClaudeCodeView: View {
 
         if showUsage {
             // Use real usage data if available
-            let usage = profileManager.activeProfile?.claudeUsage
+            let usage = profileManager.cliSwapProfile?.claudeUsage
             let percentage = usage != nil ? Int(usage!.sessionPercentage) : 29
 
             var usageText = showUsageLabel ? "Usage: \(percentage)%" : "\(percentage)%"
@@ -1048,7 +1048,7 @@ struct ClaudeCodeView: View {
         }
 
         if showWeekly && showUsage {
-            let usage = profileManager.activeProfile?.claudeUsage
+            let usage = profileManager.cliSwapProfile?.claudeUsage
             let weeklyPct = usage != nil ? Int(usage!.weeklyPercentage) : 45
             var weeklyText = showWeeklyLabel ? "Weekly: \(weeklyPct)%" : "\(weeklyPct)%"
 
@@ -1072,7 +1072,7 @@ struct ClaudeCodeView: View {
         }
 
         if showExtraUsage && showUsage {
-            if let claudeUsage = profileManager.activeProfile?.claudeUsage,
+            if let claudeUsage = profileManager.cliSwapProfile?.claudeUsage,
                let costUsed = claudeUsage.costUsed,
                let costLimit = claudeUsage.costLimit,
                let costCurrency = claudeUsage.costCurrency,

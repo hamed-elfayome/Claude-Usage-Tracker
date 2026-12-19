@@ -57,7 +57,7 @@ struct UsageHistoryView: View {
                     .frame(width: 110)
                 }
 
-                if let _ = profileManager.activeProfile {
+                if let profile = profileManager.settingsProfile {
                     // Combined Usage Chart (session + weekly)
                     CombinedUsageChart(
                         sessionSnapshots: historyData.sessionSnapshots,
@@ -65,8 +65,10 @@ struct UsageHistoryView: View {
                         timeScale: $selectedTimeScale
                     )
 
-                    // Billing Section
-                    billingSection
+                    // Billing Section: only providers with a billing console
+                    if profile.provider.descriptor.capabilities.consoleBilling {
+                        billingSection
+                    }
 
                     // Export Button
                     exportSection
@@ -82,7 +84,7 @@ struct UsageHistoryView: View {
         .onAppear {
             loadHistory()
         }
-        .onChangeCompat(of: profileManager.activeProfile?.id) { _ in
+        .onChangeCompat(of: profileManager.settingsProfile?.id) { _ in
             loadHistory()
         }
     }
@@ -174,7 +176,7 @@ struct UsageHistoryView: View {
     // MARK: - Actions
 
     private func loadHistory() {
-        guard let profileId = profileManager.activeProfile?.id else {
+        guard let profileId = profileManager.settingsProfile?.id else {
             historyData = UsageHistoryData()
             return
         }
@@ -183,7 +185,7 @@ struct UsageHistoryView: View {
     }
 
     private func exportHistory(format: UsageHistoryService.ExportFormat) {
-        guard let profileId = profileManager.activeProfile?.id else { return }
+        guard let profileId = profileManager.settingsProfile?.id else { return }
 
         UsageHistoryService.shared.exportToFile(
             for: profileId,

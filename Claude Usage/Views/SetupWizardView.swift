@@ -44,7 +44,7 @@ struct SetupWizardView: View {
     @State private var isMigrating = false
     @State private var migrationMessage: String?
     @State private var setupMode: SetupMode = .chooseProvider
-    private let apiService = ClaudeAPIService()
+    private let apiService = ClaudeAPIService.forViews
 
     var body: some View {
         switch setupMode {
@@ -129,10 +129,10 @@ struct SetupWizardView: View {
     /// Sets the chosen provider on the active profile (the wizard always
     /// configures the active profile).
     private func applyProvider(_ provider: Provider) {
-        guard var profile = ProfileManager.shared.activeProfile,
+        guard let profile = ProfileManager.shared.activeProfile,
               profile.provider != provider else { return }
-        profile.provider = provider
-        ProfileManager.shared.updateProfile(profile)
+        // Carries the per-provider active profile, primary and menu bar state along
+        ProfileManager.shared.changeProvider(of: profile.id, to: provider)
     }
 
     /// Detects CLI credentials and sets the appropriate setup mode
@@ -1065,6 +1065,13 @@ struct ProviderChoiceSetupView: View {
     let onSelect: (Provider) -> Void
     let onSkip: () -> Void
 
+    /// Two equal columns of equal-height cards: any number of providers fits
+    /// the 580 pt wizard (a single row clips once there are more than three).
+    private static let columns = [
+        GridItem(.fixed(232), spacing: 12),
+        GridItem(.fixed(232), spacing: 12)
+    ]
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
@@ -1086,36 +1093,9 @@ struct ProviderChoiceSetupView: View {
                     }
                 }
 
-                // Two columns: four providers in one row would overflow the window.
-                LazyVGrid(columns: [GridItem(.fixed(220), spacing: 16), GridItem(.fixed(220), spacing: 16)], spacing: 16) {
+                LazyVGrid(columns: Self.columns, spacing: 12) {
                     ForEach(Provider.allCases, id: \.self) { provider in
-                        Button {
-                            onSelect(provider)
-                        } label: {
-                            VStack(spacing: 12) {
-                                ProviderLogoView(provider: provider, size: 32)
-                                Text(provider.descriptor.displayName)
-                                    .font(.system(size: 14, weight: .semibold))
-                                Text(provider.descriptor.setupHintKey.localized)
-                                    .font(.system(size: 11))
-                                    .foregroundColor(.secondary)
-                                    .multilineTextAlignment(.center)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(width: 196, height: 104)
-                            .padding(.vertical, 24)
-                            .padding(.horizontal, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(Color.primary.opacity(0.04))
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
-                            )
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                        WizardProviderCard(provider: provider) { onSelect(provider) }
                     }
                 }
 
@@ -1130,6 +1110,46 @@ struct ProviderChoiceSetupView: View {
             Spacer()
         }
         .frame(width: 580, height: 680)
+    }
+}
+
+/// One provider in the wizard's choice grid: logo, name, and what it tracks.
+private struct WizardProviderCard: View {
+    let provider: Provider
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ProviderLogoView(provider: provider, size: 28)
+                    .frame(width: 32)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(provider.descriptor.displayName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                    Text(provider.descriptor.setupHintKey.localized)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .frame(width: 232, height: 76)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.primary.opacity(isHovered ? 0.08 : 0.04))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(Color.primary.opacity(isHovered ? 0.18 : 0.1), lineWidth: 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
     }
 }
 

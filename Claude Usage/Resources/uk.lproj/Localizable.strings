@@ -479,10 +479,12 @@
 "appearance.pace_coloring_title" = "Кольори смуг за темпом";
 "appearance.pace_coloring_description" = "Колір смуг прогресу залежить від прогнозованого темпу, а не від поточного рівня використання. Проєктує, чи досягнете ви лімітів до кінця циклу.";
 "appearance.exclude_weekends_title" = "Не враховувати вихідні в тижневому темпі";
-"appearance.exclude_weekends_description" = "Тижневий часовий маркер і темп рухаються лише в робочі дні та зупиняються на вихідних. Корисно, якщо ви користуєтеся Claude переважно протягом робочого тижня.";
+"appearance.exclude_weekends_description" = "Тижневий часовий маркер і темп рухаються лише в робочі дні та зупиняються на вихідних. Корисно, якщо ви працюєте переважно в робочі дні.";
 "appearance.multiprofile_locked_title" = "Налаштування зовнішнього вигляду заблоковано";
-"appearance.multiprofile_locked_description" = "Ці налаштування недоступні, поки активно відображення кількох профілів. Кожен профіль використовує власний зовнішній вигляд у режимі кількох профілів.";
-"appearance.disable_multiprofile" = "Вимкнути відображення кількох профілів";
+"appearance.multiprofile_locked_description" = "Ці налаштування недоступні, поки активне відображення кількох провайдерів. Кожен провайдер використовує власний зовнішній вигляд у режимі кількох провайдерів.";
+"appearance.disable_multiprofile" = "Вимкнути відображення кількох провайдерів";
+"appearance.multiprovider_locked_where" = "Поки кілька провайдерів спільно використовують рядок меню, його вигляд налаштовується в «Керування профілями → Показ кількох провайдерів». Ці налаштування знову діють, коли показано одного провайдера.";
+"appearance.open_multiprovider_settings" = "Змінити показ кількох провайдерів";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -552,16 +554,16 @@
 "profile_icon.symbol.code" = "Код";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Відображення кількох профілів";
-"multiprofile.subtitle" = "Показувати кілька профілів у рядку меню";
-"multiprofile.enable_title" = "Показувати кілька профілів";
-"multiprofile.enable_description" = "Відображати вибрані профілі у вигляді компактних іконок поруч";
+"multiprofile.title" = "Відображення кількох провайдерів";
+"multiprofile.subtitle" = "Показувати кілька провайдерів у рядку меню";
+"multiprofile.enable_title" = "Показувати кілька провайдерів";
+"multiprofile.enable_description" = "Відображати вибраних провайдерів у вигляді компактних іконок поруч";
 "multiprofile.select_profiles" = "Виберіть профілі для відображення:";
-"multiprofile.info" = "Кожен профіль показує використання з кольором, що вказує на статус (зелений/помаранчевий/червоний)";
+"multiprofile.info" = "Кожен провайдер показує використання свого активного профілю з кольором, що вказує на статус (зелений/помаранчевий/червоний)";
 "multiprofile.active_badge" = "Активний";
-"multiprofile.at_least_one" = "Повинен бути вибраний принаймні один профіль";
+"multiprofile.at_least_one" = "Повинен бути вибраний принаймні один провайдер";
 "multiprofile.icon_style" = "Стиль іконки";
 "multiprofile.style_circles" = "Кола";
 "multiprofile.style_bars" = "Смуги";
@@ -965,6 +967,7 @@
 
 "popover.banner.credentials_expired" = "Облікові дані застаріли. Оновіть у Налаштуваннях.";
 "popover.banner.refresh_failed" = "Оновлення не вдалося %d разів";
+"popover.status_open_help" = "Відкрити %@";
 "popover.banner.updated_ago" = "Оновлено %dхв тому";
 
 /* ==================== */
@@ -982,8 +985,8 @@
 "section.mobile_app_desc" = "Мобільний додаток незабаром";
 "section.support_title" = "Підтримка";
 "section.support_desc" = "Підтримайте розробку проекту";
-"section.app_settings_title" = "Налаштування";
-"section.app_settings_desc" = "Налаштування програми та запуск";
+"section.app_settings_title" = "Запуск";
+"section.app_settings_desc" = "Відкривати програму під час входу";
 
 /* ==================== */
 /* MARK: - Setup CLI Detection */
@@ -1253,3 +1256,22 @@
 "error.muse_api_key.suggestion" = "Увійдіть із підпискою Muse Code (`muse login`), щоб відстежувати ліміти вікна й тижневі ліміти.";
 "error.muse_no_allowance" = "Muse Code не повідомив доступний обсяг підписки";
 "error.muse_invalid_response" = "Неочікувана відповідь від `muse usage --json`";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Додати профіль %@";
+"popover.provider_updated_ago" = "Оновлено %@";
+"popover.provider_no_data" = "Даних про використання ще немає";
+"multiprofile.primary_provider" = "Основний провайдер";
+"multiprofile.primary_provider_description" = "Показується в рядку меню в одиночному режимі й перемикається комбінацією «Наступний профіль».";
+"multiprofile.select_providers" = "Які провайдери показувати:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Вигляд у рядку меню для цього провайдера";
+"settings.tree.add_profile" = "Додати профіль";
+"settings.tree.add_provider" = "Додати провайдера";
+"settings.tree.active" = "Активний профіль цього провайдера";
+"settings.tree.set_active" = "Зробити активним";
+"profiles.single_profile_provider" = "Лише один профіль";
+"section.app_all_profiles" = "ПРОГРАМА · УСІ ПРОФІЛІ";
+"section.provider_all_profiles" = "%@ · УСІ ПРОФІЛІ";
+"settings.scope.active" = "Активний";

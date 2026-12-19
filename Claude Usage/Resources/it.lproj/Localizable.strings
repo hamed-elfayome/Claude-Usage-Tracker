@@ -456,10 +456,12 @@
 "appearance.pace_coloring_title" = "Colori barra per ritmo";
 "appearance.pace_coloring_description" = "Colora le barre di avanzamento in base al ritmo previsto invece del livello di utilizzo attuale. Prevede se raggiungerai i limiti entro la fine del periodo.";
 "appearance.exclude_weekends_title" = "Escludi i weekend dal ritmo settimanale";
-"appearance.exclude_weekends_description" = "Il marcatore del tempo e il ritmo settimanali avanzano solo nei giorni feriali e si fermano nel weekend. Utile se usi Claude soprattutto durante la settimana lavorativa.";
+"appearance.exclude_weekends_description" = "Il marcatore del tempo e il ritmo settimanali avanzano solo nei giorni feriali e si fermano nel weekend. Utile se lavori soprattutto nei giorni feriali.";
 "appearance.multiprofile_locked_title" = "Impostazioni Aspetto Bloccate";
-"appearance.multiprofile_locked_description" = "Queste impostazioni sono disabilitate mentre la Visualizzazione Multi-Profilo è attiva. Ogni profilo usa la propria apparenza in modalità multi-profilo.";
-"appearance.disable_multiprofile" = "Disattiva Visualizzazione Multi-Profilo";
+"appearance.multiprofile_locked_description" = "Queste impostazioni sono disabilitate mentre la Visualizzazione Multi-Provider è attiva. Ogni provider usa la propria apparenza in modalità multi-provider.";
+"appearance.disable_multiprofile" = "Disattiva Visualizzazione Multi-Provider";
+"appearance.multiprovider_locked_where" = "Quando più provider condividono la barra dei menu, il suo aspetto si imposta in Gestisci profili → Visualizzazione multi-provider. Queste impostazioni tornano a valere quando è mostrato un solo provider.";
+"appearance.open_multiprovider_settings" = "Modifica visualizzazione multi-provider";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -572,16 +574,16 @@
 "profile_icon.symbol.code" = "Codice";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Visualizzazione Multi-Profilo";
-"multiprofile.subtitle" = "Mostra più profili nella barra dei menu";
-"multiprofile.enable_title" = "Mostra Più Profili";
-"multiprofile.enable_description" = "Mostra i profili selezionati come icone compatte affiancate";
+"multiprofile.title" = "Visualizzazione Multi-Provider";
+"multiprofile.subtitle" = "Mostra più provider nella barra dei menu";
+"multiprofile.enable_title" = "Mostra Più Provider";
+"multiprofile.enable_description" = "Mostra i provider selezionati come icone compatte affiancate";
 "multiprofile.select_profiles" = "Seleziona i profili da mostrare:";
-"multiprofile.info" = "Ogni profilo mostra sessione (anello interno) e settimana (anello esterno) con il nome del profilo";
+"multiprofile.info" = "Ogni provider mostra l'utilizzo del suo profilo attivo, con un colore che indica lo stato (verde/arancione/rosso)";
 "multiprofile.active_badge" = "Attivo";
-"multiprofile.at_least_one" = "Almeno un profilo deve essere selezionato";
+"multiprofile.at_least_one" = "Almeno un provider deve essere selezionato";
 "multiprofile.icon_style" = "Stile Icona";
 "multiprofile.style_circles" = "Cerchi";
 "multiprofile.style_bars" = "Barre";
@@ -951,8 +953,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Personalizza la visualizzazione del popover";
-"section.app_settings_title" = "Impostazioni";
-"section.app_settings_desc" = "Impostazioni dell'app e avvio";
+"section.app_settings_title" = "Avvio";
+"section.app_settings_desc" = "Apri l'app all'accesso";
 "popover.title" = "Popover";
 "popover.subtitle" = "Personalizza come il popover mostra le informazioni di utilizzo";
 "popover.display_section" = "Visualizzazione";
@@ -995,6 +997,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Credenziali scadute. Aggiorna in Impostazioni.";
 "popover.banner.refresh_failed" = "Aggiornamento fallito %d volte";
+"popover.status_open_help" = "Apri %@";
 "popover.banner.updated_ago" = "Aggiornato %dm fa";
 
 // MARK: - Overage Balance
@@ -1257,3 +1260,22 @@
 "error.muse_api_key.suggestion" = "Accedi con un abbonamento Muse Code (`muse login`) per monitorare i limiti della finestra e settimanali.";
 "error.muse_no_allowance" = "Nessuna disponibilità dell'abbonamento Muse Code segnalata";
 "error.muse_invalid_response" = "Risposta inattesa da `muse usage --json`";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Aggiungi profilo %@";
+"popover.provider_updated_ago" = "Aggiornato %@";
+"popover.provider_no_data" = "Ancora nessun dato di utilizzo";
+"multiprofile.primary_provider" = "Provider principale";
+"multiprofile.primary_provider_description" = "Mostrato nella barra dei menu in modalità singola e cambiato con la scorciatoia del profilo successivo.";
+"multiprofile.select_providers" = "Provider da mostrare:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Aspetto nella barra dei menu per questo provider";
+"settings.tree.add_profile" = "Aggiungi profilo";
+"settings.tree.add_provider" = "Aggiungi provider";
+"settings.tree.active" = "Profilo attivo di questo provider";
+"settings.tree.set_active" = "Imposta come attivo";
+"profiles.single_profile_provider" = "Un solo profilo";
+"section.app_all_profiles" = "APPLICAZIONE · TUTTI I PROFILI";
+"section.provider_all_profiles" = "%@ · TUTTI I PROFILI";
+"settings.scope.active" = "Attivo";

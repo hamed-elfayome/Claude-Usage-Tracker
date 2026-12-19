@@ -480,10 +480,12 @@
 "appearance.pace_coloring_title" = "基于节奏的进度条颜色";
 "appearance.pace_coloring_description" = "根据预测节奏而非当前使用水平为进度条着色。预测您是否会在周期结束前达到限制。";
 "appearance.exclude_weekends_title" = "每周节奏排除周末";
-"appearance.exclude_weekends_description" = "每周时间标记和节奏只在工作日推进，周末暂停。适合主要在工作日使用 Claude 的用户。";
+"appearance.exclude_weekends_description" = "每周时间标记和节奏只在工作日推进，周末暂停。适合主要在工作日工作的用户。";
 "appearance.multiprofile_locked_title" = "外观设置已锁定";
-"appearance.multiprofile_locked_description" = "当多配置文件显示处于活动状态时，这些设置被禁用。在多配置文件模式下，每个配置文件使用自己的外观。";
-"appearance.disable_multiprofile" = "关闭多配置文件显示";
+"appearance.multiprofile_locked_description" = "当多提供商显示处于活动状态时，这些设置被禁用。在多提供商模式下，每个提供商使用自己的外观。";
+"appearance.disable_multiprofile" = "关闭多提供商显示";
+"appearance.multiprovider_locked_where" = "多个提供商共用菜单栏时，其外观在“管理配置文件 → 多提供商显示”中设置。只显示一个提供商时，这些设置会再次生效。";
+"appearance.open_multiprovider_settings" = "编辑多提供商显示";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -553,16 +555,16 @@
 "profile_icon.symbol.code" = "代码";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "多配置文件显示";
-"multiprofile.subtitle" = "在菜单栏中显示多个配置文件";
-"multiprofile.enable_title" = "显示多个配置文件";
-"multiprofile.enable_description" = "将选定的配置文件并排显示为紧凑图标";
+"multiprofile.title" = "多提供商显示";
+"multiprofile.subtitle" = "在菜单栏中显示多个提供商";
+"multiprofile.enable_title" = "显示多个提供商";
+"multiprofile.enable_description" = "将选定的提供商并排显示为紧凑图标";
 "multiprofile.select_profiles" = "选择要显示的配置文件：";
-"multiprofile.info" = "每个配置文件显示使用情况，颜色表示状态（绿色/橙色/红色）";
+"multiprofile.info" = "每个提供商显示其活动配置文件的使用情况，颜色表示状态（绿色/橙色/红色）";
 "multiprofile.active_badge" = "活动";
-"multiprofile.at_least_one" = "至少必须选择一个配置文件";
+"multiprofile.at_least_one" = "至少必须选择一个提供商";
 "multiprofile.icon_style" = "图标样式";
 "multiprofile.style_circles" = "圆圈";
 "multiprofile.style_bars" = "条形";
@@ -951,8 +953,8 @@
 /* ==================== */
 "section.popover_title" = "弹出窗口";
 "section.popover_desc" = "自定义弹出窗口显示";
-"section.app_settings_title" = "设置";
-"section.app_settings_desc" = "应用设置和启动";
+"section.app_settings_title" = "启动";
+"section.app_settings_desc" = "登录时打开应用";
 "popover.title" = "弹出窗口";
 "popover.subtitle" = "自定义弹出窗口如何显示使用信息";
 "popover.display_section" = "显示";
@@ -995,6 +997,7 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "凭证已过期。请在设置中更新。";
 "popover.banner.refresh_failed" = "刷新失败 %d 次";
+"popover.status_open_help" = "打开 %@";
 "popover.banner.updated_ago" = "%d分钟前更新";
 
 // MARK: - Overage Balance
@@ -1243,3 +1246,22 @@
 "error.muse_api_key.suggestion" = "使用 Muse Code 订阅登录（`muse login`）以追踪窗口和每周限额。";
 "error.muse_no_allowance" = "未报告 Muse Code 订阅额度";
 "error.muse_invalid_response" = "`muse usage --json` 返回了意外响应";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "添加 %@ 配置文件";
+"popover.provider_updated_ago" = "更新于 %@";
+"popover.provider_no_data" = "暂无使用数据";
+"multiprofile.primary_provider" = "主要提供商";
+"multiprofile.primary_provider_description" = "在单一模式下显示在菜单栏中，并通过“下一个配置文件”快捷键切换。";
+"multiprofile.select_providers" = "要显示的提供商：";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "此提供商的菜单栏外观";
+"settings.tree.add_profile" = "添加配置文件";
+"settings.tree.add_provider" = "添加提供商";
+"settings.tree.active" = "此提供商的活动配置文件";
+"settings.tree.set_active" = "设为活动";
+"profiles.single_profile_provider" = "仅限一个配置文件";
+"section.app_all_profiles" = "应用 · 所有配置文件";
+"section.provider_all_profiles" = "%@ · 所有配置文件";
+"settings.scope.active" = "使用中";

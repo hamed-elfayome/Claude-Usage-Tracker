@@ -32,9 +32,11 @@ enum ProviderRegistry {
                 autoStartSession: true,
                 overageChecks: true,
                 personalSpend: true,
-                credits: false
+                credits: false,
+                profileSwitching: .cliSwap
             ),
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
+            toolSections: [.claudeCode, .notchHUD],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.anthropic_hint"
@@ -53,9 +55,11 @@ enum ProviderRegistry {
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
-                credits: true
+                credits: true,
+                profileSwitching: .trackingOnly
             ),
             credentialSections: [.codexAccount],
+            toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.codex_hint"
@@ -75,9 +79,11 @@ enum ProviderRegistry {
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
-                credits: false
+                credits: false,
+                profileSwitching: .trackingOnly
             ),
             credentialSections: [.antigravityAccount],
+            toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.antigravity_hint"
@@ -96,9 +102,11 @@ enum ProviderRegistry {
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
-                credits: false
+                credits: false,
+                profileSwitching: .trackingOnly
             ),
             credentialSections: [.museAccount],
+            toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.muse_hint"
