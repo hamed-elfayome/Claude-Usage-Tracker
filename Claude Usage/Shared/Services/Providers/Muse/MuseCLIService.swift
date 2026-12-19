@@ -252,14 +252,14 @@ final class MuseCLIService {
 
     // MARK: - Process Runner
 
-    private struct ProcessResult {
+    struct ProcessResult {
         let exitCode: Int32
         let stdout: String
         let stderr: String
         let timedOut: Bool
     }
 
-    private func runProcess(
+    func runProcess(
         executable: String,
         arguments: [String],
         timeoutSeconds: TimeInterval
@@ -301,8 +301,18 @@ final class MuseCLIService {
                     }
                 }
 
+                // Reads and the final close are serialized: a readability handler
+                // already in flight must not read a descriptor finish() has closed.
+                let ioLock = NSLock()
+                var pipesClosed = false
+                func readChunk(_ handle: FileHandle) -> Data? {
+                    ioLock.lock()
+                    defer { ioLock.unlock() }
+                    return pipesClosed ? nil : handle.availableData
+                }
+
                 stdoutPipe.fileHandleForReading.readabilityHandler = { handle in
-                    let chunk = handle.availableData
+                    guard let chunk = readChunk(handle) else { return }
                     if chunk.isEmpty {
                         handle.readabilityHandler = nil
                     } else {
@@ -311,7 +321,7 @@ final class MuseCLIService {
                 }
 
                 stderrPipe.fileHandleForReading.readabilityHandler = { handle in
-                    let chunk = handle.availableData
+                    guard let chunk = readChunk(handle) else { return }
                     if chunk.isEmpty {
                         handle.readabilityHandler = nil
                     } else {
@@ -333,10 +343,13 @@ final class MuseCLIService {
 
                     // Releasing a Pipe does not close its descriptors (#393); finish runs
                     // once on every path, after the last read, so close them all here.
+                    ioLock.lock()
+                    pipesClosed = true
                     for pipe in [stdoutPipe, stderrPipe] {
                         try? pipe.fileHandleForReading.close()
                         try? pipe.fileHandleForWriting.close()
                     }
+                    ioLock.unlock()
 
                     continuation.resume(with: result)
                 }
