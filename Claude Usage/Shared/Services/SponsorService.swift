@@ -96,14 +96,20 @@ final class SponsorService: ObservableObject {
     @Published private(set) var slot: SponsorSlot = .empty
 
     private let defaults: UserDefaults
-    private let fetch: (URL) async throws -> (Data, URLResponse)
+    /// `@concurrent` on purpose (#388): under approachable concurrency a plain async
+    /// function type is `nonisolated(nonsending)`, and building its type metadata needs
+    /// `swift_getExtendedFunctionTypeMetadata`, which only exists from macOS 15. Combine
+    /// reflects over this class's stored properties when SwiftUI first reads
+    /// `objectWillChange`, so on macOS 13/14 opening Settings jumped to a null symbol.
+    /// Check with `nm -u` on the app binary: that symbol must not be imported.
+    private let fetch: @concurrent (URL) async throws -> (Data, URLResponse)
     private let now: () -> Date
     private var isFetching = false
 
     init(
         defaults: UserDefaults = .standard,
         now: @escaping () -> Date = Date.init,
-        fetch: ((URL) async throws -> (Data, URLResponse))? = nil
+        fetch: (@concurrent (URL) async throws -> (Data, URLResponse))? = nil
     ) {
         self.defaults = defaults
         self.now = now
