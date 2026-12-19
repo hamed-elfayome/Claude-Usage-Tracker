@@ -193,7 +193,9 @@ nonisolated enum GeminiCLILocator {
         for case let url as URL in enumerator {
             visited += 1
             if visited > 20_000 { break }
-            let path = url.path
+            // Relative to the package root: the root itself usually sits under a
+            // global node_modules, which must not count.
+            let path = String(url.path.dropFirst(root.path.count))
             // Only this CLI and its core library, not every dependency.
             if let range = path.range(of: "/node_modules/") {
                 let inside = path[range.upperBound...]

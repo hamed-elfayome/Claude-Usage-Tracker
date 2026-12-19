@@ -13,9 +13,9 @@ struct GeminiAccountView: View {
     var onDone: (() -> Void)? = nil
     var onBack: (() -> Void)? = nil
 
-    @State private var signedIn = GeminiOAuthCredentials.fileExists()
-    @State private var email = GeminiOAuthCredentials.load()?.email
-    @State private var cliInstalled = GeminiCLILocator.executable() != nil
+    @State private var signedIn = false
+    @State private var email: String?
+    @State private var cliInstalled = false
     @State private var isTesting = false
     @State private var testResult: TestResult?
 
@@ -123,11 +123,19 @@ struct GeminiAccountView: View {
         }
     }
 
+    /// File reads and PATH lookups happen off the main thread.
     private func rescan() {
-        signedIn = GeminiOAuthCredentials.fileExists()
-        email = GeminiOAuthCredentials.load()?.email
-        cliInstalled = GeminiCLILocator.executable() != nil
         testResult = nil
+        Task.detached {
+            let exists = GeminiOAuthCredentials.fileExists()
+            let mail = GeminiOAuthCredentials.load()?.email
+            let installed = GeminiCLILocator.executable() != nil
+            await MainActor.run {
+                signedIn = exists
+                email = mail
+                cliInstalled = installed
+            }
+        }
     }
 
     private func testConnection(completion: ((Bool) -> Void)? = nil) {

@@ -77,10 +77,16 @@ nonisolated struct GeminiQuotaClient {
 
     var credentialsURL: URL = GeminiOAuthCredentials.defaultFileURL()
     var oauthClient: @Sendable () -> GeminiOAuthClient? = { GeminiCLILocator.oauthClient() }
-    var send: @concurrent @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
+    /// One ephemeral session for the app's lifetime (sessions that are never
+    /// invalidated leak, and each new one repeats the TLS handshake).
+    static let session: URLSession = {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = 15
-        return try await URLSession(configuration: configuration).data(for: request)
+        return URLSession(configuration: configuration)
+    }()
+
+    var send: @concurrent @Sendable (URLRequest) async throws -> (Data, URLResponse) = { request in
+        try await GeminiQuotaClient.session.data(for: request)
     }
     var now: @Sendable () -> Date = { Date() }
 

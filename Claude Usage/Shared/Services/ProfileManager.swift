@@ -941,6 +941,21 @@ class ProfileManager: ObservableObject {
             }
         }
         if wasShownProfile || activeProfileIds[provider] == nil {
+            // Taking over a CLI-swapping provider's active slot: first save the live
+            // login back to the profile that owned it, as a switch does, so its
+            // rotated tokens aren't lost when it is switched to later.
+            if integratesWithSystem, provider.descriptor.capabilities.profileSwitching == .cliSwap,
+               let currentId = activeProfileIds[provider], currentId != profileId,
+               profiles.first(where: { $0.id == currentId })?.cliCredentialsJSON != nil {
+                do {
+                    try cliSyncService.resyncBeforeSwitching(for: currentId)
+                    let moved = profiles[index]
+                    reloadProfilesFromStore()
+                    if let i = profiles.firstIndex(where: { $0.id == profileId }) { profiles[i] = moved }
+                } catch {
+                    LoggingService.shared.logError("changeProvider: could not save the live login back (non-fatal)", error: error)
+                }
+            }
             activeProfileIds[provider] = profileId
         }
         profileStore.saveActiveProfileIds(activeProfileIds)

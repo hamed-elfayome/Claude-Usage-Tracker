@@ -67,6 +67,18 @@ final class GeminiProviderTests: XCTestCase {
         XCTAssertEqual(client.clientSecret, "GOCSPX-testSecret_1")
     }
 
+    func testUnrelatedDependenciesAreSkippedEvenUnderAGlobalNodeModules() throws {
+        // The root itself sits under a global node_modules, as npm installs it.
+        let pkg = tempDir.appendingPathComponent("lib/node_modules/@google/gemini-cli")
+        try FileManager.default.createDirectory(at: pkg, withIntermediateDirectories: true)
+        try #"{"name":"@google/gemini-cli"}"#.write(to: pkg.appendingPathComponent("package.json"), atomically: true, encoding: .utf8)
+        let other = pkg.appendingPathComponent("node_modules/some-dep")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        try "const OAUTH_CLIENT_ID = '1-x.apps.googleusercontent.com'; const OAUTH_CLIENT_SECRET = 'GOCSPX-x';"
+            .write(to: other.appendingPathComponent("oauth.js"), atomically: true, encoding: .utf8)
+        XCTAssertNil(GeminiCLILocator.searchPackage(at: pkg), "constants in an unrelated dependency must not be used")
+    }
+
     func testEnvironmentOverridesTheClient() {
         let client = GeminiCLILocator.oauthClient(environment: ["GEMINI_OAUTH_CLIENT_ID": "id", "GEMINI_OAUTH_CLIENT_SECRET": "secret"])
         XCTAssertEqual(client, GeminiOAuthClient(clientID: "id", clientSecret: "secret"))
