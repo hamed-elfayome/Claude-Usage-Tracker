@@ -1317,3 +1317,31 @@
 "grok.home_taken" = "このディレクトリは別のGrokプロファイルで使用されています。別のディレクトリを選択してください。";
 "grok.create_failed" = "プロファイルを作成できませんでした。Grokホームディレクトリが有効で、他のプロファイルで使用されていないことを確認してください。";
 "grok.test_success" = "接続済み — %@、残り%d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Gemini CLIのモデルごとの1日のクォータ";
+"setup.choose_provider.gemini_hint" = "Gemini CLIのサインインを使った、モデルごとの1日のGeminiクォータ";
+"usage.window.daily" = "日次";
+"menubar.daily" = "日次";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Gemini CLIのGoogleサインインで読み取る、モデルごとの1日のクォータ";
+"gemini.signed_in" = "Gemini CLIのサインイン情報が見つかりました";
+"gemini.not_signed_in" = "このMacにGemini CLIのサインイン情報がありません";
+"gemini.test_connection" = "接続テスト";
+"gemini.test_success" = "接続済み：%dモデル、最大使用率%d%%";
+"gemini.login_title" = "Gemini CLIのサインイン";
+"gemini.login_subtitle" = "アプリは、Gemini CLIにサインインしたGoogleアカウントを使用します";
+"gemini.login_hint" = "ターミナルでこれを実行して「Login with Google」を選択し、「再スキャン」をクリックしてください。";
+"gemini.install_hint" = "Gemini CLIをインストールし、geminiを実行して「Login with Google」を選択してから、「再スキャン」をクリックしてください。";
+"gemini.accounts_note" = "Gemini Code Assist StandardおよびEnterprise、Google Workspaceアカウントで動作します。2026年6月以降、GoogleはGemini CLI経由で個人、AI Pro、Ultraアカウントにサービスを提供していません。これらのアカウントでは、Geminiモデルのクォータも表示するGoogle Antigravityプロファイルを追加してください。";
+"gemini.privacy_note" = "アプリはCLIの/statsと同じ方法でクォータを読み取ります：Googleへの読み取り専用リクエスト2回のみで、プロンプトもトークンも使用しません。CLIのサインインファイルは変更されず、更新されたトークンはメモリ内にのみ保持されます。";
+"gemini.rescan" = "再スキャン";
+"gemini.use_gemini" = "Geminiを追跡";
+"error.gemini_not_signed_in" = "Gemini CLIにサインインしていません";
+"error.gemini_not_signed_in.suggestion" = "ターミナルでgeminiを実行し、「Login with Google」を選択してください。";
+"error.gemini_login_expired" = "Gemini CLIのサインインの有効期限が切れています";
+"error.gemini_login_expired.suggestion" = "ターミナルでgeminiを一度実行してサインインを更新してください。";
+"error.gemini_unsupported_account" = "GoogleはGemini CLI経由でこのアカウントにサービスを提供していません";
+"error.gemini_unsupported_account.suggestion" = "個人、AI Pro、Ultraアカウントは、Google AntigravityプロファイルでGeminiのクォータを追跡できます。";
+"error.gemini_unexpected_response" = "Geminiクォータサービスから予期しない応答";

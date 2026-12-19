@@ -1303,3 +1303,31 @@
 "grok.home_taken" = "其他 Grok 配置文件已在使用此目录。请选择其他目录。";
 "grok.create_failed" = "无法创建配置文件。请确认 Grok 主目录有效，且未被其他配置文件使用。";
 "grok.test_success" = "已连接 — %@，剩余 %d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Gemini CLI 各模型每日配额";
+"setup.choose_provider.gemini_hint" = "通过 Gemini CLI 登录获取各模型的每日 Gemini 配额";
+"usage.window.daily" = "每日";
+"menubar.daily" = "每日";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "通过 Gemini CLI 的 Google 登录读取各模型每日配额";
+"gemini.signed_in" = "已找到 Gemini CLI 登录信息";
+"gemini.not_signed_in" = "此 Mac 上没有 Gemini CLI 登录信息";
+"gemini.test_connection" = "测试连接";
+"gemini.test_success" = "已连接：%d 个模型，最高使用 %d%%";
+"gemini.login_title" = "Gemini CLI 登录";
+"gemini.login_subtitle" = "应用使用你登录 Gemini CLI 时所用的 Google 账户";
+"gemini.login_hint" = "在终端中运行此命令并选择“Login with Google”，然后点击“重新扫描”。";
+"gemini.install_hint" = "安装 Gemini CLI，运行 gemini 并选择“Login with Google”，然后点击“重新扫描”。";
+"gemini.accounts_note" = "适用于 Gemini Code Assist Standard 和 Enterprise，以及 Google Workspace 账户。自 2026 年 6 月起，Google 不再通过 Gemini CLI 为个人、AI Pro 和 Ultra 账户提供服务；这类账户请添加 Google Antigravity 配置文件，它同样会报告 Gemini 模型配额。";
+"gemini.privacy_note" = "应用读取配额的方式与 CLI 的 /stats 相同：向 Google 发出两个只读请求，不含提示词，也不消耗令牌。CLI 的登录文件绝不会被修改，刷新后的令牌只保存在内存中。";
+"gemini.rescan" = "重新扫描";
+"gemini.use_gemini" = "追踪 Gemini";
+"error.gemini_not_signed_in" = "未登录 Gemini CLI";
+"error.gemini_not_signed_in.suggestion" = "在终端运行 gemini 并选择“Login with Google”。";
+"error.gemini_login_expired" = "Gemini CLI 登录已过期";
+"error.gemini_login_expired.suggestion" = "在终端运行一次 gemini 以刷新登录。";
+"error.gemini_unsupported_account" = "Google 已不再通过 Gemini CLI 为此账户提供服务";
+"error.gemini_unsupported_account.suggestion" = "个人、AI Pro 和 Ultra 账户可以使用 Google Antigravity 配置文件追踪 Gemini 配额。";
+"error.gemini_unexpected_response" = "Gemini 配额服务返回了意外响应";

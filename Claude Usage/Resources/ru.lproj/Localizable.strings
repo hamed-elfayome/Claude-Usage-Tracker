@@ -1315,3 +1315,31 @@
 "grok.home_taken" = "Этот каталог уже используется другим профилем Grok. Выберите другой.";
 "grok.create_failed" = "Не удалось создать профиль. Убедитесь, что домашний каталог Grok действителен и не используется другим профилем.";
 "grok.test_success" = "Подключено — %@, осталось %d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Дневная квота Gemini CLI по моделям";
+"setup.choose_provider.gemini_hint" = "Дневная квота Gemini по моделям через вход в Gemini CLI";
+"usage.window.daily" = "День";
+"menubar.daily" = "День";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Дневная квота по моделям, считывается через вход Google в Gemini CLI";
+"gemini.signed_in" = "Вход в Gemini CLI найден";
+"gemini.not_signed_in" = "На этом Mac нет входа в Gemini CLI";
+"gemini.test_connection" = "Проверить подключение";
+"gemini.test_success" = "Подключено: моделей — %d, максимум использования %d%%";
+"gemini.login_title" = "Вход в Gemini CLI";
+"gemini.login_subtitle" = "Приложение использует учётную запись Google, с которой вы вошли в Gemini CLI";
+"gemini.login_hint" = "Выполните эту команду в Терминале, выберите «Login with Google», затем нажмите «Проверить снова».";
+"gemini.install_hint" = "Установите Gemini CLI, выполните gemini, выберите «Login with Google», затем нажмите «Проверить снова».";
+"gemini.accounts_note" = "Работает с Gemini Code Assist Standard и Enterprise, а также с учётными записями Google Workspace. С июня 2026 года Google больше не обслуживает личные учётные записи, AI Pro и Ultra через Gemini CLI; для них добавьте профиль Google Antigravity — он тоже показывает квоту моделей Gemini.";
+"gemini.privacy_note" = "Приложение считывает квоту так же, как /stats в CLI: два запроса только на чтение к Google, без промптов и без токенов. Файл входа CLI никогда не изменяется, а обновлённый токен хранится только в памяти.";
+"gemini.rescan" = "Проверить снова";
+"gemini.use_gemini" = "Отслеживать Gemini";
+"error.gemini_not_signed_in" = "Вход в Gemini CLI не выполнен";
+"error.gemini_not_signed_in.suggestion" = "Выполните gemini в Терминале и выберите «Login with Google».";
+"error.gemini_login_expired" = "Срок действия входа в Gemini CLI истёк";
+"error.gemini_login_expired.suggestion" = "Выполните gemini один раз в Терминале, чтобы обновить вход.";
+"error.gemini_unsupported_account" = "Google больше не обслуживает эту учётную запись через Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Личные учётные записи, AI Pro и Ultra могут отслеживать квоту Gemini с помощью профиля Google Antigravity.";
+"error.gemini_unexpected_response" = "Неожиданный ответ от службы квот Gemini";

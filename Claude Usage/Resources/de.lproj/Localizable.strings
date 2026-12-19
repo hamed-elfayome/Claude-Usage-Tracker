@@ -1317,3 +1317,31 @@
 "grok.home_taken" = "Ein anderes Grok-Profil verwendet dieses Verzeichnis bereits. Wähle ein anderes.";
 "grok.create_failed" = "Das Profil konnte nicht erstellt werden. Prüfe, ob das Grok-Home-Verzeichnis gültig ist und von keinem anderen Profil verwendet wird.";
 "grok.test_success" = "Verbunden — %@, %d%% verbleibend";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Tägliches Gemini-CLI-Kontingent pro Modell";
+"setup.choose_provider.gemini_hint" = "Tägliches Gemini-Kontingent pro Modell, über die Anmeldung der Gemini CLI";
+"usage.window.daily" = "Täglich";
+"menubar.daily" = "Täglich";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Tägliches Kontingent pro Modell, gelesen über die Google-Anmeldung der Gemini CLI";
+"gemini.signed_in" = "Gemini-CLI-Anmeldung gefunden";
+"gemini.not_signed_in" = "Keine Gemini-CLI-Anmeldung auf diesem Mac";
+"gemini.test_connection" = "Verbindung testen";
+"gemini.test_success" = "Verbunden: %d Modelle, meistgenutztes %d%%";
+"gemini.login_title" = "Gemini-CLI-Anmeldung";
+"gemini.login_subtitle" = "Die App verwendet das Google-Konto, mit dem du dich bei der Gemini CLI angemeldet hast";
+"gemini.login_hint" = "Führe dies im Terminal aus, wähle \"Login with Google\" und klicke dann auf \"Erneut suchen\".";
+"gemini.install_hint" = "Installiere die Gemini CLI, führe gemini aus, wähle \"Login with Google\" und klicke dann auf \"Erneut suchen\".";
+"gemini.accounts_note" = "Funktioniert mit Gemini Code Assist Standard und Enterprise sowie mit Google-Workspace-Konten. Seit Juni 2026 bedient Google private Konten sowie AI-Pro- und Ultra-Konten nicht mehr über die Gemini CLI; füge für diese ein Google-Antigravity-Profil hinzu, das ebenfalls das Kontingent der Gemini-Modelle meldet.";
+"gemini.privacy_note" = "Die App liest das Kontingent so wie /stats der CLI: zwei schreibgeschützte Anfragen an Google, kein Prompt und keine Tokens. Die Anmeldedatei der CLI wird nie verändert, und ein erneuerter Token wird nur im Arbeitsspeicher gehalten.";
+"gemini.rescan" = "Erneut suchen";
+"gemini.use_gemini" = "Gemini verfolgen";
+"error.gemini_not_signed_in" = "Nicht bei der Gemini CLI angemeldet";
+"error.gemini_not_signed_in.suggestion" = "Führe gemini im Terminal aus und wähle \"Login with Google\".";
+"error.gemini_login_expired" = "Die Gemini-CLI-Anmeldung ist abgelaufen";
+"error.gemini_login_expired.suggestion" = "Führe gemini einmal im Terminal aus, um die Anmeldung zu erneuern.";
+"error.gemini_unsupported_account" = "Google bedient dieses Konto nicht mehr über die Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Private Konten sowie AI-Pro- und Ultra-Konten können das Gemini-Kontingent mit einem Google-Antigravity-Profil verfolgen.";
+"error.gemini_unexpected_response" = "Unerwartete Antwort vom Gemini-Kontingentdienst";

@@ -1326,3 +1326,31 @@
 "grok.home_taken" = "다른 Grok 프로필이 이미 이 디렉토리를 사용하고 있습니다. 다른 디렉토리를 선택하세요.";
 "grok.create_failed" = "프로필을 만들 수 없습니다. Grok 홈 디렉토리가 유효하며 다른 프로필이 사용하지 않는지 확인하세요.";
 "grok.test_success" = "연결됨 — %@, %d%% 남음";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "모델별 Gemini CLI 일일 할당량";
+"setup.choose_provider.gemini_hint" = "Gemini CLI 로그인으로 가져오는 모델별 일일 Gemini 할당량";
+"usage.window.daily" = "일간";
+"menubar.daily" = "일간";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Gemini CLI의 Google 로그인으로 읽는 모델별 일일 할당량";
+"gemini.signed_in" = "Gemini CLI 로그인 확인됨";
+"gemini.not_signed_in" = "이 Mac에 Gemini CLI 로그인이 없습니다";
+"gemini.test_connection" = "연결 테스트";
+"gemini.test_success" = "연결됨: 모델 %d개, 최대 사용량 %d%%";
+"gemini.login_title" = "Gemini CLI 로그인";
+"gemini.login_subtitle" = "앱은 Gemini CLI에 로그인한 Google 계정을 사용합니다";
+"gemini.login_hint" = "터미널에서 이 명령을 실행하고 \"Login with Google\"을 선택한 다음 다시 검색을 클릭하세요.";
+"gemini.install_hint" = "Gemini CLI를 설치하고 gemini를 실행해 \"Login with Google\"을 선택한 다음 다시 검색을 클릭하세요.";
+"gemini.accounts_note" = "Gemini Code Assist Standard 및 Enterprise와 Google Workspace 계정에서 작동합니다. 2026년 6월부터 Google은 Gemini CLI를 통해 개인, AI Pro 및 Ultra 계정을 더 이상 지원하지 않습니다. 이러한 계정은 Gemini 모델 할당량도 보고하는 Google Antigravity 프로필을 추가하세요.";
+"gemini.privacy_note" = "앱은 CLI의 /stats와 같은 방식으로 할당량을 읽습니다. Google에 읽기 전용 요청을 두 번 보낼 뿐이며 프롬프트와 토큰은 사용하지 않습니다. CLI의 로그인 파일은 절대 변경되지 않으며, 갱신된 토큰은 메모리에만 보관됩니다.";
+"gemini.rescan" = "다시 검색";
+"gemini.use_gemini" = "Gemini 추적";
+"error.gemini_not_signed_in" = "Gemini CLI에 로그인되어 있지 않음";
+"error.gemini_not_signed_in.suggestion" = "터미널에서 gemini를 실행하고 \"Login with Google\"을 선택하세요.";
+"error.gemini_login_expired" = "Gemini CLI 로그인이 만료되었습니다";
+"error.gemini_login_expired.suggestion" = "로그인을 갱신하려면 터미널에서 gemini를 한 번 실행하세요.";
+"error.gemini_unsupported_account" = "Google은 더 이상 Gemini CLI를 통해 이 계정을 지원하지 않습니다";
+"error.gemini_unsupported_account.suggestion" = "개인, AI Pro 및 Ultra 계정은 Google Antigravity 프로필로 Gemini 할당량을 추적할 수 있습니다.";
+"error.gemini_unexpected_response" = "Gemini 할당량 서비스의 예기치 않은 응답";

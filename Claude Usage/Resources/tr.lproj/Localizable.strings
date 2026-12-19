@@ -1309,3 +1309,31 @@
 "grok.home_taken" = "Bu dizini başka bir Grok profili zaten kullanıyor. Farklı bir dizin seçin.";
 "grok.create_failed" = "Profil oluşturulamadı. Grok ana dizininin geçerli olduğunu ve başka bir profil tarafından kullanılmadığını kontrol edin.";
 "grok.test_success" = "Bağlandı — %@, %%%d kaldı";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Model başına Gemini CLI günlük kotası";
+"setup.choose_provider.gemini_hint" = "Gemini CLI oturumundan, model başına günlük Gemini kotası";
+"usage.window.daily" = "Günlük";
+"menubar.daily" = "Günlük";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Gemini CLI'ın Google oturumuyla okunan, model başına günlük kota";
+"gemini.signed_in" = "Gemini CLI oturumu bulundu";
+"gemini.not_signed_in" = "Bu Mac'te Gemini CLI oturumu yok";
+"gemini.test_connection" = "Bağlantıyı Test Et";
+"gemini.test_success" = "Bağlandı: %d model, en çok kullanılan %%%d";
+"gemini.login_title" = "Gemini CLI oturumu";
+"gemini.login_subtitle" = "Uygulama, Gemini CLI'da oturum açtığınız Google hesabını kullanır";
+"gemini.login_hint" = "Bunu Terminal'de çalıştırıp \"Login with Google\" seçeneğini seçin, ardından Yeniden Tara'ya tıklayın.";
+"gemini.install_hint" = "Gemini CLI'ı kurun, gemini komutunu çalıştırıp \"Login with Google\" seçeneğini seçin, ardından Yeniden Tara'ya tıklayın.";
+"gemini.accounts_note" = "Gemini Code Assist Standard ve Enterprise ile Google Workspace hesaplarıyla çalışır. Haziran 2026'dan bu yana Google, kişisel, AI Pro ve Ultra hesaplara Gemini CLI üzerinden hizmet vermiyor; bu hesaplar için Gemini model kotasını da bildiren bir Google Antigravity profili ekleyin.";
+"gemini.privacy_note" = "Uygulama kotayı CLI'ın /stats komutuyla aynı şekilde okur: Google'a iki salt okunur istek; istem yok, token yok. CLI'ın oturum dosyası asla değiştirilmez ve yenilenen token yalnızca bellekte tutulur.";
+"gemini.rescan" = "Yeniden Tara";
+"gemini.use_gemini" = "Gemini'yi İzle";
+"error.gemini_not_signed_in" = "Gemini CLI'da oturum açılmamış";
+"error.gemini_not_signed_in.suggestion" = "Terminal'de gemini çalıştırın ve \"Login with Google\" seçeneğini seçin.";
+"error.gemini_login_expired" = "Gemini CLI oturumunun süresi doldu";
+"error.gemini_login_expired.suggestion" = "Oturumu yenilemek için Terminal'de gemini komutunu bir kez çalıştırın.";
+"error.gemini_unsupported_account" = "Google artık bu hesaba Gemini CLI üzerinden hizmet vermiyor";
+"error.gemini_unsupported_account.suggestion" = "Kişisel, AI Pro ve Ultra hesaplar Gemini kotasını bir Google Antigravity profiliyle izleyebilir.";
+"error.gemini_unexpected_response" = "Gemini kota hizmetinden beklenmeyen yanıt";

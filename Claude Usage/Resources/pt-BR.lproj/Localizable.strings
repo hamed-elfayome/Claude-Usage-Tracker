@@ -1317,3 +1317,31 @@
 "grok.home_taken" = "Outro perfil do Grok já usa este diretório. Escolha outro.";
 "grok.create_failed" = "Não foi possível criar o perfil. Verifique se o diretório home do Grok é válido e não é usado por outro perfil.";
 "grok.test_success" = "Conectado — %@, %d%% restante";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Cota diária da Gemini CLI por modelo";
+"setup.choose_provider.gemini_hint" = "Cota diária do Gemini por modelo, a partir do login da Gemini CLI";
+"usage.window.daily" = "Diário";
+"menubar.daily" = "Diário";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Cota diária por modelo, lida com o login do Google da Gemini CLI";
+"gemini.signed_in" = "Login da Gemini CLI encontrado";
+"gemini.not_signed_in" = "Nenhum login da Gemini CLI neste Mac";
+"gemini.test_connection" = "Testar conexão";
+"gemini.test_success" = "Conectado: %d modelos, o mais usado em %d%%";
+"gemini.login_title" = "Login da Gemini CLI";
+"gemini.login_subtitle" = "O app usa a conta do Google com a qual você entrou na Gemini CLI";
+"gemini.login_hint" = "Execute isto no Terminal, escolha \"Login with Google\" e clique em Escanear novamente.";
+"gemini.install_hint" = "Instale a Gemini CLI, execute gemini, escolha \"Login with Google\" e clique em Escanear novamente.";
+"gemini.accounts_note" = "Funciona com o Gemini Code Assist Standard e Enterprise e com contas do Google Workspace. Desde junho de 2026, o Google não atende mais contas pessoais, AI Pro e Ultra pela Gemini CLI; para essas contas, adicione um perfil do Google Antigravity, que também informa a cota dos modelos Gemini.";
+"gemini.privacy_note" = "O app lê a cota do mesmo jeito que o /stats da CLI: duas solicitações somente leitura ao Google, sem prompt e sem tokens. O arquivo de login da CLI nunca é alterado, e um token renovado fica apenas na memória.";
+"gemini.rescan" = "Escanear novamente";
+"gemini.use_gemini" = "Acompanhar o Gemini";
+"error.gemini_not_signed_in" = "Você não entrou na Gemini CLI";
+"error.gemini_not_signed_in.suggestion" = "Execute gemini no Terminal e escolha \"Login with Google\".";
+"error.gemini_login_expired" = "O login da Gemini CLI expirou";
+"error.gemini_login_expired.suggestion" = "Execute gemini uma vez no Terminal para renovar o login.";
+"error.gemini_unsupported_account" = "O Google não atende mais esta conta pela Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Contas pessoais, AI Pro e Ultra podem acompanhar a cota do Gemini com um perfil do Google Antigravity.";
+"error.gemini_unexpected_response" = "Resposta inesperada do serviço de cota do Gemini";

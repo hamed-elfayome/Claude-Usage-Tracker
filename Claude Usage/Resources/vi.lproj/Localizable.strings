@@ -1315,3 +1315,31 @@
 "grok.home_taken" = "Một hồ sơ Grok khác đã dùng thư mục này. Hãy chọn thư mục khác.";
 "grok.create_failed" = "Không thể tạo hồ sơ. Hãy kiểm tra rằng thư mục home Grok hợp lệ và không được hồ sơ khác sử dụng.";
 "grok.test_success" = "Đã kết nối — %@, còn lại %d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Hạn mức hằng ngày của Gemini CLI theo từng mô hình";
+"setup.choose_provider.gemini_hint" = "Hạn mức Gemini hằng ngày theo từng mô hình, từ đăng nhập Gemini CLI";
+"usage.window.daily" = "Hằng ngày";
+"menubar.daily" = "Hàng ngày";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Hạn mức hằng ngày theo từng mô hình, đọc bằng đăng nhập Google của Gemini CLI";
+"gemini.signed_in" = "Đã tìm thấy đăng nhập Gemini CLI";
+"gemini.not_signed_in" = "Không có đăng nhập Gemini CLI trên máy Mac này";
+"gemini.test_connection" = "Kiểm tra kết nối";
+"gemini.test_success" = "Đã kết nối: %d mô hình, cao nhất %d%%";
+"gemini.login_title" = "Đăng nhập Gemini CLI";
+"gemini.login_subtitle" = "Ứng dụng dùng tài khoản Google mà bạn đã đăng nhập vào Gemini CLI";
+"gemini.login_hint" = "Chạy lệnh này trong Terminal và chọn \"Login with Google\", sau đó nhấn Quét lại.";
+"gemini.install_hint" = "Cài Gemini CLI, chạy gemini và chọn \"Login with Google\", sau đó nhấn Quét lại.";
+"gemini.accounts_note" = "Hoạt động với Gemini Code Assist Standard và Enterprise cùng các tài khoản Google Workspace. Từ tháng 6 năm 2026, Google không còn phục vụ tài khoản cá nhân, AI Pro và Ultra qua Gemini CLI; với các tài khoản này, hãy thêm hồ sơ Google Antigravity, hồ sơ này cũng báo cáo hạn mức mô hình Gemini.";
+"gemini.privacy_note" = "Ứng dụng đọc hạn mức giống cách /stats của CLI: hai yêu cầu chỉ đọc tới Google, không có prompt và không dùng token. Tệp đăng nhập của CLI không bao giờ bị thay đổi, và token được làm mới chỉ được giữ trong bộ nhớ.";
+"gemini.rescan" = "Quét lại";
+"gemini.use_gemini" = "Theo dõi Gemini";
+"error.gemini_not_signed_in" = "Chưa đăng nhập Gemini CLI";
+"error.gemini_not_signed_in.suggestion" = "Chạy gemini trong Terminal và chọn \"Login with Google\".";
+"error.gemini_login_expired" = "Đăng nhập Gemini CLI đã hết hạn";
+"error.gemini_login_expired.suggestion" = "Chạy gemini một lần trong Terminal để làm mới đăng nhập.";
+"error.gemini_unsupported_account" = "Google không còn phục vụ tài khoản này qua Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Tài khoản cá nhân, AI Pro và Ultra có thể theo dõi hạn mức Gemini bằng hồ sơ Google Antigravity.";
+"error.gemini_unexpected_response" = "Phản hồi không mong đợi từ dịch vụ hạn mức Gemini";
