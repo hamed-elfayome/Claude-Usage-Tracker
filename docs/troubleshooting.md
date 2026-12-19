@@ -24,6 +24,7 @@ Update to 3.4.0 or later, then sign in again under **Settings → Claude.ai**.
 
 - On macOS 26 and later, dragging an icon out of the menu bar turns the app off under **System Settings → Menu Bar**. Turn **Claude Usage** back on there; reinstalling does not reset it.
 - On a crowded menu bar, macOS hides icons behind the notch. Quit another menu bar app or use fewer icons (**Settings → Appearance**).
+- To reach Settings without the icon, open the app again from Finder, Spotlight or Launchpad: Settings opens.
 
 ## Codex, Gemini, Grok, Antigravity or Muse shows no usage
 
@@ -37,7 +38,7 @@ These services are read from their own CLI logins. Check the profile's account p
 
 ## Claude Code asks me to log in after switching profile
 
-The profile's saved Claude Code login had expired. Run `/login` in Claude Code with that account, then switch to the profile again. See [Profiles](profiles.md).
+The profile's saved Claude Code login had expired. When you switch to such a profile the app asks first: **Switch Anyway** makes it active without touching your current login, so you can run `/login` in Claude Code with that account to re-link it. See [Profiles](profiles.md).
 
 ## Statusline
 
