@@ -1139,6 +1139,75 @@
 "error.codex_invalid_response" = "Неожиданный ответ API использования Codex";
 "error.codex_server_error" = "API использования Codex вернул ошибку";
 
+/* Google Antigravity */
+"section.antigravity_account_title" = "Учётная запись Antigravity";
+"section.antigravity_account_desc" = "Отслеживайте квоту Google Antigravity через agy CLI";
+"setup.choose_provider.antigravity_hint" = "Квота Google Antigravity CLI";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "Отслеживайте квоту Antigravity через agy CLI";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "Квота читается командой `agy /usage`, которая не тратит токены";
+"antigravity.cli_found" = "agy CLI найден";
+"antigravity.cli_not_found" = "agy CLI не найден";
+"antigravity.cli_not_found_hint" = "Установите Antigravity CLI и один раз выполните `agy`, чтобы войти через Google.";
+"antigravity.one_account_note" = "У agy только один вход Google, поэтому все профили Antigravity показывают одну и ту же учётную запись. Войдите или выйдите через `agy`, и все профили последуют за этим.";
+"antigravity.rescan" = "Проверить снова";
+"antigravity.test_connection" = "Проверить подключение";
+"antigravity.test_success" = "Подключение OK";
+"antigravity.percent_left" = "Осталось %d%%";
+"antigravity.pool_title" = "Квота в строке меню";
+"antigravity.pool_subtitle" = "Модели Antigravity делят лимиты по группам. Выберите группу для строки меню; во всплывающем окне показаны все группы.";
+"antigravity.pool.third_party" = "Модели Claude и GPT (5 часов + неделя)";
+"antigravity.pool.gemini" = "Модели Gemini (неделя)";
+"setup.antigravity_detected.title" = "Antigravity CLI найден";
+"setup.antigravity_detected.description" = "agy CLI найден. Выберите, какую группу квоты показывать в строке меню; во всплывающем окне показаны все группы.";
+"setup.antigravity_not_detected.title" = "Подключить Antigravity";
+"setup.antigravity_not_detected.description" = "agy CLI не найден. Установите его, один раз выполните `agy`, чтобы войти, и проверьте снова.";
+"error.antigravity_cli_not_found" = "Antigravity CLI (agy) не найден";
+"error.antigravity_cli_not_found.suggestion" = "Установите Antigravity CLI и один раз выполните `agy`, чтобы войти";
+"error.antigravity_auth_required" = "Требуется вход в Antigravity";
+"error.antigravity_auth_required.suggestion" = "Выполните `agy` в терминале, чтобы войти через Google";
+"error.antigravity_timeout" = "Antigravity CLI не ответил вовремя";
+"error.antigravity_cli_failed" = "Antigravity CLI сообщил об ошибке";
+"error.antigravity_unexpected_output" = "Неожиданный вывод Antigravity CLI";
+"error.antigravity_pool_missing" = "Antigravity не сообщил данные по этой группе квоты";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "Лимиты подписки Meta Muse Code из локального muse CLI";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "Отслеживайте 5-часовое окно и недельные лимиты Meta Muse Code через локальный muse CLI";
+"muse.connected" = "Muse Code CLI найден";
+"muse.not_connected" = "Muse Code CLI не найден";
+"muse.source_cli" = "Источник: локальный muse CLI (`muse usage --json`)";
+"muse.test_connection" = "Проверить подключение";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "Автоматический поиск локального исполняемого файла `muse`";
+"muse.cli_detected" = "`muse` CLI найден";
+"muse.cli_version" = "Версия %@";
+"muse.live_read_note" = "Читает доступный объём подписки напрямую, не запуская ход модели и не тратя токены.";
+"muse.cli_not_detected" = "`muse` не найден на этом Mac";
+"muse.cli_not_detected_hint" = "Установите Muse Code (1.4.13+), войдите через `muse login` и проверьте снова.";
+"muse.rescan" = "Проверить снова";
+"muse.test_success" = "Подключено: %@";
+"setup.choose_provider.muse_hint" = "Отслеживайте использование Meta Muse Code через локальный muse CLI";
+"setup.muse_detected.title" = "Muse Code CLI готов";
+"setup.muse_detected.description" = "`muse` CLI найден на вашем Mac — доступный объём подписки можно читать напрямую.";
+"setup.muse_not_detected.title" = "Muse Code CLI не найден";
+"setup.muse_not_detected.description" = "Установите Muse Code (1.4.13+), выполните `muse login` в терминале и нажмите «Проверить снова».";
+"error.muse_cli_not_found" = "Muse Code CLI (`muse`) не найден";
+"error.muse_cli_not_found.suggestion" = "Установите Muse Code и убедитесь, что `muse` доступен в ~/.local/bin или через Homebrew.";
+"error.muse_cli_outdated" = "Muse Code CLI слишком старый для отслеживания использования";
+"error.muse_cli_outdated.suggestion" = "Обновите Muse Code до версии 1.4.13 или новее.";
+"error.muse_auth_required" = "Вход в Muse Code не выполнен";
+"error.muse_auth_required.suggestion" = "Выполните `muse login` в терминале, затем обновите данные использования.";
+"error.muse_api_key" = "Muse Code использует API key";
+"error.muse_api_key.suggestion" = "Войдите с подпиской Muse Code (`muse login`), чтобы отслеживать лимиты окна и недели.";
+"error.muse_no_allowance" = "Muse Code не сообщил доступный объём подписки";
+"error.muse_invalid_response" = "Неожиданный ответ от `muse usage --json`";
+
 // MARK: - Terminal Launcher
 "launcher.title" = "Запуск из терминала";
 "launcher.subtitle" = "Запускайте Claude Code с этим профилем из любого терминала";
