@@ -50,6 +50,7 @@ struct ClaudeUsage: Codable, Equatable {
     // Weekly data (Opus only)
     var opusWeeklyTokensUsed: Int
     var opusWeeklyPercentage: Double
+    var opusWeeklyResetTime: Date? = nil
 
     // Weekly data (Sonnet only)
     var sonnetWeeklyTokensUsed: Int
@@ -135,6 +136,7 @@ struct ClaudeUsage: Codable, Equatable {
             weeklyResetTime: Date().nextMonday1259pm(),
             opusWeeklyTokensUsed: 0,
             opusWeeklyPercentage: 0,
+            opusWeeklyResetTime: nil,
             sonnetWeeklyTokensUsed: 0,
             sonnetWeeklyPercentage: 0,
             sonnetWeeklyResetTime: nil,
@@ -243,7 +245,7 @@ extension ClaudeUsage {
         case sessionTokensUsed, sessionLimit, sessionPercentage, sessionResetTime, hasSessionLimit, hasWeeklyLimit
         case sessionResetKnown, weeklyResetKnown
         case weeklyTokensUsed, weeklyLimit, weeklyPercentage, weeklyResetTime
-        case opusWeeklyTokensUsed, opusWeeklyPercentage
+        case opusWeeklyTokensUsed, opusWeeklyPercentage, opusWeeklyResetTime
         case sonnetWeeklyTokensUsed, sonnetWeeklyPercentage, sonnetWeeklyResetTime
         case designWeeklyTokensUsed, designWeeklyPercentage, designWeeklyResetTime
         case fableWeeklyTokensUsed, fableWeeklyPercentage, fableWeeklyResetTime
@@ -270,6 +272,7 @@ extension ClaudeUsage {
             weeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .weeklyResetTime) ?? Date(),
             opusWeeklyTokensUsed: try c.decodeIfPresent(Int.self, forKey: .opusWeeklyTokensUsed) ?? 0,
             opusWeeklyPercentage: try c.decodeIfPresent(Double.self, forKey: .opusWeeklyPercentage) ?? 0,
+            opusWeeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .opusWeeklyResetTime),
             sonnetWeeklyTokensUsed: try c.decodeIfPresent(Int.self, forKey: .sonnetWeeklyTokensUsed) ?? 0,
             sonnetWeeklyPercentage: try c.decodeIfPresent(Double.self, forKey: .sonnetWeeklyPercentage) ?? 0,
             sonnetWeeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .sonnetWeeklyResetTime),

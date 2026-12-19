@@ -766,6 +766,7 @@ class MenuBarManager: NSObject, ObservableObject {
             // Single profile mode - use the standard update
             statusBarUIManager?.updateAllButtons(
                 usage: usage,
+                actualUsage: profileManager.activeProfile?.claudeUsage,
                 apiUsage: apiUsage
             )
         }
@@ -776,6 +777,7 @@ class MenuBarManager: NSObject, ObservableObject {
         statusBarUIManager?.updateButton(
             for: metricType,
             usage: usage,
+            actualUsage: profileManager.activeProfile?.claudeUsage,
             apiUsage: apiUsage
         )
     }
