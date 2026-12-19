@@ -63,7 +63,7 @@ struct Profile: Codable, Identifiable, Equatable {
     // MARK: - Appearance Settings (Per-Profile)
     var iconConfig: MenuBarIconConfiguration
 
-    /// Stored `ProfileIcon` id; `nil` means the default (provider logo).
+    /// Stored `ProfileIcon` id; `nil` means the default (initial letter).
     /// Kept as a raw string so unknown ids from newer versions survive a
     /// round-trip through this version unchanged.
     var iconId: String?

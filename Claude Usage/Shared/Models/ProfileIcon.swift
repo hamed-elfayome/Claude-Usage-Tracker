@@ -4,24 +4,26 @@
 //
 //  The glyph a profile shows in its menu bar circle, popover badge and
 //  Settings row. Persisted on `Profile` as the `iconId` string so an unknown
-//  id (written by a newer app version) degrades to the provider logo.
+//  id (written by a newer app version) degrades to the initial letter.
 //
 
 import Foundation
 
 enum ProfileIcon: Hashable {
-    /// The provider's mark (asset, else its SF Symbol fallback). The default.
+    /// The provider's mark (asset, else its SF Symbol fallback).
     case providerLogo
-    /// The first letter of the profile name — the look before profile icons.
+    /// The first letter of the profile name. The default: it is what every profile
+    /// showed before icons existed, and two profiles of one provider stay
+    /// distinguishable in the menu bar without the user choosing anything.
     case initial
     /// One of the curated monochrome SF Symbols.
     case symbol(ProfileIconSymbol)
 
-    static let `default`: ProfileIcon = .providerLogo
+    static let `default`: ProfileIcon = .initial
 
     /// Every choice in picker order.
     static let allChoices: [ProfileIcon] =
-        [.providerLogo, .initial] + ProfileIconSymbol.allCases.map { .symbol($0) }
+        [.initial, .providerLogo] + ProfileIconSymbol.allCases.map { .symbol($0) }
 
     // MARK: - Persistence
 

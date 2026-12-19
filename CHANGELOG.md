@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Russian localization**: Russian (Русский) is now available as the 16th interface language, in the app and the desktop widgets. Profile counts use a number-neutral label.
-- **Profile icons**: each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: the provider logo (new default), its initial letter, or one of 14 symbols. Click the icon in Manage Profiles to change it.
+- **Profile icons**: each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: its initial letter (the default, as before), the provider logo, or one of 14 symbols. Click the icon in Manage Profiles to change it.
 - **Provider logos**: the Claude and OpenAI marks now ship in the app instead of SF Symbol stand-ins.
 
 ### Fixed

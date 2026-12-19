@@ -21,20 +21,20 @@ final class ProfileIconTests: XCTestCase {
 
     // MARK: - Decoding
 
-    func testMissingIconDefaultsToProviderLogo() throws {
+    func testMissingIconDefaultsToInitial() throws {
         let profile = try decodeProfile()
         XCTAssertNil(profile.iconId)
-        XCTAssertEqual(profile.icon, .providerLogo)
+        XCTAssertEqual(profile.icon, .initial)
     }
 
-    func testMalformedIconDegradesToProviderLogo() throws {
+    func testMalformedIconDegradesToInitial() throws {
         let profile = try decodeProfile(extraFields: "\"iconId\": 42")
-        XCTAssertEqual(profile.icon, .providerLogo, "malformed icon must degrade, not throw")
+        XCTAssertEqual(profile.icon, .initial, "malformed icon must degrade, not throw")
     }
 
     func testUnknownIconDegradesButIsPreserved() throws {
         let profile = try decodeProfile(extraFields: "\"iconId\": \"symbol:from-the-future\"")
-        XCTAssertEqual(profile.icon, .providerLogo)
+        XCTAssertEqual(profile.icon, .initial)
         // Round-trips unchanged so a newer app version keeps its choice.
         let reencoded = try JSONDecoder().decode(Profile.self, from: JSONEncoder().encode(profile))
         XCTAssertEqual(reencoded.iconId, "symbol:from-the-future")
@@ -56,7 +56,7 @@ final class ProfileIconTests: XCTestCase {
 
     func testDefaultIconIsNotWritten() throws {
         var profile = Profile(name: "P")
-        profile.icon = .providerLogo
+        profile.icon = .initial
         XCTAssertNil(profile.iconId)
         let json = String(data: try JSONEncoder().encode(profile), encoding: .utf8)!
         XCTAssertFalse(json.contains("iconId"))
