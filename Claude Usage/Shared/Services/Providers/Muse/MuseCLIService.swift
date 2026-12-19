@@ -331,6 +331,13 @@ final class MuseCLIService {
                     stderrPipe.fileHandleForReading.readabilityHandler = nil
                     dataLock.unlock()
 
+                    // Releasing a Pipe does not close its descriptors (#393); finish runs
+                    // once on every path, after the last read, so close them all here.
+                    for pipe in [stdoutPipe, stderrPipe] {
+                        try? pipe.fileHandleForReading.close()
+                        try? pipe.fileHandleForWriting.close()
+                    }
+
                     continuation.resume(with: result)
                 }
 
