@@ -1042,7 +1042,7 @@ struct SmartUsageDashboard: View {
                     subtitle: nil,
                     usedPercentage: usage.fableWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
-                    resetTime: usage.fableWeeklyResetTime ?? usage.weeklyResetTime,
+                    resetTime: usage.fableWeeklyResetTime,
                     periodDuration: Constants.weeklyWindow,
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
