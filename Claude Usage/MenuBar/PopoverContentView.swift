@@ -14,15 +14,57 @@ enum OpaqueBackground {
     }
 
     static func make(dark: CGFloat, light: CGFloat) -> NSView {
-        let view = NSView()
-        apply(to: view, dark: dark, light: light)
-        return view
+        OpaqueBackgroundView(dark: dark, light: light)
     }
 
     static func apply(to view: NSView, dark: CGFloat, light: CGFloat) {
+        if let view = view as? OpaqueBackgroundView {
+            view.setTones(dark: dark, light: light)
+            return
+        }
         view.wantsLayer = true
-        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let isDark = view.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         view.layer?.backgroundColor = NSColor(calibratedWhite: isDark ? dark : light, alpha: 1.0).cgColor
+    }
+}
+
+/// Picks its shade from its own effective appearance, not the app's, and repaints
+/// when that changes (#384). On macOS 26 a menu bar popover takes the menu bar's
+/// appearance, which follows the wallpaper and can differ from the system's: a
+/// light-mode Mac with a dark menu bar draws white text, and the old app-wide check
+/// put that text on the light shade, so the popover rendered white on white.
+final class OpaqueBackgroundView: NSView {
+    private var dark: CGFloat
+    private var light: CGFloat
+
+    init(dark: CGFloat, light: CGFloat) {
+        self.dark = dark
+        self.light = light
+        super.init(frame: .zero)
+        wantsLayer = true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    func setTones(dark: CGFloat, light: CGFloat) {
+        guard dark != self.dark || light != self.light else { return }
+        self.dark = dark
+        self.light = light
+        needsDisplay = true
+    }
+
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        layer?.backgroundColor = NSColor(calibratedWhite: isDark ? dark : light, alpha: 1.0).cgColor
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
     }
 }
 
