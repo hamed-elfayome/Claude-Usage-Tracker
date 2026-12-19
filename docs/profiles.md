@@ -5,7 +5,7 @@ A profile is one account of one provider (Claude or OpenAI Codex): its credentia
 ## Create and switch
 
 1. **Settings → Manage Profiles → Create New Profile**, and choose the provider. It gets a generated name you can change.
-2. In the Settings sidebar, pick the profile under its provider and add credentials under **Claude.ai**, **API Console**, **CLI Account**, **Codex Account**, **Antigravity Account** or **Muse Code CLI**. Picking a profile there only selects it for editing.
+2. In the Settings sidebar, pick the profile under its provider and add credentials under **Claude.ai**, **API Console**, **CLI Account**, **Codex Account**, **Gemini**, **Grok**, **Antigravity Account** or **Muse Code CLI**. Picking a profile there only selects it for editing.
 3. Switch a provider's active profile from the popover's dropdown (it lists only that provider's profiles), from **Set as active** in the sidebar's context menu, or in Manage Profiles.
 
 The menu bar appearance belongs to the provider; each profile keeps its own refresh interval, auto-start setting, spend target and notification thresholds.
@@ -78,6 +78,18 @@ Choose **Google Antigravity** as the provider to track Antigravity quota.
 - `agy` is found in `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin` or your login shell's `PATH`. Set `AGY_BIN` to point at a different binary.
 - Antigravity has no status page the app can read, so the popover shows no service status for these profiles.
 - The Antigravity logo is the mark from Google's [antigravity.google](https://antigravity.google) site icon, drawn in one colour. It is Google's trademark and only identifies the service.
+
+## Gemini profiles
+
+Choose **Gemini** as the provider to track the Gemini CLI's daily quota for each model.
+
+- Install the [Gemini CLI](https://github.com/google-gemini/gemini-cli), run `gemini` and choose **Login with Google**. The app uses that login (`~/.gemini/oauth_creds.json`, or `$GEMINI_CLI_HOME/.gemini`).
+- It reads the quota the way the CLI's `/stats` does: two read-only requests to Google's Code Assist service. No prompt is sent and no quota is used.
+- When the saved access token has expired, the app refreshes it with the OAuth client of the gemini-cli installed on your Mac and keeps the new token in memory. The CLI's login file is never changed. If the app can't find an installed gemini-cli, run `gemini` once to refresh the login.
+- The popover lists every model with its daily quota, reset time and pace. The menu bar shows the most-used model.
+- Works with Gemini Code Assist Standard and Enterprise and with Google Workspace accounts. Since June 2026 Google no longer serves personal, AI Pro and Ultra accounts through the Gemini CLI; for those, an **Antigravity** profile reports Gemini model quota too.
+- API-key and Vertex AI setups of the Gemini CLI have no quota to read and aren't supported.
+- The Gemini CLI has one Google login per Mac, so every Gemini profile shows that account.
 
 ## SuperGrok profiles
 

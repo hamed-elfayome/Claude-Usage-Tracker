@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Google Antigravity provider** (#377, PR #378): track Antigravity quota beside Claude and Codex. The app runs the signed-in Antigravity CLI (`agy --print /usage`, which uses no tokens) and stores no Google credential. The popover lists every quota group; each profile picks the group its menu bar shows: Claude & GPT models (5-hour and weekly) or Gemini models (weekly). Every Antigravity profile shares one `agy` call per refresh — thanks @polosok-net
 - **Meta Muse Code provider** (PR #390): reads the 5-hour window, weekly allowance and plan from the local `muse usage --json` (Muse Code 1.4.13+), without starting a model turn — thanks @dp-p
+- **Gemini provider**: tracks the Gemini CLI's daily quota for each model, read with the CLI's own Google login in two read-only requests (no prompt, no tokens). The popover lists every model; the menu bar shows the most-used one. Works with Code Assist Standard/Enterprise and Workspace accounts; personal accounts Google no longer serves through the Gemini CLI are pointed to the Antigravity provider.
 - **SuperGrok provider** (PR #368): tracks the weekly SuperGrok quota of one or more Grok accounts, each profile with its own Grok CLI home. The app asks the signed-in Grok CLI for its billing data (no prompt, no tokens) and never reads or stores the CLI token. Failed refreshes keep the last reading — thanks @paderinandrey
 - **Russian localization** (PR #369): Russian (Русский) is now available as the 16th interface language, in the app and the desktop widgets — thanks @paderinandrey
 - **Profile icons** (#379, PR #381): each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: its initial letter (the default, as before), the provider logo, or one of 14 symbols. Click the icon in Manage Profiles to change it. The Claude and OpenAI marks now ship in the app instead of SF Symbol stand-ins — thanks @polosok-net
@@ -28,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Settings crash on macOS 13 and 14** (#388): opening Settings crashed on systems older than macOS 15.
 - **Unknown reset times are no longer invented** (#391): when claude.ai reports no reset (or one the app can't read), the popover and menu bar show none instead of "now + 5h" or "next Monday", fake session resets are no longer logged in History, and the statusline takes the reset from Claude Code.
 - **Battery style shows the percentage and the time together** (#195), e.g. "45% 2H", instead of the time replacing the percentage.
+- **Muse could hang a refresh** when its CLI ignored SIGTERM or a child kept its output open; it now runs with a hard deadline. Muse and Antigravity no longer show made-up reset times, and Grok closes its pipes even when the CLI fails to start.
+- **Re-running the setup wizard** on an existing profile keeps that profile shown, instead of making another profile active.
+- **Multi-mode menu bar items keep their width** when a reading has no 5-hour window or the active profile changes (a width change crashes macOS 26).
 - **Possible crash on quit**: the menu bar icon renderer is kept for the app's lifetime.
 - **Memory growth on signed builds** (#366, PR #371): every refresh re-read unchanged keychain secrets, and each read left a small memory region behind (about 900 MB after six days) — thanks @thetoaster
 - **Leaked pipes** (#393, PR #394): the `security` and `zsh` calls never closed their pipes, which piled up to thousands after a few days — thanks @HipHoff. The new Antigravity and Muse runners close theirs too.
@@ -45,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Upgrade note — menu bar appearance per service**: all profiles of a service now share one menu bar appearance in single mode. On upgrade each service takes the look of its active profile, so a second Claude profile with a different look takes the first one's. A copy of the old settings (without secrets) is kept as `profiles_v3_backup_<version>`.
+- **Downgrade note**: version 3.4.0 doesn't know the Gemini, Grok, Antigravity or Muse providers and treats such profiles as Claude ones. Remove them before downgrading.
 - **Providers without a status page show no status** in the popover header, instead of Anthropic's.
 - **Setup wizard provider hints come from the provider registry**, so each provider card shows its own hint.
 - **Settings sidebar fits any number of providers**: the window buttons and the bottom bar stay put while the rest scrolls; only the provider you are editing lists its profiles, the others fold to one row; the sponsor card moved to the bottom.
