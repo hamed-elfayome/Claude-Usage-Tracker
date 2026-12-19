@@ -1195,3 +1195,37 @@
 "keep_awake.consent_confirm" = "Ajouter les hooks et activer";
 "keep_awake.problem_hooks" = "Le mode automatique ne voit pas Claude Code : ses hooks sont absents de ~/.claude/settings.json. Désactivez puis réactivez le mode automatique pour les réinstaller.";
 "keep_awake.problem_listener" = "Le mode automatique ne voit pas Claude Code : le port de l'écouteur local est utilisé par une autre app ou une autre copie de Claude Usage.";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "Read Meta Muse Code subscription limits from the local muse CLI";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "Track your Meta Muse Code 5-hour window and weekly limits via the local muse CLI";
+"muse.connected" = "Muse Code CLI Detected";
+"muse.not_connected" = "Muse Code CLI Not Found";
+"muse.source_cli" = "Source: local muse CLI (`muse usage --json`)";
+"muse.test_connection" = "Test Connection";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "Automatic detection of the local `muse` binary";
+"muse.cli_detected" = "Found `muse` CLI";
+"muse.cli_version" = "Version %@";
+"muse.live_read_note" = "Reads subscription allowance directly without starting a model turn or consuming tokens.";
+"muse.cli_not_detected" = "Could not find `muse` on this Mac";
+"muse.cli_not_detected_hint" = "Install Muse Code (1.4.13+) and sign in with `muse login`, then rescan.";
+"muse.rescan" = "Rescan";
+"muse.test_success" = "Connected: %@";
+"setup.choose_provider.muse_hint" = "Track Meta Muse Code usage via the local muse CLI";
+"setup.muse_detected.title" = "Muse Code CLI Ready";
+"setup.muse_detected.description" = "We found the `muse` CLI on your Mac and can read your subscription allowance directly.";
+"setup.muse_not_detected.title" = "Muse Code CLI Not Found";
+"setup.muse_not_detected.description" = "Install Muse Code (1.4.13+) and run `muse login` in your terminal, then click Rescan.";
+"error.muse_cli_not_found" = "Muse Code CLI (`muse`) not found";
+"error.muse_cli_not_found.suggestion" = "Install Muse Code and make sure `muse` is available in ~/.local/bin or Homebrew.";
+"error.muse_cli_outdated" = "Muse Code CLI is too old for usage tracking";
+"error.muse_cli_outdated.suggestion" = "Update Muse Code to version 1.4.13 or newer.";
+"error.muse_auth_required" = "Not signed in to Muse Code";
+"error.muse_auth_required.suggestion" = "Run `muse login` in your terminal, then refresh usage.";
+"error.muse_api_key" = "Muse Code is using an API key";
+"error.muse_api_key.suggestion" = "Sign in with a Muse Code subscription (`muse login`) to track window and weekly limits.";
+"error.muse_no_allowance" = "No Muse Code subscription allowance reported";
+"error.muse_invalid_response" = "Unexpected response from `muse usage --json`";

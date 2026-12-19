@@ -308,6 +308,8 @@ struct SettingsView: View {
                     CodexAccountView()
                 case .antigravityAccount:
                     AntigravityAccountView()
+                case .museAccount:
+                    MuseAccountView()
 
                 // Profile Settings
                 case .appearance:
@@ -707,6 +709,7 @@ enum SettingsSection: String, CaseIterable {
     case cliAccount
     case codexAccount
     case antigravityAccount
+    case museAccount
 
     // Profile Settings
     case appearance
@@ -737,6 +740,7 @@ enum SettingsSection: String, CaseIterable {
         case .cliAccount: return "section.cli_account_title".localized
         case .codexAccount: return "section.codex_account_title".localized
         case .antigravityAccount: return "section.antigravity_account_title".localized
+        case .museAccount: return "section.muse_account_title".localized
         case .appearance: return "section.appearance_title".localized
         case .general: return "section.general_title".localized
         case .history: return "section.history_title".localized
@@ -764,6 +768,7 @@ enum SettingsSection: String, CaseIterable {
         case .cliAccount: return "terminal.fill"
         case .codexAccount: return "terminal.fill"
         case .antigravityAccount: return "terminal.fill"
+        case .museAccount: return "terminal.fill"
         case .appearance: return "paintbrush.fill"
         case .general: return "gearshape.fill"
         case .history: return "chart.bar.xaxis"
@@ -791,6 +796,7 @@ enum SettingsSection: String, CaseIterable {
         case .cliAccount: return "section.cli_account_desc".localized
         case .codexAccount: return "section.codex_account_desc".localized
         case .antigravityAccount: return "section.antigravity_account_desc".localized
+        case .museAccount: return "section.muse_account_desc".localized
         case .appearance: return "section.appearance_desc".localized
         case .general: return "section.general_desc".localized
         case .history: return "section.history_desc".localized
@@ -822,7 +828,7 @@ enum SettingsSection: String, CaseIterable {
 
     var isCredential: Bool {
         switch self {
-        case .claudeAI, .apiConsole, .cliAccount, .codexAccount, .antigravityAccount:
+        case .claudeAI, .apiConsole, .cliAccount, .codexAccount, .antigravityAccount, .museAccount:
             return true
         default:
             return false
@@ -939,6 +945,7 @@ struct ProfileCredentialCardsRow: View {
         case .cliAccount: return "CLI Account"
         case .codexAccount: return "Codex CLI"
         case .antigravityAccount: return "Antigravity CLI"
+        case .museAccount: return "Muse Code CLI"
         default: return section.title
         }
     }
@@ -948,7 +955,7 @@ struct ProfileCredentialCardsRow: View {
         case .claudeAI: return credentials?.hasClaudeAI ?? false
         case .apiConsole: return credentials?.apiSessionKey != nil
         case .cliAccount: return profileManager.activeProfile?.hasCliAccount ?? false
-        case .codexAccount, .antigravityAccount: return profileManager.activeProfile?.hasUsageCredentials ?? false
+        case .codexAccount, .antigravityAccount, .museAccount: return profileManager.activeProfile?.hasUsageCredentials ?? false
         default: return false
         }
     }

@@ -1217,3 +1217,37 @@
 "keep_awake.consent_confirm" = "Hooks hinzufügen und einschalten";
 "keep_awake.problem_hooks" = "Der Automatikmodus sieht Claude Code nicht: Die Hooks fehlen in ~/.claude/settings.json. Schalte den Automatikmodus aus und wieder ein, um sie neu zu installieren.";
 "keep_awake.problem_listener" = "Der Automatikmodus sieht Claude Code nicht: Der Port des lokalen Listeners wird von einer anderen App oder einer weiteren Kopie von Claude Usage belegt.";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "Abo-Limits von Meta Muse Code über die lokale muse-CLI auslesen";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "Verfolge dein 5-Stunden-Fenster und Wochenlimit von Meta Muse Code über die lokale muse-CLI";
+"muse.connected" = "Muse Code CLI erkannt";
+"muse.not_connected" = "Muse Code CLI nicht gefunden";
+"muse.source_cli" = "Quelle: lokale muse-CLI (`muse usage --json`)";
+"muse.test_connection" = "Verbindung testen";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "Automatische Erkennung der lokalen `muse`-Binary";
+"muse.cli_detected" = "`muse`-CLI gefunden";
+"muse.cli_version" = "Version %@";
+"muse.live_read_note" = "Liest das Abo-Kontingent direkt aus, ohne einen Modell-Turn zu starten oder Token zu verbrauchen.";
+"muse.cli_not_detected" = "`muse` wurde auf diesem Mac nicht gefunden";
+"muse.cli_not_detected_hint" = "Installiere Muse Code (ab 1.4.13), melde dich mit `muse login` an und scanne danach erneut.";
+"muse.rescan" = "Erneut suchen";
+"muse.test_success" = "Verbunden: %@";
+"setup.choose_provider.muse_hint" = "Meta Muse Code-Nutzung über die lokale muse-CLI tracken";
+"setup.muse_detected.title" = "Muse Code CLI bereit";
+"setup.muse_detected.description" = "Die `muse`-CLI wurde auf deinem Mac gefunden und kann dein Abo-Kontingent direkt auslesen.";
+"setup.muse_not_detected.title" = "Muse Code CLI nicht gefunden";
+"setup.muse_not_detected.description" = "Installiere Muse Code (ab 1.4.13), führe `muse login` im Terminal aus und klicke dann auf „Erneut suchen“.";
+"error.muse_cli_not_found" = "Muse Code CLI (`muse`) nicht gefunden";
+"error.muse_cli_not_found.suggestion" = "Installiere Muse Code und stelle sicher, dass `muse` in ~/.local/bin oder Homebrew liegt.";
+"error.muse_cli_outdated" = "Muse Code CLI ist zu alt für das Usage-Tracking";
+"error.muse_cli_outdated.suggestion" = "Aktualisiere Muse Code mindestens auf Version 1.4.13.";
+"error.muse_auth_required" = "Nicht bei Muse Code angemeldet";
+"error.muse_auth_required.suggestion" = "Führe `muse login` im Terminal aus und aktualisiere danach die Nutzung.";
+"error.muse_api_key" = "Muse Code nutzt aktuell einen API-Key";
+"error.muse_api_key.suggestion" = "Melde dich mit einem Muse-Code-Abo (`muse login`) an, um Fenster- und Wochenlimits zu tracken.";
+"error.muse_no_allowance" = "Kein Muse-Code-Abo-Kontingent gemeldet";
+"error.muse_invalid_response" = "Unerwartete Antwort von `muse usage --json`";

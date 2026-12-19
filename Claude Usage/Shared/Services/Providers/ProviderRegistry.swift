@@ -82,6 +82,27 @@ enum ProviderRegistry {
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.antigravity_hint"
         ),
+        .muse: ProviderDescriptor(
+            id: .muse,
+            displayName: "Muse Code",
+            logoAssetName: "ProviderLogoMuse",
+            logoSystemSymbolFallback: "terminal",
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false
+            ),
+            credentialSections: [.museAccount],
+            primaryWindowLabelKey: "usage.window.session",
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.muse_hint"
+        ),
     ]
 
     static func descriptor(for provider: Provider) -> ProviderDescriptor {
@@ -101,6 +122,8 @@ enum ProviderRegistry {
             return CodexUsageProvider.shared
         case .antigravity:
             return AntigravityUsageProvider.shared
+        case .muse:
+            return MuseUsageProvider.shared
         }
     }
 }

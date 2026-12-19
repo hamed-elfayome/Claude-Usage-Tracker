@@ -10,6 +10,7 @@ enum SetupMode {
     case manualSetup
     case codexSetup
     case antigravitySetup
+    case museSetup
 }
 
 // MARK: - Wizard State Machine
@@ -64,6 +65,8 @@ struct SetupWizardView: View {
                         setupMode = .codexSetup
                     case .antigravity:
                         setupMode = .antigravitySetup
+                    case .muse:
+                        setupMode = .museSetup
                     }
                 },
                 onSkip: { dismiss() }
@@ -106,6 +109,16 @@ struct SetupWizardView: View {
                     // Provider flips to antigravity only now — setup completed.
                     applyProvider(.antigravity)
                     ProfileManager.shared.setActiveAntigravityPool(pool)
+                    dismiss()
+                },
+                onBack: { setupMode = .chooseProvider }
+            )
+
+        case .museSetup:
+            MuseSetupView(
+                onDone: {
+                    applyProvider(.muse)
+                    NotificationCenter.default.post(name: .credentialsChanged, object: nil)
                     dismiss()
                 },
                 onBack: { setupMode = .chooseProvider }
@@ -1116,6 +1129,137 @@ struct ProviderChoiceSetupView: View {
             Spacer()
         }
         .frame(width: 580, height: 680)
+    }
+}
+
+// MARK: - Muse Code Setup
+
+/// Wizard step for Meta Muse Code profiles: detects the local `muse` CLI
+/// and optionally tests `muse usage --json` before activating the profile.
+struct MuseSetupView: View {
+    let onDone: () -> Void
+    let onBack: () -> Void
+
+    @State private var detectedPath: String?
+    @State private var detectedVersion: MuseCLIVersion?
+    @State private var isTesting = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer()
+
+            VStack(spacing: 24) {
+                ZStack {
+                    Circle()
+                        .fill((detectedPath != nil ? Color.green : Color.orange).opacity(0.12))
+                        .frame(width: 80, height: 80)
+
+                    ProviderLogoView(provider: .muse, size: 36)
+                        .foregroundColor(detectedPath != nil ? .green : .orange)
+                }
+
+                if let path = detectedPath {
+                    Text("setup.muse_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    VStack(spacing: 6) {
+                        Text("setup.muse_detected.description".localized)
+                            .font(.system(size: 14))
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 60)
+
+                        Text(detectedVersion.map { "\(path) (v\($0.formatted))" } ?? path)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(.secondary)
+                    }
+
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.system(size: 12))
+                            .foregroundColor(.red)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 48)
+                    }
+
+                    Button(action: testAndStart) {
+                        HStack(spacing: 8) {
+                            if isTesting {
+                                ProgressView()
+                                    .controlSize(.small)
+                            } else {
+                                Image(systemName: "chart.bar.fill")
+                            }
+                            Text("setup.cli_detected.start".localized)
+                        }
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.horizontal, 28)
+                        .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(isTesting)
+                } else {
+                    Text("setup.muse_not_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    Text("setup.muse_not_detected.description".localized)
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 60)
+
+                    Button("muse.rescan".localized) {
+                        detect()
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                Button(action: onBack) {
+                    Text("common.back".localized)
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Spacer()
+        }
+        .frame(width: 580, height: 680)
+        .onAppear { detect() }
+    }
+
+    private func detect() {
+        errorMessage = nil
+        detectedPath = MuseCLIService.shared.resolveExecutablePath()
+        Task {
+            let detected = await MuseCLIService.shared.detectCLI()
+            await MainActor.run {
+                detectedPath = detected?.path
+                detectedVersion = detected?.version
+            }
+        }
+    }
+
+    private func testAndStart() {
+        isTesting = true
+        errorMessage = nil
+        Task {
+            do {
+                _ = try await MuseCLIService.shared.fetchUsage()
+                await MainActor.run {
+                    isTesting = false
+                    onDone()
+                }
+            } catch {
+                let message = (error as? AppError)?.message ?? error.localizedDescription
+                await MainActor.run {
+                    isTesting = false
+                    errorMessage = message
+                }
+            }
+        }
     }
 }
 

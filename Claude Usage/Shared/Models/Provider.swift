@@ -15,6 +15,7 @@ enum Provider: String, Codable, CaseIterable, Equatable {
     case anthropic
     case codex
     case antigravity
+    case muse
 
     var descriptor: ProviderDescriptor {
         ProviderRegistry.descriptor(for: self)
