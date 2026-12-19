@@ -100,6 +100,15 @@ nonisolated enum AntigravityProcessRunner {
         let exitPipe = Pipe()
         process.standardOutput = outPipe
         process.standardError = errPipe
+        // Close every pipe end on every exit path. Releasing a Pipe does not close its
+        // descriptors (#393), so without this each refresh leaked six fds. FileHandle
+        // tracks its own closed state, so the termination handler's close is harmless.
+        defer {
+            for pipe in [outPipe, errPipe, exitPipe] {
+                try? pipe.fileHandleForReading.close()
+                try? pipe.fileHandleForWriting.close()
+            }
+        }
         // Closing the write end makes the exit pipe readable (EOF) the moment
         // the child exits, so poll() wakes for it like for output.
         process.terminationHandler = { _ in try? exitPipe.fileHandleForWriting.close() }
@@ -172,7 +181,6 @@ nonisolated enum AntigravityProcessRunner {
 
         stop(process, exitFD: exitFD)
         process.waitUntilExit()
-        // Pipes are closed when their FileHandles are released, after this returns.
         let exitCode: Int32? = process.terminationReason == .exit ? process.terminationStatus : nil
         return AntigravityProcessResult(exitCode: exitCode, stdout: stdout, stderr: stderr,
                                         timedOut: timedOut, stoppedEarly: stoppedEarly)
