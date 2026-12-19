@@ -1086,7 +1086,8 @@ struct ProviderChoiceSetupView: View {
                     }
                 }
 
-                HStack(spacing: 16) {
+                // Two columns: four providers in one row would overflow the window.
+                LazyVGrid(columns: [GridItem(.fixed(220), spacing: 16), GridItem(.fixed(220), spacing: 16)], spacing: 16) {
                     ForEach(Provider.allCases, id: \.self) { provider in
                         Button {
                             onSelect(provider)
@@ -1101,7 +1102,7 @@ struct ProviderChoiceSetupView: View {
                                     .multilineTextAlignment(.center)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
-                            .frame(width: Provider.allCases.count > 2 ? 150 : 180)
+                            .frame(width: 196, height: 104)
                             .padding(.vertical, 24)
                             .padding(.horizontal, 12)
                             .background(
