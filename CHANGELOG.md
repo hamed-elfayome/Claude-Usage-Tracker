@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A profile could show another account's usage** (#362): when its own login was missing or expired, a profile borrowed the live Claude Code login even when that login provably belonged to a different account.
 - **White popover on macOS 26** (#384): the popover background took the system's light/dark mode instead of the menu bar's, so with a dark menu bar on a light-mode Mac it drew white text on a white background.
 - **Blurry menu bar text with a non-Retina main display** (#374): menu bar images are drawn at the sharpest attached screen's resolution, not the main screen's.
+- **No way back in after the menu bar icon disappeared** (#346): opening the app again from Finder, Spotlight or Launchpad now opens Settings.
 - **Pace on the Sonnet, Design and Fable rows** (PR #370): these rows now get the same pace colouring and markers as All models — thanks @omrilotan
 - **Menu bar spacing with multiple profiles** (#316, PR #381): each profile's item is now as wide as a standard menu bar item instead of about 1.5 times as wide.
 - **Monthly Spend on Enterprise profiles** (#375): when claude.ai reports the member's spend next to the limit, that figure is shown rather than the separate spend report, which could read 0.00.
