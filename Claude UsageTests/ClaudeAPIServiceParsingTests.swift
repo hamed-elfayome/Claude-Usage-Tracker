@@ -112,6 +112,23 @@ final class ClaudeAPIServiceParsingTests: XCTestCase {
         XCTAssertEqual(usage.personalSpendCurrency, "USD")
     }
 
+    func testMonthlySpendPercentageStaysWithinThreeDigits() {
+        var usage = ClaudeUsage.empty
+        usage.hasSessionLimit = false
+        usage.hasWeeklyLimit = false
+        usage.personalSpendLimit = 50_000
+        usage.personalSpendUsed = 60_000
+        XCTAssertEqual(usage.reportedMonthlySpendPercentage(targetCents: 5_000), 999)
+        XCTAssertEqual(usage.reportedMonthlySpendPercentage(targetCents: nil) ?? 0, 120, accuracy: 0.001)
+    }
+
+    func testUsageSpendFillsSpendWhenUsageReportsALimitWithoutUsed() {
+        var usage = ClaudeUsage.empty
+        usage.personalSpendLimit = 20_000
+        usage.applyPersonalSpendFallback((usedMinorUnits: 112, currency: "USD"))
+        XCTAssertEqual(usage.personalSpendUsed, 112)
+    }
+
     func testUsageSpendFillsSpendWhenUsageReportsNone() {
         var usage = ClaudeUsage.empty
         usage.applyPersonalSpendFallback((usedMinorUnits: 345, currency: "USD"))

@@ -146,15 +146,19 @@ struct ClaudeUsage: Codable, Equatable {
               let limit = effectiveMonthlySpendLimit(targetCents: targetCents) else {
             return nil
         }
-        return used / limit * 100.0
+        // Capped at 999: spend can pass a user's own target many times over, and a
+        // fourth digit would widen a multi-profile item, whose width must not change
+        // between refreshes on macOS 26 (#381). The popover shows the exact amount.
+        return min(max(used / limit * 100.0, 0), 999)
     }
 
     /// Takes the `/usage/spend` total only when `/usage` did not report the member's
-    /// spend itself. When `/usage` carries a `spend` object, its `used` is the figure
-    /// that sits next to the organization's limit, and `/usage/spend` has been seen to
-    /// disagree with it (0.00 against claude.ai's $1.12, #375).
+    /// spend itself. When `/usage` carries `spend.used`, that is the figure that sits
+    /// next to the organization's limit, and `/usage/spend` has been seen to disagree
+    /// with it (0.00 against claude.ai's $1.12, #375). A limit without a usable `used`
+    /// still takes the `/usage/spend` figure.
     mutating func applyPersonalSpendFallback(_ personal: (usedMinorUnits: Double, currency: String)) {
-        guard personalSpendLimit == nil else { return }
+        guard personalSpendLimit == nil || personalSpendUsed == nil else { return }
         personalSpendUsed = personal.usedMinorUnits
         personalSpendCurrency = personal.currency
     }
