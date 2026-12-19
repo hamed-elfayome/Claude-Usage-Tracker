@@ -42,9 +42,13 @@ struct GeminiAccountView: View {
                         }
                         Spacer()
                         if let onDone {
-                            Button("gemini.use_gemini".localized, action: onDone)
-                                .buttonStyle(.borderedProminent)
-                                .disabled(!signedIn)
+                            // Reads the quota first: an account Google doesn't serve through
+                            // the CLI gets the reason here, not a profile that never works.
+                            Button("gemini.use_gemini".localized) {
+                                testConnection { if $0 { onDone() } }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(!signedIn || isTesting)
                         }
                     }
                 }
@@ -126,7 +130,7 @@ struct GeminiAccountView: View {
         testResult = nil
     }
 
-    private func testConnection() {
+    private func testConnection(completion: ((Bool) -> Void)? = nil) {
         isTesting = true
         testResult = nil
         Task {
@@ -137,6 +141,7 @@ struct GeminiAccountView: View {
                 await MainActor.run {
                     testResult = .success("gemini.test_success".localized(with: models, used))
                     isTesting = false
+                    completion?(true)
                 }
             } catch {
                 let message = (error as? AppError).map { [$0.message, $0.recoverySuggestion].compactMap { $0 }.joined(separator: " ") }
@@ -144,6 +149,7 @@ struct GeminiAccountView: View {
                 await MainActor.run {
                     testResult = .failure(message)
                     isTesting = false
+                    completion?(false)
                 }
             }
         }

@@ -90,6 +90,37 @@ nonisolated struct GeminiOAuthClient: Equatable {
 nonisolated enum GeminiCLILocator {
     /// `GEMINI_OAUTH_CLIENT_ID` / `GEMINI_OAUTH_CLIENT_SECRET` override the lookup.
     static func oauthClient(environment: [String: String] = ProcessInfo.processInfo.environment) -> GeminiOAuthClient? {
+        // The package is large (a scan reads ~100 MB of JavaScript): reuse a found
+        // client, and re-scan for a missing one at most every 10 minutes.
+        if let id = environment["GEMINI_OAUTH_CLIENT_ID"], let secret = environment["GEMINI_OAUTH_CLIENT_SECRET"],
+           !id.isEmpty, !secret.isEmpty {
+            return GeminiOAuthClient(clientID: id, clientSecret: secret)
+        }
+        if let cached = ClientCache.shared.lookup() { return cached.client }
+        let found = scanForClient(environment: environment)
+        ClientCache.shared.store(found)
+        return found
+    }
+
+    private final class ClientCache: @unchecked Sendable {
+        static let shared = ClientCache()
+        private let lock = NSLock()
+        private var entry: (client: GeminiOAuthClient?, at: Date)?
+
+        /// The cached answer, if still fresh (a found client stays valid).
+        func lookup() -> (client: GeminiOAuthClient?, Void)? {
+            lock.lock(); defer { lock.unlock() }
+            guard let entry else { return nil }
+            if entry.client != nil || Date().timeIntervalSince(entry.at) < 600 { return (entry.client, ()) }
+            return nil
+        }
+
+        func store(_ client: GeminiOAuthClient?) {
+            lock.lock(); entry = (client, Date()); lock.unlock()
+        }
+    }
+
+    private static func scanForClient(environment: [String: String]) -> GeminiOAuthClient? {
         if let id = environment["GEMINI_OAUTH_CLIENT_ID"], let secret = environment["GEMINI_OAUTH_CLIENT_SECRET"],
            !id.isEmpty, !secret.isEmpty {
             return GeminiOAuthClient(clientID: id, clientSecret: secret)

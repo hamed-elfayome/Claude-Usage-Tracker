@@ -84,6 +84,9 @@ nonisolated struct GeminiQuotaClient {
     }
     var now: @Sendable () -> Date = { Date() }
 
+    /// `@concurrent`: file reads and the one-time package scan must never run on
+    /// the main actor the provider lives on.
+    @concurrent
     func fetch() async throws -> GeminiQuotaReading {
         guard let credentials = GeminiOAuthCredentials.load(from: credentialsURL) else {
             throw GeminiError.notSignedIn
