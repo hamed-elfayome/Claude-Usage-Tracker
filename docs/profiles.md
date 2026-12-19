@@ -18,6 +18,8 @@ With **Show Multiple Profiles** off, the menu bar shows the **primary provider's
 
 **Manage Profiles → Show Multiple Profiles** puts one item per selected provider in the menu bar, each showing that provider's active profile. Click an item to open that provider's numbers, with its profile switcher at the top.
 
+Turn on **Show every selected profile** to get one item per profile instead, and pick the profiles one by one: two accounts of the same provider then sit side by side, each refreshed on its own login. A setup that already showed two profiles of one provider keeps this after the update.
+
 In this mode you choose one compact style for all items (rings, bar, percentage or dot). Turn off **Show Session Usage** to show only each item's weekly value; **Show Week Usage** adds the weekly value next to the session one.
 
 ## Profile icon
