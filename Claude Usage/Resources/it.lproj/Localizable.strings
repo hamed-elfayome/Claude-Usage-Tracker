@@ -958,6 +958,8 @@
 "popover.time_display_remaining" = "Rimanente";
 "popover.time_display_both" = "Entrambi";
 "popover.time_format" = "Formato ora";
+"popover.model_rows" = "Limiti per modello";
+"popover.model_rows_desc" = "Scegli quali limiti settimanali per modello mostra il popover";
 "popover.time_format_desc" = "Scegli come vengono visualizzati gli orari nell'app";
 "popover.time_format_system" = "Sistema";
 "popover.time_format_12h" = "12 ore";

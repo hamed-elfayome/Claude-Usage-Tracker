@@ -968,6 +968,8 @@
 "popover.time_display_remaining" = "Remaining";
 "popover.time_display_both" = "Both";
 "popover.time_format" = "Time format";
+"popover.model_rows" = "Model limits";
+"popover.model_rows_desc" = "Choose which model-specific weekly limits the popover lists";
 "popover.time_format_desc" = "Choose how times are displayed throughout the app";
 "popover.time_format_system" = "System";
 "popover.time_format_12h" = "12-hour";

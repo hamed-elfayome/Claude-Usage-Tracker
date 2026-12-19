@@ -958,6 +958,8 @@
 "popover.time_display_remaining" = "剩余时间";
 "popover.time_display_both" = "两者";
 "popover.time_format" = "时间格式";
+"popover.model_rows" = "模型限额";
+"popover.model_rows_desc" = "选择弹出窗口显示哪些模型的每周限额";
 "popover.time_format_desc" = "选择应用中时间的显示方式";
 "popover.time_format_system" = "系统";
 "popover.time_format_12h" = "12小时";

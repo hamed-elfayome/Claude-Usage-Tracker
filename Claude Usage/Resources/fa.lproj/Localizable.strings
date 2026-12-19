@@ -954,6 +954,8 @@
 "popover.time_display_remaining" = "باقی‌مانده";
 "popover.time_display_both" = "هر دو";
 "popover.time_format" = "قالب زمان";
+"popover.model_rows" = "سقف‌های مدل";
+"popover.model_rows_desc" = "انتخاب کنید پنجرهٔ بازشو کدام سقف‌های هفتگی ویژهٔ مدل را نشان دهد";
 "popover.time_format_desc" = "انتخاب نحوهٔ نمایش زمان در سراسر برنامه";
 "popover.time_format_system" = "سیستم";
 "popover.time_format_12h" = "12-hour";

@@ -968,6 +968,8 @@
 "popover.time_display_remaining" = "Còn lại";
 "popover.time_display_both" = "Cả hai";
 "popover.time_format" = "Định dạng thời gian";
+"popover.model_rows" = "Giới hạn theo mô hình";
+"popover.model_rows_desc" = "Chọn giới hạn hàng tuần theo mô hình mà cửa sổ bật lên hiển thị";
 "popover.time_format_desc" = "Chọn cách hiển thị thời gian trong toàn bộ ứng dụng";
 "popover.time_format_system" = "Hệ thống";
 "popover.time_format_12h" = "12 giờ";

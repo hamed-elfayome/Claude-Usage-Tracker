@@ -971,6 +971,8 @@
 "popover.time_display_remaining" = "남은 시간";
 "popover.time_display_both" = "모두";
 "popover.time_format" = "시간 형식";
+"popover.model_rows" = "모델별 한도";
+"popover.model_rows_desc" = "팝오버에 표시할 모델별 주간 한도 선택";
 "popover.time_format_desc" = "앱 전체에서 시간이 표시되는 방식을 선택합니다";
 "popover.time_format_system" = "시스템";
 "popover.time_format_12h" = "12시간";

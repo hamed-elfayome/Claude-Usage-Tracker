@@ -950,6 +950,8 @@
 "popover.time_display_remaining" = "Осталось";
 "popover.time_display_both" = "Оба";
 "popover.time_format" = "Формат времени";
+"popover.model_rows" = "Лимиты моделей";
+"popover.model_rows_desc" = "Выберите, какие недельные лимиты отдельных моделей показывать во всплывающем окне";
 "popover.time_format_desc" = "Как показывать время во всём приложении";
 "popover.time_format_system" = "Системный";
 "popover.time_format_12h" = "12-часовой";

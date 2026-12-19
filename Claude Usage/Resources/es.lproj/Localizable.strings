@@ -941,6 +941,8 @@
 "popover.time_display_remaining" = "Restante";
 "popover.time_display_both" = "Ambos";
 "popover.time_format" = "Formato de hora";
+"popover.model_rows" = "Límites por modelo";
+"popover.model_rows_desc" = "Elige qué límites semanales por modelo muestra el popover";
 "popover.time_format_desc" = "Elige cómo se muestran las horas en la aplicación";
 "popover.time_format_system" = "Sistema";
 "popover.time_format_12h" = "12 horas";

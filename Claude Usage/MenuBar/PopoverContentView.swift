@@ -1009,7 +1009,7 @@ struct SmartUsageDashboard: View {
                 )
             }
 
-            if usage.designWeeklyTokensUsed > 0 {
+            if usage.designWeeklyTokensUsed > 0 && SharedDataStore.shared.isPopoverModelRowShown(.design) {
                 UsageRow(
                     title: "menubar.design_usage".localized,
                     tag: "menubar.weekly".localized,
@@ -1052,7 +1052,7 @@ struct SmartUsageDashboard: View {
                     .padding(.vertical, 8)
             }
 
-            if usage.fableWeeklyTokensUsed > 0 {
+            if usage.fableWeeklyTokensUsed > 0 && SharedDataStore.shared.isPopoverModelRowShown(.fable) {
                 UsageRow(
                     title: "menubar.fable_usage".localized,
                     tag: "menubar.weekly".localized,
@@ -1081,7 +1081,7 @@ struct SmartUsageDashboard: View {
                 )
             }
 
-            if usage.sonnetWeeklyTokensUsed > 0 {
+            if usage.sonnetWeeklyTokensUsed > 0 && SharedDataStore.shared.isPopoverModelRowShown(.sonnet) {
                 UsageRow(
                     title: "menubar.sonnet_usage".localized,
                     subtitle: nil,

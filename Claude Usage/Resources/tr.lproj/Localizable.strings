@@ -964,6 +964,8 @@
 "popover.time_display_remaining" = "Kalan";
 "popover.time_display_both" = "Her İkisi";
 "popover.time_format" = "Zaman biçimi";
+"popover.model_rows" = "Model sınırları";
+"popover.model_rows_desc" = "Açılır pencerenin gösterdiği modele özel haftalık sınırları seçin";
 "popover.time_format_desc" = "Uygulama genelinde zamanların nasıl gösterileceğini seçin";
 "popover.time_format_system" = "Sistem";
 "popover.time_format_12h" = "12 saat";

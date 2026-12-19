@@ -960,6 +960,8 @@
 "popover.time_display_remaining" = "残り時間";
 "popover.time_display_both" = "両方";
 "popover.time_format" = "時刻形式";
+"popover.model_rows" = "モデル別の上限";
+"popover.model_rows_desc" = "ポップオーバーに表示するモデル別の週間上限を選択";
 "popover.time_format_desc" = "アプリ全体での時刻の表示形式を選択";
 "popover.time_format_system" = "システム";
 "popover.time_format_12h" = "12時間";

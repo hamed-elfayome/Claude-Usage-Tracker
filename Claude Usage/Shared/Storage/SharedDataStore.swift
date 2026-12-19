@@ -80,6 +80,7 @@ class SharedDataStore {
         // Popover Settings
         static let popoverShowRemainingTime = "popoverShowRemainingTime" // legacy bool key
         static let popoverTimeDisplay = "popoverTimeDisplay"
+        static let popoverHiddenModelRows = "popoverHiddenModelRows"
         static let timeFormatPreference = "timeFormatPreference"
     }
 
@@ -707,6 +708,21 @@ class SharedDataStore {
     }
 
     // MARK: - Popover Settings
+
+    /// Model-specific weekly rows the popover can hide (#247). Shown unless hidden.
+    enum PopoverModelRow: String, CaseIterable {
+        case sonnet, design, fable
+    }
+
+    func isPopoverModelRowShown(_ row: PopoverModelRow) -> Bool {
+        !(defaults.stringArray(forKey: Keys.popoverHiddenModelRows) ?? []).contains(row.rawValue)
+    }
+
+    func setPopoverModelRow(_ row: PopoverModelRow, shown: Bool) {
+        var hidden = Set(defaults.stringArray(forKey: Keys.popoverHiddenModelRows) ?? [])
+        if shown { hidden.remove(row.rawValue) } else { hidden.insert(row.rawValue) }
+        defaults.set(hidden.sorted(), forKey: Keys.popoverHiddenModelRows)
+    }
 
     func savePopoverTimeDisplay(_ display: PopoverTimeDisplay) {
         defaults.set(display.rawValue, forKey: Keys.popoverTimeDisplay)

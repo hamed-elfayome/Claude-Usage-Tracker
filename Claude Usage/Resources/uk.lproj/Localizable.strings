@@ -947,6 +947,8 @@
 "popover.time_display_reset" = "Час скидання";
 "popover.time_display_both" = "Обидва";
 "popover.time_format" = "Формат часу";
+"popover.model_rows" = "Ліміти моделей";
+"popover.model_rows_desc" = "Виберіть, які тижневі ліміти окремих моделей показувати у спливному вікні";
 "popover.time_format_desc" = "Виберіть, як відображати час у програмі";
 "popover.time_format_12h" = "12-годинний";
 "popover.time_format_24h" = "24-годинний";
