@@ -83,6 +83,8 @@
 "menubar.resets_time" = "Resets %@";
 "menubar.resets_in" = "Resets in %@";
 "menubar.resets_both" = "Resets in %@ (%@)";
+"menubar.pace_ahead" = "%@ ahead of pace";
+"menubar.pace_under" = "%@ under pace";
 "menubar.click_status" = "Click to open status.claude.com";
 
 /* ==================== */

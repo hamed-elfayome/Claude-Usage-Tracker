@@ -77,6 +77,8 @@
 "menubar.resets_time" = "Se reinicia %@";
 "menubar.resets_in" = "Se reinicia en %@";
 "menubar.resets_both" = "Se reinicia en %@ (%@)";
+"menubar.pace_ahead" = "%@ por encima del ritmo";
+"menubar.pace_under" = "%@ por debajo del ritmo";
 "menubar.click_status" = "Clic para abrir status.claude.com";
 
 /* ==================== */

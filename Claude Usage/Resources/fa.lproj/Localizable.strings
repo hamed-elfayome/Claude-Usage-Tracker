@@ -82,6 +82,8 @@
 "menubar.resets_time" = "بازنشانی در %@";
 "menubar.resets_in" = "بازنشانی تا %@";
 "menubar.resets_both" = "بازنشانی تا %@ (%@)";
+"menubar.pace_ahead" = "%@ جلوتر از روند";
+"menubar.pace_under" = "%@ عقب‌تر از روند";
 "menubar.click_status" = "برای باز کردن status.claude.com کلیک کنید";
 
 /* ==================== */

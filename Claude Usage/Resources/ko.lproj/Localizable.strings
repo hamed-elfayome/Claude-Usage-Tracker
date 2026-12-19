@@ -86,6 +86,8 @@
 "menubar.resets_time" = "%@ 리셋";
 "menubar.resets_in" = "%@ 후 초기화";
 "menubar.resets_both" = "%@ 후 초기화 (%@)";
+"menubar.pace_ahead" = "페이스보다 %@ 앞섬";
+"menubar.pace_under" = "페이스보다 %@ 여유";
 "menubar.click_status" = "클릭하여 status.claude.com 열기";
 
 /* ==================== */

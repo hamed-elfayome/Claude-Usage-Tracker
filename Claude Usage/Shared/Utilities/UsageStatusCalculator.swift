@@ -56,6 +56,20 @@ final class UsageStatusCalculator {
     ///   - now: Reference date (defaults to the current date)
     ///   - calendar: Calendar whose time zone and locale define days and weekend days
     /// - Returns: Elapsed fraction, or nil if inputs are invalid
+    /// How far usage is from the even-pace line, as time (#306). Positive: usage is
+    /// ahead of the window's elapsed time by that long (about the break needed to
+    /// be back on pace). Negative: that much time to spare. `period` is the window's
+    /// length; with weekends excluded only weekday time counts toward it.
+    static func paceOffset(
+        usedPercentage: Double,
+        elapsedFraction: Double,
+        period: TimeInterval,
+        excludeWeekends: Bool = false
+    ) -> TimeInterval {
+        let countedPeriod = excludeWeekends ? period * 5.0 / 7.0 : period
+        return (min(max(usedPercentage, 0), 100) / 100.0 - elapsedFraction) * countedPeriod
+    }
+
     static func elapsedFraction(
         resetTime: Date?,
         duration: TimeInterval,

@@ -77,6 +77,8 @@
 "menubar.resets_time" = "Zurücksetzen %@";
 "menubar.resets_in" = "Zurücksetzung in %@";
 "menubar.resets_both" = "Zurücksetzung in %@ (%@)";
+"menubar.pace_ahead" = "%@ vor dem Tempo";
+"menubar.pace_under" = "%@ unter dem Tempo";
 "menubar.click_status" = "Klicken um status.claude.com zu öffnen";
 
 /* ==================== */

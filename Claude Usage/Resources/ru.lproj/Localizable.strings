@@ -83,6 +83,8 @@
 "menubar.resets_time" = "Сброс %@";
 "menubar.resets_in" = "Сброс через %@";
 "menubar.resets_both" = "Сброс через %@ (%@)";
+"menubar.pace_ahead" = "на %@ быстрее темпа";
+"menubar.pace_under" = "на %@ медленнее темпа";
 "menubar.click_status" = "Нажмите, чтобы открыть status.claude.com";
 
 /* ==================== */

@@ -83,6 +83,8 @@
 "menubar.resets_time" = "Đặt lại %@";
 "menubar.resets_in" = "Đặt lại sau %@";
 "menubar.resets_both" = "Đặt lại sau %@ (%@)";
+"menubar.pace_ahead" = "vượt nhịp %@";
+"menubar.pace_under" = "dưới nhịp %@";
 "menubar.click_status" = "Nhấp để mở status.claude.com";
 
 /* ==================== */

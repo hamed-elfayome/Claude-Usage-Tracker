@@ -83,6 +83,8 @@
 "menubar.resets_time" = "Скидається %@";
 "menubar.resets_in" = "Скидається через %@";
 "menubar.resets_both" = "Скидається через %@ (%@)";
+"menubar.pace_ahead" = "на %@ швидше за темп";
+"menubar.pace_under" = "на %@ повільніше за темп";
 "menubar.click_status" = "Натисніть, щоб відкрити status.claude.com";
 
 /* ==================== */

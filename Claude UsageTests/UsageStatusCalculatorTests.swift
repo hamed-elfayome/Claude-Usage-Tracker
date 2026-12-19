@@ -375,4 +375,23 @@ final class UsageStatusCalculatorTests: XCTestCase {
             calendar: calendar
         ) ?? .nan
     }
+
+    // MARK: - Pace offset (#306)
+
+    func testPaceOffsetIsTimeAheadOrBehindEvenPace() {
+        // 60% used, 40% of a 5-hour window gone: 20% of 5h = 1h ahead.
+        XCTAssertEqual(UsageStatusCalculator.paceOffset(usedPercentage: 60, elapsedFraction: 0.4, period: 5 * 3600), 3600, accuracy: 1)
+        // 10% used, half the window gone: 2h of 5h to spare.
+        XCTAssertEqual(UsageStatusCalculator.paceOffset(usedPercentage: 10, elapsedFraction: 0.5, period: 5 * 3600), -7200, accuracy: 1)
+    }
+
+    func testPaceOffsetCountsOnlyWeekdaysWhenWeekendsAreExcluded() {
+        let week: TimeInterval = 7 * 24 * 3600
+        // 20% ahead of a weekday-only week = 20% of 5 days = 1 day.
+        XCTAssertEqual(UsageStatusCalculator.paceOffset(usedPercentage: 50, elapsedFraction: 0.3, period: week, excludeWeekends: true), 24 * 3600, accuracy: 1)
+    }
+
+    func testPaceOffsetClampsUsageAbove100() {
+        XCTAssertEqual(UsageStatusCalculator.paceOffset(usedPercentage: 150, elapsedFraction: 0.5, period: 100), 50, accuracy: 0.001)
+    }
 }

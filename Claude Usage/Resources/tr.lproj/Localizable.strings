@@ -83,6 +83,8 @@
 "menubar.resets_time" = "%@ sıfırlanır";
 "menubar.resets_in" = "%@ sonra sıfırlanır";
 "menubar.resets_both" = "%@ sonra sıfırlanır (%@)";
+"menubar.pace_ahead" = "tempodan %@ önde";
+"menubar.pace_under" = "tempodan %@ geride";
 "menubar.click_status" = "status.claude.com adresini açmak için tıklayın";
 
 /* ==================== */

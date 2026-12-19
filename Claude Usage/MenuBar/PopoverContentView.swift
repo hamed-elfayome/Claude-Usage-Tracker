@@ -1317,9 +1317,9 @@ struct UsageRow: View {
             }
             .frame(height: 4)
 
-            // Reset time
+            // Reset time, then how far from even pace (#306)
             if let reset = resetTime {
-                Text(resetTimeText(for: reset))
+                Text(resetTimeText(for: reset) + (paceOffsetText.map { " · " + $0 } ?? ""))
                     .font(.system(size: 9))
                     .foregroundColor(.secondary)
             }
@@ -1341,6 +1341,19 @@ struct UsageRow: View {
         case .both:
             return "menubar.resets_both".localized(with: reset.timeRemainingString(), reset.resetTimeString())
         }
+    }
+
+    /// "1h 20m ahead of pace" / "40m under pace", shown with the pace marker. Hidden
+    /// within a minute of even pace.
+    private var paceOffsetText: String? {
+        guard showPaceMarker, let elapsed = rawElapsedFraction, let period = periodDuration else { return nil }
+        let offset = UsageStatusCalculator.paceOffset(
+            usedPercentage: usedPercentage, elapsedFraction: elapsed,
+            period: period, excludeWeekends: excludeWeekends
+        )
+        guard abs(offset) >= 60 else { return nil }
+        let amount = Date(timeIntervalSinceNow: abs(offset)).timeRemainingString()
+        return (offset > 0 ? "menubar.pace_ahead" : "menubar.pace_under").localized(with: amount)
     }
 }
 

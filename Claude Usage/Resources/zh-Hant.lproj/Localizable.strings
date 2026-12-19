@@ -84,6 +84,8 @@
 "menubar.resets_time" = "重置時間 %@";
 "menubar.resets_in" = "%@ 後重置";
 "menubar.resets_both" = "%@ 後重置 (%@)";
+"menubar.pace_ahead" = "比進度快 %@";
+"menubar.pace_under" = "比進度慢 %@";
 "menubar.click_status" = "點選開啟 status.claude.com";
 
 /* ==================== */
