@@ -14,7 +14,7 @@ Each profile keeps its own icon style, refresh interval, auto-start setting and 
 
 **Manage Profiles → Show Multiple Profiles** puts every selected profile in the menu bar at once. Click a profile's icon to open its numbers. With it off, only the active profile is shown.
 
-In this mode you choose one compact style for all profiles (rings, bar, percentage or dot), and each profile refreshes on its own credentials.
+In this mode you choose one compact style for all profiles (rings, bar, percentage or dot), and each profile refreshes on its own credentials. Turn off **Show Session Usage** to show only each profile's weekly value; **Show Week Usage** adds the weekly value next to the session one.
 
 ## Profile icon
 

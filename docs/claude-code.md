@@ -22,6 +22,7 @@ You need Claude Code installed and a claude.ai sign-in on the active profile (**
 | Directory | `my-project` |
 | Git branch | `⎇ main` |
 | Model | `Opus` |
+| Reasoning effort (after the model) | `Opus · high` |
 | Profile | `Work` |
 | Context window | `Ctx: 48%` or `96K` |
 | Session usage | `Usage: 25%` |
@@ -33,7 +34,7 @@ You need Claude Code installed and a claude.ai sign-in on the active profile (**
 | Extra usage | `9.49 USD` |
 | Prompt cache | `⚡ 94% ✗ tools` |
 
-Labels such as `Ctx:` and `Usage:` can be hidden, and the reset time can use the 24-hour clock.
+Labels such as `Ctx:` and `Usage:` can be hidden, and the reset time can use the 24-hour clock. The reasoning effort is the live level of the current session (what `/effort` set), shown only for models that support it.
 
 ```
 my-project │ ⎇ feature/new-ui │ Opus │ Work │ Ctx: 48% │ Usage: 47% ▓▓▓▓┃░░░░░ → Reset: 4:15 PM
