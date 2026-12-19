@@ -1290,3 +1290,22 @@
 "section.app_all_profiles" = "UYGULAMA · TÜM PROFİLLER";
 "section.provider_all_profiles" = "%@ · TÜM PROFİLLER";
 "settings.scope.active" = "Etkin";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrok haftalık kotası";
+"setup.choose_provider.grok_hint" = "Grok CLI'dan SuperGrok haftalık kotası";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Oturum açılmış Grok CLI'dan haftalık abonelik kotası";
+"grok.login_detected" = "CLI oturum dosyası algılandı";
+"grok.login_needed" = "Oturum açmak için aşağıdaki grok login komutunu Terminal'de çalıştırın, ardından bağlantıyı test edin. Uygulama CLI token'ını okumaz veya saklamaz.";
+"grok.cli_missing" = "Grok Build'i kurun, ardından bu profilin Grok ana dizininde oturum açmak için bu komutu Terminal'de çalıştırın.";
+"grok.unavailable" = "Haftalık kota kullanılamıyor. Varsa son okuma değişmeden kalır.";
+"grok.ambiguous" = "Bu profil, başka hiçbir Grok profilinin kullanmadığı geçerli bir Grok ana dizinine ihtiyaç duyar.";
+"grok.home_label" = "Grok ana dizini";
+"grok.home_hint" = "Varsayılanı kullanmak için boş bırakın veya / ya da ~/ ile başlayan bir yol girin. Her Grok profilinin kendi dizini olmalıdır. Kurulumdan sonra değiştirilemez.";
+"grok.home_fixed" = "Farklı bir Grok ana dizinini izlemek için yeni bir profil oluşturun.";
+"grok.home_invalid" = "Geçerli bir mutlak yol veya ~/ ile başlayan bir yol girin.";
+"grok.home_taken" = "Bu dizini başka bir Grok profili zaten kullanıyor. Farklı bir dizin seçin.";
+"grok.create_failed" = "Profil oluşturulamadı. Grok ana dizininin geçerli olduğunu ve başka bir profil tarafından kullanılmadığını kontrol edin.";
+"grok.test_success" = "Bağlandı — %@, %%%d kaldı";

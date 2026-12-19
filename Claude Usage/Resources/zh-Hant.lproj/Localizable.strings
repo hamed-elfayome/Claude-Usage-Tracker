@@ -1127,7 +1127,7 @@
 "section.codex_account_title" = "Codex 帳戶";
 "section.codex_account_desc" = "連接你的 OpenAI Codex 帳戶";
 "profiles.provider_label" = "供應商";
-"profiles.provider_hint" = "此描述檔追蹤的服務,建立後無法更改。";
+"profiles.provider_hint" = "此設定檔追蹤的服務,建立後無法更改。";
 "usage.window.session" = "工作階段";
 "usage.window.weekly" = "每週";
 "popover.credits_unlimited" = "無限額度";
@@ -1144,7 +1144,7 @@
 "codex.cli_detection_subtitle" = "憑證從 ~/.codex/auth.json 讀取";
 "codex.cli_detected" = "已偵測到 Codex CLI";
 "codex.last_refresh" = "權杖已重新整理 %@";
-"codex.live_read_note" = "憑證會從 auth.json 即時讀取——使用 Codex CLI 登入或登出,此描述檔會自動跟隨。";
+"codex.live_read_note" = "憑證會從 auth.json 即時讀取——使用 Codex CLI 登入或登出,此設定檔會自動跟隨。";
 "codex.cli_not_detected" = "未偵測到 Codex CLI";
 "codex.cli_not_detected_hint" = "安裝 Codex CLI 並執行 `codex` 登入,或在下方貼上憑證。";
 "codex.rescan" = "重新掃描";
@@ -1186,7 +1186,7 @@
 "antigravity.cli_found" = "已找到 agy CLI";
 "antigravity.cli_not_found" = "找不到 agy CLI";
 "antigravity.cli_not_found_hint" = "安裝 Antigravity CLI 並執行一次 `agy` 以使用 Google 登入。";
-"antigravity.one_account_note" = "agy 只有一個 Google 登入，因此每個 Antigravity 描述檔都會顯示同一個帳戶。使用 `agy` 登入或登出，所有描述檔都會跟著更新。";
+"antigravity.one_account_note" = "agy 只有一個 Google 登入，因此每個 Antigravity 設定檔都會顯示同一個帳戶。使用 `agy` 登入或登出，所有設定檔都會跟著更新。";
 "antigravity.rescan" = "重新掃描";
 "antigravity.test_connection" = "測試連線";
 "antigravity.test_success" = "連線正常";
@@ -1284,3 +1284,22 @@
 "section.app_all_profiles" = "App · 所有設定檔";
 "section.provider_all_profiles" = "%@ · 所有設定檔";
 "settings.scope.active" = "使用中";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrok 每週配額";
+"setup.choose_provider.grok_hint" = "來自 Grok CLI 的 SuperGrok 每週配額";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "來自已登入 Grok CLI 的每週訂閱配額";
+"grok.login_detected" = "已偵測到 CLI 登入檔案";
+"grok.login_needed" = "若要登入，請在終端機中執行下方的 grok login 指令，然後測試連線。App 不會讀取或儲存 CLI 權杖。";
+"grok.cli_missing" = "請安裝 Grok Build，然後在終端機中執行此指令，以登入此設定檔的 Grok 主目錄。";
+"grok.unavailable" = "無法取得每週配額。若有上次讀數，將保持不變。";
+"grok.ambiguous" = "此設定檔需要一個有效且未被其他 Grok 設定檔使用的 Grok 主目錄。";
+"grok.home_label" = "Grok 主目錄";
+"grok.home_hint" = "留空以使用預設值，或輸入以 / 或 ~/ 開頭的路徑。每個 Grok 設定檔都需要自己的目錄。設定後無法更改。";
+"grok.home_fixed" = "若要追蹤其他 Grok 主目錄，請建立新的設定檔。";
+"grok.home_invalid" = "請輸入有效的絕對路徑，或以 ~/ 開頭的路徑。";
+"grok.home_taken" = "其他 Grok 設定檔已在使用此目錄。請選擇其他目錄。";
+"grok.create_failed" = "無法建立設定檔。請確認 Grok 主目錄有效，且未被其他設定檔使用。";
+"grok.test_success" = "已連接 — %@，剩餘 %d%%";

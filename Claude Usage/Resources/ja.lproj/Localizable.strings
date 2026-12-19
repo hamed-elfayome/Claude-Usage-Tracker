@@ -1298,3 +1298,22 @@
 "section.app_all_profiles" = "アプリ · すべてのプロファイル";
 "section.provider_all_profiles" = "%@ · すべてのプロファイル";
 "settings.scope.active" = "使用中";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrokの週間クォータ";
+"setup.choose_provider.grok_hint" = "Grok CLIから取得するSuperGrokの週間クォータ";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "サインイン済みのGrok CLIから取得するサブスクリプションの週間クォータ";
+"grok.login_detected" = "CLIのログインファイルを検出しました";
+"grok.login_needed" = "サインインするには、下の grok login コマンドをターミナルで実行してから接続をテストしてください。アプリはCLIのトークンを読み取ったり保存したりしません。";
+"grok.cli_missing" = "Grok Buildをインストールしてから、ターミナルでこのコマンドを実行し、このプロファイルのGrokホームディレクトリにサインインしてください。";
+"grok.unavailable" = "週間クォータを取得できません。前回の値がある場合は変更されません。";
+"grok.ambiguous" = "このプロファイルには、他のGrokプロファイルが使用していない有効なGrokホームディレクトリが必要です。";
+"grok.home_label" = "Grokホームディレクトリ";
+"grok.home_hint" = "空欄にするとデフォルトを使用します。または / か ~/ で始まるパスを入力してください。Grokプロファイルごとに専用のディレクトリが必要です。設定後は変更できません。";
+"grok.home_fixed" = "別のGrokホームディレクトリを追跡するには、新しいプロファイルを作成してください。";
+"grok.home_invalid" = "有効な絶対パス、または ~/ で始まるパスを入力してください。";
+"grok.home_taken" = "このディレクトリは別のGrokプロファイルで使用されています。別のディレクトリを選択してください。";
+"grok.create_failed" = "プロファイルを作成できませんでした。Grokホームディレクトリが有効で、他のプロファイルで使用されていないことを確認してください。";
+"grok.test_success" = "接続済み — %@、残り%d%%";

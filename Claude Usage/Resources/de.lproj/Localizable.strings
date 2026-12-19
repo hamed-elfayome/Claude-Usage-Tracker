@@ -1298,3 +1298,22 @@
 "section.app_all_profiles" = "ANWENDUNG · ALLE PROFILE";
 "section.provider_all_profiles" = "%@ · ALLE PROFILE";
 "settings.scope.active" = "Aktiv";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrok-Wochenkontingent";
+"setup.choose_provider.grok_hint" = "SuperGrok-Wochenkontingent aus der Grok-CLI";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Wöchentliches Abo-Kontingent aus der angemeldeten Grok-CLI";
+"grok.login_detected" = "CLI-Anmeldedatei erkannt";
+"grok.login_needed" = "Führe zum Anmelden den Befehl grok login unten im Terminal aus und teste dann die Verbindung. Die App liest oder speichert das CLI-Token nicht.";
+"grok.cli_missing" = "Installiere Grok Build und führe dann diesen Befehl im Terminal aus, um dich im Grok-Home-Verzeichnis dieses Profils anzumelden.";
+"grok.unavailable" = "Das Wochenkontingent ist nicht verfügbar. Der letzte Messwert bleibt, falls vorhanden, unverändert.";
+"grok.ambiguous" = "Dieses Profil benötigt ein gültiges Grok-Home-Verzeichnis, das kein anderes Grok-Profil verwendet.";
+"grok.home_label" = "Grok-Home-Verzeichnis";
+"grok.home_hint" = "Leer lassen, um den Standard zu verwenden, oder einen Pfad eingeben, der mit / oder ~/ beginnt. Jedes Grok-Profil braucht ein eigenes Verzeichnis. Nach der Einrichtung kann es nicht mehr geändert werden.";
+"grok.home_fixed" = "Um ein anderes Grok-Home-Verzeichnis zu verfolgen, erstelle ein neues Profil.";
+"grok.home_invalid" = "Gib einen gültigen absoluten Pfad oder einen Pfad ein, der mit ~/ beginnt.";
+"grok.home_taken" = "Ein anderes Grok-Profil verwendet dieses Verzeichnis bereits. Wähle ein anderes.";
+"grok.create_failed" = "Das Profil konnte nicht erstellt werden. Prüfe, ob das Grok-Home-Verzeichnis gültig ist und von keinem anderen Profil verwendet wird.";
+"grok.test_success" = "Verbunden — %@, %d%% verbleibend";

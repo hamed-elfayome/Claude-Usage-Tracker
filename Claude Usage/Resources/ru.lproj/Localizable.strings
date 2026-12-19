@@ -1279,3 +1279,39 @@
 "settings.tree.add_provider" = "Добавить провайдера";
 "settings.tree.provider_help" = "Вид в строке меню для этого провайдера";
 "settings.tree.set_active" = "Сделать активным";
+
+/* Working Hours & Limiting Quota */
+"working_time.title" = "Рабочее время";
+"working_time.description" = "Рассчитывать темп и прогноз исчерпания по вашим рабочим дням и часам.";
+"working_time.days" = "Рабочие дни";
+"working_time.start" = "Начало";
+"working_time.end" = "Конец";
+"working_time.end_of_day" = "Конец дня";
+"appearance.exclude_weekends_superseded" = "Когда рабочее время включено, оно заменяет исключение выходных.";
+"metric.limiting_name" = "Ограничивающая квота";
+"metric.limiting_description" = "Показывать квоту, которая скорее всего ограничит вашу работу, включая прогноз исчерпания.";
+"popover.limiting.exhausted" = "Квота исчерпана";
+"popover.limiting.predicted" = "Прогноз исчерпания";
+"popover.limiting.no_forecast" = "Исчерпание до сброса не прогнозируется";
+"popover.limiting.reset_unavailable" = "Время сброса недоступно; прогноза исчерпания нет";
+"popover.limiting.pacing_unavailable" = "Данные о темпе недоступны; прогноза исчерпания нет";
+"popover.limiting.reset_pending" = "Ожидание обновлённых данных о сбросе";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "Недельная квота SuperGrok";
+"setup.choose_provider.grok_hint" = "Недельная квота SuperGrok из Grok CLI";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Недельная квота подписки из Grok CLI, в котором выполнен вход";
+"grok.login_detected" = "Файл входа CLI найден";
+"grok.login_needed" = "Чтобы войти, выполните команду grok login ниже в терминале, затем проверьте подключение. Приложение не читает и не хранит токен CLI.";
+"grok.cli_missing" = "Установите Grok Build, затем выполните эту команду в терминале, чтобы войти в домашний каталог Grok этого профиля.";
+"grok.unavailable" = "Недельная квота недоступна. Последнее значение, если оно есть, не изменяется.";
+"grok.ambiguous" = "Этому профилю нужен действительный домашний каталог Grok, который не используется другими профилями Grok.";
+"grok.home_label" = "Домашний каталог Grok";
+"grok.home_hint" = "Оставьте пустым, чтобы использовать каталог по умолчанию, или введите путь, начинающийся с / или ~/. Каждому профилю Grok нужен свой каталог. После настройки его нельзя изменить.";
+"grok.home_fixed" = "Чтобы отслеживать другой домашний каталог Grok, создайте новый профиль.";
+"grok.home_invalid" = "Введите действительный абсолютный путь или путь, начинающийся с ~/.";
+"grok.home_taken" = "Этот каталог уже используется другим профилем Grok. Выберите другой.";
+"grok.create_failed" = "Не удалось создать профиль. Убедитесь, что домашний каталог Grok действителен и не используется другим профилем.";
+"grok.test_success" = "Подключено — %@, осталось %d%%";

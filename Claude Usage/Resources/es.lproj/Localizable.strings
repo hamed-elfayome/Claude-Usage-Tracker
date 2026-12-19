@@ -1279,3 +1279,22 @@
 "section.app_all_profiles" = "APLICACIÓN · TODOS LOS PERFILES";
 "section.provider_all_profiles" = "%@ · TODOS LOS PERFILES";
 "settings.scope.active" = "Activo";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "Cuota semanal de SuperGrok";
+"setup.choose_provider.grok_hint" = "Cuota semanal de SuperGrok desde la CLI de Grok";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Cuota semanal de la suscripción desde la CLI de Grok con sesión iniciada";
+"grok.login_detected" = "Archivo de inicio de sesión de la CLI detectado";
+"grok.login_needed" = "Para iniciar sesión, ejecuta el comando grok login de abajo en Terminal y luego prueba la conexión. La app no lee ni guarda el token de la CLI.";
+"grok.cli_missing" = "Instala Grok Build y luego ejecuta este comando en Terminal para iniciar sesión en el directorio home de Grok de este perfil.";
+"grok.unavailable" = "La cuota semanal no está disponible. La última lectura, si existe, no cambia.";
+"grok.ambiguous" = "Este perfil necesita un directorio home de Grok válido que no use ningún otro perfil de Grok.";
+"grok.home_label" = "Directorio home de Grok";
+"grok.home_hint" = "Déjalo en blanco para usar el predeterminado o introduce una ruta que empiece por / o ~/. Cada perfil de Grok necesita su propio directorio. No se puede cambiar después de la configuración.";
+"grok.home_fixed" = "Para seguir otro directorio home de Grok, crea un perfil nuevo.";
+"grok.home_invalid" = "Introduce una ruta absoluta válida o una ruta que empiece por ~/.";
+"grok.home_taken" = "Otro perfil de Grok ya usa este directorio. Elige otro.";
+"grok.create_failed" = "No se pudo crear el perfil. Comprueba que el directorio home de Grok sea válido y que no lo use otro perfil.";
+"grok.test_success" = "Conectado — %@, %d%% restante";

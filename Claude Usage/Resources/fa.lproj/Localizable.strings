@@ -1296,3 +1296,22 @@
 "section.app_all_profiles" = "برنامه · همه نمایه‌ها";
 "section.provider_all_profiles" = "%@ · همه نمایه‌ها";
 "settings.scope.active" = "فعال";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "سهمیهٔ هفتگی SuperGrok";
+"setup.choose_provider.grok_hint" = "سهمیهٔ هفتگی SuperGrok از Grok CLI";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "سهمیهٔ هفتگی اشتراک از Grok CLI واردشده";
+"grok.login_detected" = "فایل ورود CLI شناسایی شد";
+"grok.login_needed" = "برای ورود، دستور grok login زیر را در ترمینال اجرا کنید و سپس اتصال را آزمایش کنید. برنامه توکن CLI را نمی‌خواند و ذخیره نمی‌کند.";
+"grok.cli_missing" = "Grok Build را نصب کنید، سپس این دستور را در ترمینال اجرا کنید تا در پوشهٔ خانگی Grok این نمایه وارد شوید.";
+"grok.unavailable" = "سهمیهٔ هفتگی در دسترس نیست. آخرین مقدار خوانده‌شده، در صورت وجود، تغییری نمی‌کند.";
+"grok.ambiguous" = "این نمایه به یک پوشهٔ خانگی Grok معتبر نیاز دارد که هیچ نمایهٔ Grok دیگری از آن استفاده نکند.";
+"grok.home_label" = "پوشهٔ خانگی Grok";
+"grok.home_hint" = "برای استفاده از پیش‌فرض خالی بگذارید، یا مسیری وارد کنید که با \U2068/\U2069 یا \U2068~/\U2069 شروع شود. هر نمایهٔ Grok به پوشهٔ جداگانهٔ خود نیاز دارد. پس از راه‌اندازی نمی‌توانید آن را تغییر دهید.";
+"grok.home_fixed" = "برای پیگیری یک پوشهٔ خانگی Grok دیگر، نمایهٔ جدیدی بسازید.";
+"grok.home_invalid" = "یک مسیر مطلق معتبر یا مسیری که با \U2068~/\U2069 شروع می‌شود وارد کنید.";
+"grok.home_taken" = "نمایهٔ Grok دیگری از این پوشه استفاده می‌کند. پوشهٔ دیگری انتخاب کنید.";
+"grok.create_failed" = "نمایه ایجاد نشد. بررسی کنید که پوشهٔ خانگی Grok معتبر باشد و نمایهٔ دیگری از آن استفاده نکند.";
+"grok.test_success" = "متصل — %@، %d%% باقی‌مانده";

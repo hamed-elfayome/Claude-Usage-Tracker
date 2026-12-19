@@ -1296,3 +1296,22 @@
 "section.app_all_profiles" = "ỨNG DỤNG · MỌI HỒ SƠ";
 "section.provider_all_profiles" = "%@ · MỌI HỒ SƠ";
 "settings.scope.active" = "Đang dùng";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "Hạn mức hàng tuần của SuperGrok";
+"setup.choose_provider.grok_hint" = "Hạn mức hàng tuần của SuperGrok từ Grok CLI";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Hạn mức gói đăng ký hàng tuần từ Grok CLI đã đăng nhập";
+"grok.login_detected" = "Đã phát hiện tệp đăng nhập CLI";
+"grok.login_needed" = "Để đăng nhập, hãy chạy lệnh grok login bên dưới trong Terminal, sau đó kiểm tra kết nối. Ứng dụng không đọc hoặc lưu token CLI.";
+"grok.cli_missing" = "Cài Grok Build, sau đó chạy lệnh này trong Terminal để đăng nhập vào thư mục home Grok của hồ sơ này.";
+"grok.unavailable" = "Hạn mức hàng tuần không khả dụng. Số liệu gần nhất, nếu có, được giữ nguyên.";
+"grok.ambiguous" = "Hồ sơ này cần một thư mục home Grok hợp lệ mà không hồ sơ Grok nào khác sử dụng.";
+"grok.home_label" = "Thư mục home Grok";
+"grok.home_hint" = "Để trống để dùng mặc định, hoặc nhập đường dẫn bắt đầu bằng / hoặc ~/. Mỗi hồ sơ Grok cần một thư mục riêng. Bạn không thể thay đổi sau khi thiết lập.";
+"grok.home_fixed" = "Để theo dõi một thư mục home Grok khác, hãy tạo hồ sơ mới.";
+"grok.home_invalid" = "Nhập đường dẫn tuyệt đối hợp lệ hoặc đường dẫn bắt đầu bằng ~/.";
+"grok.home_taken" = "Một hồ sơ Grok khác đã dùng thư mục này. Hãy chọn thư mục khác.";
+"grok.create_failed" = "Không thể tạo hồ sơ. Hãy kiểm tra rằng thư mục home Grok hợp lệ và không được hồ sơ khác sử dụng.";
+"grok.test_success" = "Đã kết nối — %@, còn lại %d%%";

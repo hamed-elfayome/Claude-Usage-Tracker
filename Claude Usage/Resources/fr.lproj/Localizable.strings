@@ -1276,3 +1276,22 @@
 "section.app_all_profiles" = "APPLICATION · TOUS LES PROFILS";
 "section.provider_all_profiles" = "%@ · TOUS LES PROFILS";
 "settings.scope.active" = "Actif";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "Quota hebdomadaire SuperGrok";
+"setup.choose_provider.grok_hint" = "Quota hebdomadaire SuperGrok via la CLI Grok";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Quota hebdomadaire de l'abonnement via la CLI Grok connectée";
+"grok.login_detected" = "Fichier de connexion de la CLI détecté";
+"grok.login_needed" = "Pour vous connecter, exécutez la commande grok login ci-dessous dans le Terminal, puis testez la connexion. L'app ne lit ni ne stocke le jeton de la CLI.";
+"grok.cli_missing" = "Installez Grok Build, puis exécutez cette commande dans le Terminal pour vous connecter au répertoire personnel Grok de ce profil.";
+"grok.unavailable" = "Le quota hebdomadaire est indisponible. La dernière mesure, le cas échéant, reste inchangée.";
+"grok.ambiguous" = "Ce profil nécessite un répertoire personnel Grok valide qu'aucun autre profil Grok n'utilise.";
+"grok.home_label" = "Répertoire personnel Grok";
+"grok.home_hint" = "Laissez vide pour utiliser la valeur par défaut, ou saisissez un chemin commençant par / ou ~/. Chaque profil Grok nécessite son propre répertoire. Il ne peut plus être modifié après la configuration.";
+"grok.home_fixed" = "Pour suivre un autre répertoire personnel Grok, créez un nouveau profil.";
+"grok.home_invalid" = "Saisissez un chemin absolu valide ou un chemin commençant par ~/.";
+"grok.home_taken" = "Un autre profil Grok utilise déjà ce répertoire. Choisissez-en un autre.";
+"grok.create_failed" = "Le profil n'a pas pu être créé. Vérifiez que le répertoire personnel Grok est valide et qu'aucun autre profil ne l'utilise.";
+"grok.test_success" = "Connecté — %@, %d%% restant";

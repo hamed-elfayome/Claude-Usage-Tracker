@@ -1284,3 +1284,22 @@
 "section.app_all_profiles" = "应用 · 所有配置文件";
 "section.provider_all_profiles" = "%@ · 所有配置文件";
 "settings.scope.active" = "使用中";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrok 每周配额";
+"setup.choose_provider.grok_hint" = "来自 Grok CLI 的 SuperGrok 每周配额";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "来自已登录 Grok CLI 的每周订阅配额";
+"grok.login_detected" = "已检测到 CLI 登录文件";
+"grok.login_needed" = "要登录，请在终端中运行下方的 grok login 命令，然后测试连接。应用不会读取或存储 CLI 令牌。";
+"grok.cli_missing" = "请安装 Grok Build，然后在终端中运行此命令，以登录此配置文件的 Grok 主目录。";
+"grok.unavailable" = "无法获取每周配额。如有上次读数，将保持不变。";
+"grok.ambiguous" = "此配置文件需要一个有效且未被其他 Grok 配置文件使用的 Grok 主目录。";
+"grok.home_label" = "Grok 主目录";
+"grok.home_hint" = "留空以使用默认值，或输入以 / 或 ~/ 开头的路径。每个 Grok 配置文件都需要自己的目录。设置后无法更改。";
+"grok.home_fixed" = "要追踪其他 Grok 主目录，请创建新的配置文件。";
+"grok.home_invalid" = "请输入有效的绝对路径，或以 ~/ 开头的路径。";
+"grok.home_taken" = "其他 Grok 配置文件已在使用此目录。请选择其他目录。";
+"grok.create_failed" = "无法创建配置文件。请确认 Grok 主目录有效，且未被其他配置文件使用。";
+"grok.test_success" = "已连接 — %@，剩余 %d%%";
