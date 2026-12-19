@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Russian localization** (PR #369): Russian (Русский) is now available as the 16th interface language, in the app and the desktop widgets — thanks @paderinandrey
 - **Profile icons** (#379, PR #381): each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: its initial letter (the default, as before), the provider logo, or one of 14 symbols. Click the icon in Manage Profiles to change it. The Claude and OpenAI marks now ship in the app instead of SF Symbol stand-ins — thanks @polosok-net
 - **Monthly spend limit** (PR #372): on plans whose only limit is the organization's monthly spend limit, the popover and the menu bar show month-to-date spend against that limit instead of an empty weekly reading — thanks @omrilotan
+- **Hide model rows in the popover** (#247): Settings → Popover → Model limits can hide the Sonnet, Design and Fable rows.
+- **Distance from pace** (#306): with the pace marker on, each popover row says how far ahead of or under even pace you are, e.g. "1h 20m ahead of pace".
+- **Number inside the ring** (#184): the Icon with Bar style can show the percentage inside the circle.
 - **Reasoning effort in the statusline** (#376): an optional addition to the model segment shows the session's live effort level, e.g. `Opus 5.5 · high`. Off by default.
 - **Show weekly only in Multi-Profile Display** (#373): a new Show Session Usage switch; off, every profile shows its weekly value alone.
 
@@ -21,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Reset times** (#391, PR #392): claude.ai now sends reset times without fractional seconds, which the app could not read, so the session reset always showed "now + 5h" and the weekly reset a made-up Monday — thanks @fratrik
 - **Settings crash on macOS 13 and 14** (#388): opening Settings crashed on systems older than macOS 15.
+- **Unknown reset times are no longer invented** (#391): when claude.ai reports no reset (or one the app can't read), the popover and menu bar show none instead of "now + 5h" or "next Monday", fake session resets are no longer logged in History, and the statusline takes the reset from Claude Code.
+- **Battery style shows the percentage and the time together** (#195), e.g. "45% 2H", instead of the time replacing the percentage.
+- **Possible crash on quit**: the menu bar icon renderer is kept for the app's lifetime.
 - **Memory growth on signed builds** (#366, PR #371): every refresh re-read unchanged keychain secrets, and each read left a small memory region behind (about 900 MB after six days) — thanks @thetoaster
 - **Leaked pipes** (#393, PR #394): the `security` and `zsh` calls never closed their pipes, which piled up to thousands after a few days — thanks @HipHoff. The new Antigravity and Muse runners close theirs too.
 - **Crash when switching profile from the popover on macOS 26** (PR #386) — thanks @ChristianWolfJohannsen
