@@ -1330,7 +1330,7 @@
 "gemini.login_subtitle" = "Програма використовує обліковий запис Google, з яким ви увійшли в Gemini CLI";
 "gemini.login_hint" = "Виконайте цю команду в Терміналі, виберіть «Login with Google», потім натисніть «Сканувати знову».";
 "gemini.install_hint" = "Встановіть Gemini CLI, виконайте gemini, виберіть «Login with Google», потім натисніть «Сканувати знову».";
-"gemini.accounts_note" = "Працює з Gemini Code Assist Standard і Enterprise, а також з обліковими записами Google Workspace. З червня 2026 року Google більше не обслуговує особисті облікові записи, AI Pro та Ultra через Gemini CLI; для них додайте профіль Google Antigravity — він також показує квоту моделей Gemini.";
+"gemini.accounts_note" = "Працює з Gemini Code Assist Standard і Enterprise та з обліковими записами Google Workspace. Якщо Google повідомляє, що ваш обліковий запис не обслуговується через Gemini CLI (так буває з особистими обліковими записами, AI Pro та Ultra), додайте натомість профіль Google Antigravity: він також показує квоту моделей Gemini.";
 "gemini.privacy_note" = "Програма зчитує квоту так само, як /stats у CLI: два запити лише для читання до Google, без промптів і без токенів. Файл входу CLI ніколи не змінюється, а оновлений токен зберігається лише в пам'яті.";
 "gemini.rescan" = "Сканувати знову";
 "gemini.use_gemini" = "Відстежувати Gemini";

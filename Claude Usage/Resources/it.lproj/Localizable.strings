@@ -1334,7 +1334,7 @@
 "gemini.login_subtitle" = "L'app usa l'account Google con cui hai effettuato l'accesso alla Gemini CLI";
 "gemini.login_hint" = "Esegui questo comando nel Terminale e scegli \"Login with Google\", poi fai clic su Riscansiona.";
 "gemini.install_hint" = "Installa la Gemini CLI, esegui gemini e scegli \"Login with Google\", poi fai clic su Riscansiona.";
-"gemini.accounts_note" = "Funziona con Gemini Code Assist Standard ed Enterprise e con gli account Google Workspace. Da giugno 2026 Google non supporta più gli account personali, AI Pro e Ultra tramite la Gemini CLI; per questi, aggiungi un profilo Google Antigravity, che riporta anche la quota dei modelli Gemini.";
+"gemini.accounts_note" = "Funziona con Gemini Code Assist Standard ed Enterprise e con gli account Google Workspace. Se Google segnala che il tuo account non è servito tramite la Gemini CLI, come può accadere per gli account personali, AI Pro e Ultra, aggiungi invece un profilo Google Antigravity: riporta anche la quota dei modelli Gemini.";
 "gemini.privacy_note" = "L'app legge la quota come fa /stats della CLI: due richieste di sola lettura a Google, nessun prompt e nessun token. Il file di accesso della CLI non viene mai modificato e un token aggiornato viene conservato solo in memoria.";
 "gemini.rescan" = "Riscansiona";
 "gemini.use_gemini" = "Monitora Gemini";

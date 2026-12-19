@@ -1343,7 +1343,7 @@
 "gemini.login_subtitle" = "앱은 Gemini CLI에 로그인한 Google 계정을 사용합니다";
 "gemini.login_hint" = "터미널에서 이 명령을 실행하고 \"Login with Google\"을 선택한 다음 다시 검색을 클릭하세요.";
 "gemini.install_hint" = "Gemini CLI를 설치하고 gemini를 실행해 \"Login with Google\"을 선택한 다음 다시 검색을 클릭하세요.";
-"gemini.accounts_note" = "Gemini Code Assist Standard 및 Enterprise와 Google Workspace 계정에서 작동합니다. 2026년 6월부터 Google은 Gemini CLI를 통해 개인, AI Pro 및 Ultra 계정을 더 이상 지원하지 않습니다. 이러한 계정은 Gemini 모델 할당량도 보고하는 Google Antigravity 프로필을 추가하세요.";
+"gemini.accounts_note" = "Gemini Code Assist Standard 및 Enterprise와 Google Workspace 계정에서 작동합니다. Google이 계정이 Gemini CLI를 통해 제공되지 않는다고 알리면(개인, AI Pro, Ultra 계정에서 그럴 수 있음) 대신 Google Antigravity 프로필을 추가하세요. Gemini 모델 할당량도 표시합니다.";
 "gemini.privacy_note" = "앱은 CLI의 /stats와 같은 방식으로 할당량을 읽습니다. Google에 읽기 전용 요청을 두 번 보낼 뿐이며 프롬프트와 토큰은 사용하지 않습니다. CLI의 로그인 파일은 절대 변경되지 않으며, 갱신된 토큰은 메모리에만 보관됩니다.";
 "gemini.rescan" = "다시 검색";
 "gemini.use_gemini" = "Gemini 추적";

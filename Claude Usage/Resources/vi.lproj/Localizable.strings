@@ -1332,7 +1332,7 @@
 "gemini.login_subtitle" = "Ứng dụng dùng tài khoản Google mà bạn đã đăng nhập vào Gemini CLI";
 "gemini.login_hint" = "Chạy lệnh này trong Terminal và chọn \"Login with Google\", sau đó nhấn Quét lại.";
 "gemini.install_hint" = "Cài Gemini CLI, chạy gemini và chọn \"Login with Google\", sau đó nhấn Quét lại.";
-"gemini.accounts_note" = "Hoạt động với Gemini Code Assist Standard và Enterprise cùng các tài khoản Google Workspace. Từ tháng 6 năm 2026, Google không còn phục vụ tài khoản cá nhân, AI Pro và Ultra qua Gemini CLI; với các tài khoản này, hãy thêm hồ sơ Google Antigravity, hồ sơ này cũng báo cáo hạn mức mô hình Gemini.";
+"gemini.accounts_note" = "Hoạt động với Gemini Code Assist Standard và Enterprise và với tài khoản Google Workspace. Nếu Google báo rằng tài khoản của bạn không được phục vụ qua Gemini CLI (có thể xảy ra với tài khoản cá nhân, AI Pro và Ultra), hãy thêm hồ sơ Google Antigravity thay thế: hồ sơ này cũng báo hạn mức của các mô hình Gemini.";
 "gemini.privacy_note" = "Ứng dụng đọc hạn mức giống cách /stats của CLI: hai yêu cầu chỉ đọc tới Google, không có prompt và không dùng token. Tệp đăng nhập của CLI không bao giờ bị thay đổi, và token được làm mới chỉ được giữ trong bộ nhớ.";
 "gemini.rescan" = "Quét lại";
 "gemini.use_gemini" = "Theo dõi Gemini";

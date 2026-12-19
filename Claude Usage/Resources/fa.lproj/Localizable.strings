@@ -1332,7 +1332,7 @@
 "gemini.login_subtitle" = "برنامه از حساب Google‌ای استفاده می‌کند که با آن وارد Gemini CLI شده‌اید";
 "gemini.login_hint" = "این دستور را در ترمینال اجرا کنید و گزینهٔ «Login with Google» را انتخاب کنید، سپس روی «پویش مجدد» کلیک کنید.";
 "gemini.install_hint" = "Gemini CLI را نصب کنید، دستور gemini را اجرا کنید و گزینهٔ «Login with Google» را انتخاب کنید، سپس روی «پویش مجدد» کلیک کنید.";
-"gemini.accounts_note" = "با Gemini Code Assist Standard و Enterprise و با حساب‌های Google Workspace کار می‌کند. از ژوئن ۲۰۲۶، Google دیگر حساب‌های شخصی، AI Pro و Ultra را از طریق Gemini CLI پشتیبانی نمی‌کند؛ برای این حساب‌ها یک نمایهٔ Google Antigravity اضافه کنید که سهمیهٔ مدل‌های Gemini را نیز گزارش می‌دهد.";
+"gemini.accounts_note" = "با Gemini Code Assist Standard و Enterprise و حساب‌های Google Workspace کار می‌کند. اگر Google اعلام کند که حساب شما از طریق Gemini CLI پشتیبانی نمی‌شود (که ممکن است برای حساب‌های شخصی، AI Pro و Ultra چنین باشد)، به‌جای آن یک نمایهٔ Google Antigravity اضافه کنید: سهمیهٔ مدل‌های Gemini را هم گزارش می‌دهد.";
 "gemini.privacy_note" = "برنامه سهمیه را به همان روشی می‌خواند که دستور /stats در CLI: دو درخواست فقط‌خواندنی به Google، بدون prompt و بدون توکن. فایل ورود CLI هرگز تغییر نمی‌کند و توکنِ تازه‌شده فقط در حافظه نگه داشته می‌شود.";
 "gemini.rescan" = "پویش مجدد";
 "gemini.use_gemini" = "پیگیری Gemini";

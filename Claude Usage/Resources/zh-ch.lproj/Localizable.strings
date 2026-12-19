@@ -1320,7 +1320,7 @@
 "gemini.login_subtitle" = "应用使用你登录 Gemini CLI 时所用的 Google 账户";
 "gemini.login_hint" = "在终端中运行此命令并选择“Login with Google”，然后点击“重新扫描”。";
 "gemini.install_hint" = "安装 Gemini CLI，运行 gemini 并选择“Login with Google”，然后点击“重新扫描”。";
-"gemini.accounts_note" = "适用于 Gemini Code Assist Standard 和 Enterprise，以及 Google Workspace 账户。自 2026 年 6 月起，Google 不再通过 Gemini CLI 为个人、AI Pro 和 Ultra 账户提供服务；这类账户请添加 Google Antigravity 配置文件，它同样会报告 Gemini 模型配额。";
+"gemini.accounts_note" = "适用于 Gemini Code Assist Standard 和 Enterprise，以及 Google Workspace 账号。如果 Google 报告你的账号无法通过 Gemini CLI 使用（个人、AI Pro 和 Ultra 账号可能如此），请改为添加 Google Antigravity 配置文件：它同样会报告 Gemini 模型的配额。";
 "gemini.privacy_note" = "应用读取配额的方式与 CLI 的 /stats 相同：向 Google 发出两个只读请求，不含提示词，也不消耗令牌。CLI 的登录文件绝不会被修改，刷新后的令牌只保存在内存中。";
 "gemini.rescan" = "重新扫描";
 "gemini.use_gemini" = "追踪 Gemini";

@@ -1326,7 +1326,7 @@
 "gemini.login_subtitle" = "Uygulama, Gemini CLI'da oturum açtığınız Google hesabını kullanır";
 "gemini.login_hint" = "Bunu Terminal'de çalıştırıp \"Login with Google\" seçeneğini seçin, ardından Yeniden Tara'ya tıklayın.";
 "gemini.install_hint" = "Gemini CLI'ı kurun, gemini komutunu çalıştırıp \"Login with Google\" seçeneğini seçin, ardından Yeniden Tara'ya tıklayın.";
-"gemini.accounts_note" = "Gemini Code Assist Standard ve Enterprise ile Google Workspace hesaplarıyla çalışır. Haziran 2026'dan bu yana Google, kişisel, AI Pro ve Ultra hesaplara Gemini CLI üzerinden hizmet vermiyor; bu hesaplar için Gemini model kotasını da bildiren bir Google Antigravity profili ekleyin.";
+"gemini.accounts_note" = "Gemini Code Assist Standard ve Enterprise ile Google Workspace hesaplarıyla çalışır. Google, hesabınızın Gemini CLI üzerinden hizmet almadığını bildirirse (kişisel, AI Pro ve Ultra hesaplarda bu durum olabilir), bunun yerine bir Google Antigravity profili ekleyin: Gemini modellerinin kotasını da gösterir.";
 "gemini.privacy_note" = "Uygulama kotayı CLI'ın /stats komutuyla aynı şekilde okur: Google'a iki salt okunur istek; istem yok, token yok. CLI'ın oturum dosyası asla değiştirilmez ve yenilenen token yalnızca bellekte tutulur.";
 "gemini.rescan" = "Yeniden Tara";
 "gemini.use_gemini" = "Gemini'yi İzle";

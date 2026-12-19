@@ -1334,7 +1334,7 @@
 "gemini.login_subtitle" = "アプリは、Gemini CLIにサインインしたGoogleアカウントを使用します";
 "gemini.login_hint" = "ターミナルでこれを実行して「Login with Google」を選択し、「再スキャン」をクリックしてください。";
 "gemini.install_hint" = "Gemini CLIをインストールし、geminiを実行して「Login with Google」を選択してから、「再スキャン」をクリックしてください。";
-"gemini.accounts_note" = "Gemini Code Assist StandardおよびEnterprise、Google Workspaceアカウントで動作します。2026年6月以降、GoogleはGemini CLI経由で個人、AI Pro、Ultraアカウントにサービスを提供していません。これらのアカウントでは、Geminiモデルのクォータも表示するGoogle Antigravityプロファイルを追加してください。";
+"gemini.accounts_note" = "Gemini Code Assist Standard／Enterprise および Google Workspace アカウントで使用できます。お使いのアカウントが Gemini CLI で提供されていないと Google が報告した場合（個人、AI Pro、Ultra アカウントで起こり得ます）は、代わりに Google Antigravity プロファイルを追加してください。Gemini モデルのクォータも表示されます。";
 "gemini.privacy_note" = "アプリはCLIの/statsと同じ方法でクォータを読み取ります：Googleへの読み取り専用リクエスト2回のみで、プロンプトもトークンも使用しません。CLIのサインインファイルは変更されず、更新されたトークンはメモリ内にのみ保持されます。";
 "gemini.rescan" = "再スキャン";
 "gemini.use_gemini" = "Geminiを追跡";

@@ -1334,7 +1334,7 @@
 "gemini.login_subtitle" = "Die App verwendet das Google-Konto, mit dem du dich bei der Gemini CLI angemeldet hast";
 "gemini.login_hint" = "Führe dies im Terminal aus, wähle \"Login with Google\" und klicke dann auf \"Erneut suchen\".";
 "gemini.install_hint" = "Installiere die Gemini CLI, führe gemini aus, wähle \"Login with Google\" und klicke dann auf \"Erneut suchen\".";
-"gemini.accounts_note" = "Funktioniert mit Gemini Code Assist Standard und Enterprise sowie mit Google-Workspace-Konten. Seit Juni 2026 bedient Google private Konten sowie AI-Pro- und Ultra-Konten nicht mehr über die Gemini CLI; füge für diese ein Google-Antigravity-Profil hinzu, das ebenfalls das Kontingent der Gemini-Modelle meldet.";
+"gemini.accounts_note" = "Funktioniert mit Gemini Code Assist Standard und Enterprise sowie mit Google-Workspace-Konten. Meldet Google, dass dein Konto nicht über die Gemini CLI bedient wird – was bei privaten, AI-Pro- und Ultra-Konten der Fall sein kann –, füge stattdessen ein Google-Antigravity-Profil hinzu: Es meldet ebenfalls das Kontingent der Gemini-Modelle.";
 "gemini.privacy_note" = "Die App liest das Kontingent so wie /stats der CLI: zwei schreibgeschützte Anfragen an Google, kein Prompt und keine Tokens. Die Anmeldedatei der CLI wird nie verändert, und ein erneuerter Token wird nur im Arbeitsspeicher gehalten.";
 "gemini.rescan" = "Erneut suchen";
 "gemini.use_gemini" = "Gemini verfolgen";
