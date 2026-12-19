@@ -4,6 +4,21 @@ import XCTest
 @MainActor
 final class MenuBarIconConfigTests: XCTestCase {
 
+    // MARK: - Show Session in Multi-Profile Display (#373)
+
+    func testShowSessionIsOnByDefaultAndSurvivesEncodeDecode() throws {
+        XCTAssertTrue(MultiProfileDisplayConfig.default.showSession)
+        var config = MultiProfileDisplayConfig.default
+        config.showSession = false
+        let decoded = try JSONDecoder().decode(MultiProfileDisplayConfig.self, from: JSONEncoder().encode(config))
+        XCTAssertFalse(decoded.showSession)
+    }
+
+    func testDecodesMultiProfileSettingsSavedBeforeShowSessionExisted() throws {
+        let legacy = try removingKey("showSession", from: JSONEncoder().encode(MultiProfileDisplayConfig.default))
+        XCTAssertTrue(try JSONDecoder().decode(MultiProfileDisplayConfig.self, from: legacy).showSession)
+    }
+
     // MARK: - Exclude Weekends from Weekly Pace
 
     func testExcludeWeekendsIsOffByDefault() {

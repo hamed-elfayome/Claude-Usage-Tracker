@@ -587,6 +587,8 @@
 "multiprofile.style_bars" = "バー";
 "multiprofile.style_dots" = "ドット";
 "multiprofile.style_percent" = "パーセント";
+"multiprofile.show_session" = "セッション使用量を表示";
+"multiprofile.show_session_description" = "5時間セッションを表示（オフにすると週間使用量のみ表示）";
 "multiprofile.show_week" = "週間使用量を表示";
 "multiprofile.show_week_description" = "セッションに加えて週間使用量を表示";
 "multiprofile.show_label" = "プロファイル名を表示";

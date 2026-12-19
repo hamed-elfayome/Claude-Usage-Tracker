@@ -160,6 +160,8 @@
 "multiprofile.style_bars" = "막대";
 "multiprofile.style_dots" = "점";
 "multiprofile.style_percent" = "퍼센트";
+"multiprofile.show_session" = "세션 사용량 표시";
+"multiprofile.show_session_description" = "5시간 세션 표시(끄면 주간 사용량만 표시)";
 "multiprofile.show_week" = "주간 사용량 표시";
 "multiprofile.show_week_description" = "세션 외에 주간 사용량 표시";
 "multiprofile.show_label" = "프로필 이름 표시";

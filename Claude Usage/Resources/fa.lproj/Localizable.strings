@@ -554,6 +554,8 @@
 "multiprofile.style_bars" = "نوارها";
 "multiprofile.style_dots" = "نقطه‌ها";
 "multiprofile.style_percent" = "درصد";
+"multiprofile.show_session" = "نمایش مصرف نشست";
+"multiprofile.show_session_description" = "نمایش نشست ۵ ساعته؛ برای نمایش فقط مصرف هفتگی خاموش کنید";
 "multiprofile.show_week" = "نمایش مصرف هفته";
 "multiprofile.show_week_description" = "نمایش مصرف هفتگی علاوه بر نشست";
 "multiprofile.show_label" = "نمایش برچسب نمایه";

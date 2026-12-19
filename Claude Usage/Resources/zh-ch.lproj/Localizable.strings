@@ -566,6 +566,8 @@
 "multiprofile.style_bars" = "条形";
 "multiprofile.style_dots" = "圆点";
 "multiprofile.style_percent" = "百分比";
+"multiprofile.show_session" = "显示会话使用量";
+"multiprofile.show_session_description" = "显示 5 小时会话；关闭后只显示每周使用量";
 "multiprofile.show_week" = "显示每周使用量";
 "multiprofile.show_week_description" = "除了会话使用量外，还显示每周使用量";
 "multiprofile.show_label" = "显示配置文件标签";

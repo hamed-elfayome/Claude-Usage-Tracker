@@ -565,6 +565,8 @@
 "multiprofile.style_bars" = "Çubuklar";
 "multiprofile.style_dots" = "Noktalar";
 "multiprofile.style_percent" = "Yüzde";
+"multiprofile.show_session" = "Oturum Kullanımını Göster";
+"multiprofile.show_session_description" = "5 saatlik oturumu göster; yalnızca haftalık kullanımı göstermek için kapatın";
 "multiprofile.show_week" = "Haftalık Kullanımı Göster";
 "multiprofile.show_week_description" = "Oturuma ek olarak haftalık kullanımı da göster";
 "multiprofile.show_label" = "Profil Etiketini Göster";

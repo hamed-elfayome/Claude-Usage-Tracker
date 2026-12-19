@@ -134,6 +134,21 @@ struct ManageProfilesView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
 
+                            // Show Session Toggle (#373)
+                            SettingToggle(
+                                title: "multiprofile.show_session".localized,
+                                description: "multiprofile.show_session_description".localized,
+                                isOn: Binding(
+                                    get: { profileManager.multiProfileConfig.showSession },
+                                    set: { showSession in
+                                        var config = profileManager.multiProfileConfig
+                                        config.showSession = showSession
+                                        profileManager.updateMultiProfileConfig(config)
+                                        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
+                                    }
+                                )
+                            )
+
                             // Show Week Toggle
                             SettingToggle(
                                 title: "multiprofile.show_week".localized,
@@ -148,6 +163,7 @@ struct ManageProfilesView: View {
                                     }
                                 )
                             )
+                            .disabled(!profileManager.multiProfileConfig.showSession)
 
                             // Show Profile Label Toggle
                             SettingToggle(

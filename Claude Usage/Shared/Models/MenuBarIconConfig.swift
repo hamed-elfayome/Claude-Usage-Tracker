@@ -304,6 +304,7 @@ enum MultiProfileIconStyle: String, Codable, CaseIterable {
 /// Configuration for multi-profile display mode
 struct MultiProfileDisplayConfig: Codable, Equatable {
     var iconStyle: MultiProfileIconStyle
+    var showSession: Bool     // If false, show weekly only, in the primary slot (#373)
     var showWeek: Bool        // If false, only show session
     var showProfileLabel: Bool // Show profile name below icon
     var useSystemColor: Bool  // If true, use system accent color instead of status colors
@@ -316,6 +317,7 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
 
     init(
         iconStyle: MultiProfileIconStyle = .concentric,
+        showSession: Bool = true,
         showWeek: Bool = true,
         showProfileLabel: Bool = true,
         useSystemColor: Bool = false,
@@ -327,6 +329,7 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
         showActiveProfileIndicator: Bool = false
     ) {
         self.iconStyle = iconStyle
+        self.showSession = showSession
         self.showWeek = showWeek
         self.showProfileLabel = showProfileLabel
         self.useSystemColor = useSystemColor
@@ -342,6 +345,7 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
 
     enum CodingKeys: String, CodingKey {
         case iconStyle
+        case showSession
         case showWeek
         case showProfileLabel
         case useSystemColor
@@ -357,6 +361,7 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
         iconStyle = try container.decode(MultiProfileIconStyle.self, forKey: .iconStyle)
+        showSession = try container.decodeIfPresent(Bool.self, forKey: .showSession) ?? true
         showWeek = try container.decode(Bool.self, forKey: .showWeek)
         showProfileLabel = try container.decode(Bool.self, forKey: .showProfileLabel)
         // New properties - provide default values if missing (backwards compatibility)

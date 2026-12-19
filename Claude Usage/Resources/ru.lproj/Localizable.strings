@@ -546,6 +546,8 @@
 "multiprofile.style_bars" = "Полосы";
 "multiprofile.style_dots" = "Точки";
 "multiprofile.style_percent" = "Проценты";
+"multiprofile.show_session" = "Показывать использование сеанса";
+"multiprofile.show_session_description" = "Показывать 5-часовой сеанс; выключите, чтобы показывать только неделю";
 "multiprofile.show_week" = "Показывать использование за неделю";
 "multiprofile.show_week_description" = "Показывать неделю в дополнение к сеансу";
 "multiprofile.show_label" = "Показывать имя профиля";

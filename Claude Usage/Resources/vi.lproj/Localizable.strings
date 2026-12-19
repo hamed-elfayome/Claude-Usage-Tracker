@@ -565,6 +565,8 @@
 "multiprofile.style_bars" = "Thanh";
 "multiprofile.style_dots" = "Chấm";
 "multiprofile.style_percent" = "Phần trăm";
+"multiprofile.show_session" = "Hiện mức dùng phiên";
+"multiprofile.show_session_description" = "Hiển thị phiên 5 giờ; tắt để chỉ hiện mức dùng hàng tuần";
 "multiprofile.show_week" = "Hiện mức dùng tuần";
 "multiprofile.show_week_description" = "Hiển thị mức dùng hàng tuần cùng với phiên";
 "multiprofile.show_label" = "Hiện nhãn hồ sơ";

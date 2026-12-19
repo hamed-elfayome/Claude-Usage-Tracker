@@ -568,6 +568,8 @@
 "multiprofile.style_bars" = "Barras";
 "multiprofile.style_dots" = "Puntos";
 "multiprofile.style_percent" = "Porcentaje";
+"multiprofile.show_session" = "Mostrar Uso de Sesión";
+"multiprofile.show_session_description" = "Mostrar la sesión de 5 horas; desactívalo para ver solo el uso semanal";
 "multiprofile.show_week" = "Mostrar Uso Semanal";
 "multiprofile.show_week_description" = "Mostrar uso semanal además de la sesión";
 "multiprofile.show_label" = "Mostrar Nombre del Perfil";

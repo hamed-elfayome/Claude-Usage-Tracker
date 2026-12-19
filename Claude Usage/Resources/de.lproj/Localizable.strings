@@ -587,6 +587,8 @@
 "multiprofile.style_bars" = "Balken";
 "multiprofile.style_dots" = "Punkte";
 "multiprofile.style_percent" = "Prozent";
+"multiprofile.show_session" = "Sitzungsnutzung anzeigen";
+"multiprofile.show_session_description" = "5-Stunden-Sitzung anzeigen; ausschalten, um nur die Wochennutzung anzuzeigen";
 "multiprofile.show_week" = "Wochennutzung anzeigen";
 "multiprofile.show_week_description" = "Wöchentliche Nutzung zusätzlich zur Sitzung anzeigen";
 "multiprofile.show_label" = "Profilname anzeigen";

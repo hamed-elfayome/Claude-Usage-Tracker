@@ -372,7 +372,8 @@ final class StatusBarUIManager {
             // weekly isn't drawn twice. The session* values below then hold weekly.
             // Plans whose only limit is the organization's monthly spend limit
             // draw month-to-date spend against that limit in that slot.
-            let hasSessionLimit = usage.hasSessionLimit
+            // Hiding the session (#373) draws the profile the same way: weekly alone.
+            let hasSessionLimit = usage.hasSessionLimit && config.showSession
             let showWeek = config.showWeek && hasSessionLimit
             let monthlySpendPercentage = usage.reportedMonthlySpendPercentage(targetCents: profile.monthlySpendLimitCents)
             let monthWindow = monthlySpendPercentage != nil ? ClaudeUsage.currentMonthWindow() : nil

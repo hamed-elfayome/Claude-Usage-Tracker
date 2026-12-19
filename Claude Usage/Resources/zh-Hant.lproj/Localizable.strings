@@ -566,6 +566,8 @@
 "multiprofile.style_bars" = "長條形";
 "multiprofile.style_dots" = "圓點";
 "multiprofile.style_percent" = "百分比";
+"multiprofile.show_session" = "顯示 Session 使用量";
+"multiprofile.show_session_description" = "顯示 5 小時 Session；關閉後只顯示每週使用量";
 "multiprofile.show_week" = "顯示每週使用量";
 "multiprofile.show_week_description" = "除了 Session 使用量外，還顯示每週使用量";
 "multiprofile.show_label" = "顯示設定檔標籤";
