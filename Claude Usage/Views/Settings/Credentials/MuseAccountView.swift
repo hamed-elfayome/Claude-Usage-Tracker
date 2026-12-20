@@ -31,7 +31,7 @@ struct MuseAccountView: View {
                     subtitle: "muse.subtitle".localized
                 )
 
-                if let profile = profileManager.activeProfile {
+                if let profile = profileManager.settingsProfile {
                     statusCard(for: profile)
                     detectionCard
                 }
