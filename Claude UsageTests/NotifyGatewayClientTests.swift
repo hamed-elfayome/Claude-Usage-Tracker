@@ -187,6 +187,20 @@ final class NotifyGatewayClientTests: XCTestCase {
         XCTAssertEqual(token, "a b+c/d")
     }
 
+    /// A start or a create asks for a tile or widget of the app's own with
+    /// `new=1` in the URL, the only form the gateway documents.
+    func testAStartOrCreateCarriesNewInTheQuery() {
+        let items = NotifyGatewayClient.writeQuery(token: "secret", createsNew: true)
+        XCTAssertEqual(items.first { $0.name == "token" }?.value, "secret")
+        XCTAssertEqual(items.first { $0.name == "new" }?.value, "1")
+    }
+
+    /// `new` on an update would leave the device with a second tile.
+    func testAnUpdateNeverCarriesNew() {
+        let items = NotifyGatewayClient.writeQuery(token: "secret", createsNew: false)
+        XCTAssertEqual(items.map(\.name), ["token"])
+    }
+
     func testAHostWithATrailingSlashDoesNotDoubleTheSeparator() throws {
         let url = try NotifyGatewayClient.endpoint(
             host: URL(string: "https://example.com/")!,

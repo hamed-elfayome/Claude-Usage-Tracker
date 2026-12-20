@@ -1435,6 +1435,8 @@
 "notify.window.spend" = "Spend";
 "notify.window.extra_usage" = "Extra usage";
 "notify.window.credits" = "Credits";
+"notify.window.daily" = "1d";
+"notify.window.monthly_spend" = "Monthly spend";
 
 /* Sentences written onto the tile and the widget */
 "notify.summary.balance_left" = "%@ left";

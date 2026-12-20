@@ -279,16 +279,14 @@ struct NotifySettingsView: View {
         }
     }
 
-    /// The windows the active profile is currently reporting, as picker rows.
+    /// The windows the shown profiles are currently reporting, as picker rows.
     ///
-    /// Built from the same function the driver publishes through, so a window
-    /// that can be chosen here is a window that will actually reach the phone.
+    /// Built from the same profiles and the same function the driver publishes
+    /// through, so a window that can be chosen here is a window that will
+    /// actually reach the phone. `profileManager` is observed, so the rows
+    /// follow a refresh or a change of shown providers while the pane is open.
     private var availableWindows: [GaugeWindow] {
-        guard let profile = profileManager.activeProfile,
-              let usage = profile.claudeUsage else {
-            return []
-        }
-        return NotifyUsageReadings.readings(from: usage, provider: profile.provider)
+        NotifyUsageReadings.readings(for: NotifyPublishDriver.publishedProfiles())
             .map { reading in
                 GaugeWindow(
                     id: "\(reading.providerId)|\(reading.quota.key)",

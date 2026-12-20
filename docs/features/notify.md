@@ -39,15 +39,19 @@ The Home Screen widget is also the newest surface on Notify!'s side, and that sh
 
 ### Which usage reaches the phone
 
-**The active profile's, and only the active profile's.** The phone shows what the menu bar shows. Merging every profile into one tile would need the six metric slots to cover several accounts, and a phone that disagreed with the Mac is worse than one that shows less. Switching profile on the Mac moves the phone with it, because the driver watches `ProfileManager.activeProfile`.
+**What the menu bar shows, one profile per provider.** Each provider has an active profile of its own. In single mode the menu bar shows the primary provider's, in multi mode one item per shown provider, and the phone follows exactly that list (`ProfileManager.getSelectedProfiles()`). Every profile on the Mac would need the six metric slots to cover accounts the menu bar is not watching, and a phone that disagreed with the Mac is worse than one that shows less. Switching a provider's profile, the primary provider, the shown providers or the display mode moves the phone with it, and so does a refresh of any shown provider: the driver watches `ProfileManager.profiles`, where every refresh lands, along with the state that decides the list.
+
+One per provider, because a reading is named by its provider: the tile's labels read `Claude 5h`, and the gauge selection is stored as provider plus window. With **Show every selected profile** on, two accounts of one provider can sit side by side in the menu bar; the phone then shows the provider's active profile (or the first one shown, when the active one is not), rather than two identical `Claude 5h` labels and a gauge choice that could mean either. `NotifyUsageReadings.publishedProfiles` makes that choice and is tested on its own.
 
 `NotifyUsageReadings` is the seam. `ClaudeUsage` is a wide struct of named windows, some of which a given provider never fills in; `NotifyQuotaReading` is a flat list of windows that are actually reporting something. Only windows the provider genuinely reports are included: a per-model weekly window a provider never fills in would otherwise sort as a healthy 100% and take one of the tile's six slots away from a number that matters.
 
 | Window | Key | Included when |
 |---|---|---|
-| 5h session | `session` | always; an expired window reads as full rather than as its stale percentage |
-| 7d weekly | `weekly` | always |
-| Opus / Sonnet / Design / Fable 7d | `opus_weekly`, … | the provider reports per-model breakdowns **and** some of it has been used |
+| 5h session | `session` | the plan has a session window (not Grok, not the free plan); an expired window reads as full rather than as its stale percentage, judged only by a reset the provider actually reported |
+| 7d weekly | `weekly` | the plan has a weekly window |
+| The provider's own quotas, e.g. `Gemini 2.5 Pro 1d`, `Claude & GPT 7d` | `quota.<provider's id>` | the provider reports a quota list (Gemini, Antigravity). These replace the two rows above, as they do in the popover |
+| Monthly spend | `monthly_spend` | the plan's only limit is a monthly spend limit, measured against the profile's own target when it has one, as the menu bar does |
+| Opus / Sonnet / Design / Fable 7d | `opus_weekly`, ... | the provider reports per-model breakdowns **and** some of it has been used |
 | Spend | `cost` | a cost limit exists to divide by |
 | Extra usage | `overage` | an overage balance is reported |
 | Credits | `credits` | the provider reports credits and the plan is not unlimited |
@@ -61,7 +65,7 @@ Four rules shape what all of that actually says, and all four live in `NotifyPay
 
 Money-based windows have no percentage to draw. Their value is the formatted balance with no unit, and the tile's bar falls through to the worst window that *does* have a percentage, rather than vanishing whenever a credit balance happens to be the headline.
 
-Colors are the menu bar's own, so a window that reads critical in the menu bar reads critical on the Lock Screen. `NotifyQuotaStatus` adds a fourth level the Mac does not have — `depleted` — because on a ring "you have run out" and "you are nearly out" are otherwise a quarter of a degree apart.
+Colors are the menu bar's own, so a window that reads critical in the menu bar reads critical on the Lock Screen. `NotifyQuotaStatus` adds a fourth level the Mac does not have, `depleted`, because on a ring "you have run out" and "you are nearly out" are otherwise a quarter of a degree apart.
 
 ### Publish cadence
 
@@ -72,7 +76,7 @@ Usage moves on every refresh and the reset countdown moves every minute, so "pub
 | Minimum gap, tile | 60 s | The tile is a push, so it can afford to be prompt. |
 | Minimum gap, gauge | 15 min | iOS decides when a widget redraws, roughly every quarter hour. Pushing faster buys nothing. |
 | Minimum gap, Home Screen tile | 15 min | Also a poll, on the same quarter hour and for the same reason. |
-| Keep alive, tile and Home Screen tile | 90 min | Two deadlines, both at **two hours**, both measured from the last write. The gateway ends a progress-only Live Activity that has gone that long without an update; and a Home Screen widget's `staleAt` lands there too, after which the phone dims the tile rather than presenting old numbers as current. Ninety minutes clears both with room to spare. |
+| Keep alive, tile and Home Screen tile | 90 min | A Home Screen widget's `staleAt` lands **two hours** after the last write, after which the phone dims the tile rather than presenting old numbers as current. A Live Activity that stops being updated dims the same way after a while the gateway leaves unstated, so it shares the cadence. Ninety minutes clears the two hours with room to spare. |
 
 The gauge is the one surface with no keep alive. The gateway documents neither a reaper nor a freshness deadline for `/widgets`, so there is nothing a heartbeat there would prevent.
 
@@ -86,13 +90,13 @@ Each failure mode below has a remedy of its own, and each one is a distinct case
 
 | What happened | HTTP | What the app does |
 |---|---|---|
-| The user swiped the tile away | 410 | Forget the stored activity id and start a fresh tile, once. A retry loop here is a retry loop against the gateway. |
+| The user swiped the tile away, or it reached the end of its life | 410 | Forget the stored activity id and start a fresh tile, once. A retry loop here is a retry loop against the gateway. A Live Activity lives at most eight hours (Apple's limit, echoed as `expiresAt`), so on a long day this is also how the tile carries on. |
 | A stored handle is refused | 403 | Forget that one handle, so the next publish creates a replacement for it. The gateway answers a missing token, a wrong token, an unknown id and somebody else's id identically, so a 403 is not evidence the credentials are bad: far more often the user deleted that one tile or widget in the Notify! app. The other surfaces' handles are left alone, because clearing one would abandon something alive and put a duplicate beside it. |
 | Push to start backoff | 429 | Suppress tile writes until the gateway's own wait has passed. Every attempt inside the wait lengthens it. Both widgets keep publishing. |
 | The phone has never opened Notify! | 409 | Report it and stop. No Live Activity can start until the device has a push-to-start credential, which only opening the app once produces. |
 | Apple never answered a start | 502 `unknown` | Keep the activity id the gateway returned and update it on the next tick. Starting again could leave two tiles. |
 | Apple refused a start | 502 `not-delivered` | Wait. No tile exists, so starting again is safe, but every unanswered start counts toward the same ladder as a 429, so the gateway's own `retryAfterSeconds` is honored and 30 minutes assumed when it names none. |
-| Home Screen widgets are not being served | 503 | Pause that one surface for six hours and say so at info level, not as an error. This is the gateway's own kill switch rather than anything wrong here, and nothing on this Mac moves it. The other two surfaces are untouched. |
+| A surface is switched off server side | 503 | Say so at info level, not as an error: each surface has a kill switch of its own, which blocks creates and updates while reads, deletes and ending a tile keep working. The Home Screen tile pauses for six hours; the Live Activity and the Lock Screen widget are offered again on a later tick. The other surfaces are untouched. |
 
 Some failures are not worth discovering over the wire. A Live Activity aimed at a `GRP`, `MC` or `WB` id is refused locally, before a request exists, because the outcome is already known. Either widget aimed at a `GRP` id is refused for a different reason: a group is not a device and owns no widget list to write into. What the user reads in both cases is the id's own reason, which names the kind of device they linked and tells them what to paste instead, rather than a status code that reads as the app failing at something it should have managed.
 
@@ -106,7 +110,7 @@ Every other network call this app makes fetches usage from the provider that own
 - **Where it goes:** `push.getnotifyapp.com`, a third party service, and from there to the user's own phone.
 - **Off by default.** `NotifyConstants.defaultEnabled` is `false`, and the switch stays disabled until a device is linked. A feature that talks to someone else's server cannot ship enabled.
 - **The token is a secret, and it lives in the Keychain or nowhere.** It goes through the same `saveItem`/`loadItem` helpers the per-profile secrets use, so it gets the data-protection keychain on entitled builds and the file-based login keychain on stably-signed ones. It is never logged, and neither is the device id above debug level.
-- **A save is confirmed, not assumed.** `KeychainService.saveNotifyDeviceToken` reads the token back before reporting success, and `saveDeviceToken` and `saveDeviceLink` return that answer. A phantom write would otherwise leave the pane showing a linked device while every publish answered "not linked" — which is exactly what happened before this was checked.
+- **A save is confirmed, not assumed.** `KeychainService.saveNotifyDeviceToken` reads the token back before reporting success, and `saveDeviceToken` and `saveDeviceLink` return that answer. A phantom write would otherwise leave the pane showing a linked device while every publish answered "not linked", which is exactly what happened before this was checked.
 - **There is no fallback store, deliberately.** The README's promise is that every credential in this app is kept in the Keychain and never in cleartext on disk (GHSA-mfxh-xpwm-23c7), and a push token is not the place to make an exception for convenience. So a build that cannot reach a Keychain cannot link, and the pane says so in as many words.
 
 ### The app has to be signed
@@ -180,7 +184,7 @@ No third table, because there is nothing new to put in one. This route's content
 
 `NotifyLimits` enforces every length above at construction, shortening rather than failing, because a window label that happens to be long should shorten, never fail to reach the phone.
 
-Two statuses mean something on `/screenwidgets` that they mean nowhere else, so `publishScreenTile` translates them where that difference is known rather than inside the shared mapping every other route would then have to reason about: a **503** is the server-side kill switch and becomes `surfaceSwitchedOff`, and a **409** here means the device dialect found several screen widgets and cannot say which was meant, so it becomes `invalidPayload` rather than the Live Activity's "open the Notify! app".
+A **503** on any of the three write routes is that surface's server-side kill switch, so `sendWrite` turns it into `surfaceSwitchedOff` for all three rather than leaving it in the shared mapping, which `/link` and the tile's `DELETE` also use. A **409** means something on `/screenwidgets` that it means nowhere else: the device dialect found several screen widgets and cannot say which was meant, so `publishScreenTile` makes it `invalidPayload` rather than the Live Activity's "open the Notify! app".
 
 ### Two dialects, and why only one of them is used
 
@@ -189,7 +193,7 @@ All three write routes take either a **device id** or a **handle**, and the hand
 - Device id, the *upsert* dialect: the first call starts the device's single live tile and later calls update it in place.
 - `LA######` / `WG######` / `SW######`, the *precise* dialect: always that exact tile or widget.
 
-The upsert dialect is the shorter code and it is wrong here. A user who has a Notify! tile running from some other script of their own would find this app had taken it over, silently, with a percentage. So the app always creates its own: the first write carries `"new": true` against the device id, the returned handle is persisted, and every write after that addresses the handle. `new` never appears on an update, where it would leave the device with two tiles. It earns its keep twice over: it is also the gateway's documented override for the sticky-dismissal 410.
+The upsert dialect is the shorter code and it is wrong here. A user who has a Notify! tile running from some other script of their own would find this app had taken it over, silently, with a percentage. So the app always creates its own: the first write adds `new=1` to the device id's URL, the returned handle is persisted, and every write after that addresses the handle. `new` never appears on an update, where it would leave the device with two tiles. It earns its keep twice over: it is also the gateway's documented override for the sticky-dismissal 410. It rides in the query string because that is the only form the gateway documents (`NotifyGatewayClient.writeQuery`).
 
 ### The one call that is rate limited
 
@@ -199,7 +203,7 @@ The upsert dialect is the shorter code and it is wrong here. A user who has a No
 
 ## Architecture
 
-Notify! is a **destination**, not a provider. Nothing in this feature reads usage from anywhere: it reads what the active profile already holds.
+Notify! is a **destination**, not a provider. Nothing in this feature reads usage from anywhere: it reads what the shown profiles already hold.
 
 ```
 Claude Usage/Shared/Notify/

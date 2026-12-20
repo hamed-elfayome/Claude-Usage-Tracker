@@ -2,13 +2,13 @@
 //  NotifyPublishDriver.swift
 //  Claude Usage
 //
-//  Keeps a linked Notify! device in sync with the active profile's usage.
+//  Keeps a linked Notify! device in sync with the usage the menu bar shows.
 //
 
 import Combine
 import Foundation
 
-/// Keeps a linked Notify! device in sync with the active profile's usage.
+/// Keeps a linked Notify! device in sync with the usage the menu bar shows.
 ///
 /// Mirrors `NotchHUDController`: a singleton the app delegate brings up and
 /// down with a setting, holding a Combine subscription on the state it renders
@@ -121,17 +121,32 @@ final class NotifyPublishDriver {
 
         LoggingService.shared.logInfo("Notify!: publishing on")
 
-        // Usage lands on the active profile, and `activeProfile` is republished
-        // every time a refresh saves one, so this fires on exactly the events
-        // that can change what the phone should show. Switching profile fires
-        // it too, which is right: the phone follows the profile the Mac is on.
-        ProfileManager.shared.$activeProfile
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                guard let self else { return }
-                self.schedule(payload: self.currentPayload())
-            }
-            .store(in: &cancellables)
+        // Every provider refreshes its own active profile at its own interval,
+        // and each refresh saves into `profiles`, so that is where new usage
+        // shows up whichever provider it came from. The rest are what decides
+        // which profiles the menu bar shows: switching a provider's profile,
+        // the primary provider, the shown providers and the display mode.
+        //
+        // Debounced because one change often republishes several of these at
+        // once, and because `@Published` fires before the new value is stored:
+        // reading the manager a moment later sees the state the change left.
+        // The gate would drop the duplicates anyway; this just spares it.
+        let manager = ProfileManager.shared
+        Publishers.MergeMany(
+            manager.$profiles.map { _ in () }.eraseToAnyPublisher(),
+            manager.$activeProfile.map { _ in () }.eraseToAnyPublisher(),
+            manager.$activeProfileIds.map { _ in () }.eraseToAnyPublisher(),
+            manager.$primaryProvider.map { _ in () }.eraseToAnyPublisher(),
+            manager.$shownProviders.map { _ in () }.eraseToAnyPublisher(),
+            manager.$showsEveryProfile.map { _ in () }.eraseToAnyPublisher(),
+            manager.$displayMode.map { _ in () }.eraseToAnyPublisher()
+        )
+        .debounce(for: .milliseconds(250), scheduler: DispatchQueue.main)
+        .sink { [weak self] _ in
+            guard let self else { return }
+            self.schedule(payload: self.currentPayload())
+        }
+        .store(in: &cancellables)
 
         // Credentials, the surface switches and the surface handles all live
         // outside the profile, so a save in the pane changes nothing the
@@ -252,23 +267,26 @@ final class NotifyPublishDriver {
 
     // MARK: - Building
 
-    /// Reads the active profile's usage and asks the builder for a payload.
-    ///
-    /// The active profile only, which is the whole multi-profile story: the
-    /// phone shows what the menu bar shows. Merging every profile into one tile
-    /// would need the six metric slots to cover several accounts, and a phone
-    /// that disagreed with the Mac is worse than one that shows less.
-    private func currentPayload(now: Date = Date()) -> NotifyPayload {
-        guard let profile = ProfileManager.shared.activeProfile,
-              let usage = profile.claudeUsage else {
-            return .empty
-        }
-
-        let readings = NotifyUsageReadings.readings(
-            from: usage,
-            provider: profile.provider,
-            now: now
+    /// The profiles whose usage goes to the phone: what the menu bar shows,
+    /// one per provider. See `NotifyUsageReadings.publishedProfiles`.
+    static func publishedProfiles() -> [Profile] {
+        let manager = ProfileManager.shared
+        return NotifyUsageReadings.publishedProfiles(
+            selected: manager.getSelectedProfiles(),
+            activeProfileIds: Set(manager.activeProfileIds.values)
         )
+    }
+
+    /// Reads the shown profiles' usage and asks the builder for a payload.
+    ///
+    /// The phone shows what the menu bar shows: the primary provider's active
+    /// profile in single mode, each shown provider's in multi mode. Every
+    /// profile on the Mac would need the six metric slots to cover accounts the
+    /// menu bar is not watching, and a phone that disagreed with the Mac is
+    /// worse than one that shows less.
+    private func currentPayload(now: Date = Date()) -> NotifyPayload {
+        let readings = NotifyUsageReadings.readings(for: Self.publishedProfiles(), now: now)
+        guard !readings.isEmpty else { return .empty }
 
         return builder.payload(
             readings: readings,
@@ -690,9 +708,9 @@ final class NotifyPublishDriver {
             // this app does moves that switch and asking once a minute forever
             // would fill the log with a fact that has not changed.
             guard surface == .screenTile else {
-                // The 503 belongs to the Home Screen route. Reaching here means
-                // the gateway switched off a surface this code did not expect to
-                // be switchable, so that write is skipped and offered again on a
+                // The Live Activity and the Lock Screen widget have kill
+                // switches of their own, which Notify! throws for a while and
+                // then releases. That write is skipped and offered again on a
                 // later tick, and the Home Screen tile's own pause is left alone.
                 LoggingService.shared.logInfo(
                     "Notify!: the \(surface.label) is switched off at the moment, retrying on a later tick"

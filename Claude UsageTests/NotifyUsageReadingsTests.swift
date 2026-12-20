@@ -29,9 +29,9 @@ final class NotifyUsageReadingsTests: XCTestCase {
         readings.first { $0.quota.key == key }?.quota
     }
 
-    // MARK: - The always-present windows
+    // MARK: - The session and weekly windows
 
-    func testTheSessionAndWeeklyWindowsAreAlwaysReported() {
+    func testTheSessionAndWeeklyWindowsAreReportedWhenThePlanHasThem() {
         let readings = NotifyUsageReadings.readings(from: usage(), provider: .anthropic, now: now)
         XCTAssertTrue(keys(readings).contains(NotifyUsageReadings.QuotaKey.session))
         XCTAssertTrue(keys(readings).contains(NotifyUsageReadings.QuotaKey.weekly))
@@ -74,6 +74,144 @@ final class NotifyUsageReadingsTests: XCTestCase {
         let session = quota(readings, NotifyUsageReadings.QuotaKey.session)
         XCTAssertEqual(session?.percentRemaining, 100)
         XCTAssertNil(session?.resetsAt)
+    }
+
+    /// Grok reports a weekly quota and no session window. A placeholder 5h at
+    /// 100% would read on the phone as a real, untouched limit.
+    func testAPlanWithoutASessionWindowPublishesNone() {
+        let readings = NotifyUsageReadings.readings(
+            from: usage { $0.hasSessionLimit = false },
+            provider: .grok,
+            now: now
+        )
+        XCTAssertFalse(keys(readings).contains(NotifyUsageReadings.QuotaKey.session))
+        XCTAssertTrue(keys(readings).contains(NotifyUsageReadings.QuotaKey.weekly))
+    }
+
+    func testAPlanWithoutAWeeklyWindowPublishesNone() {
+        let readings = NotifyUsageReadings.readings(
+            from: usage { $0.hasWeeklyLimit = false },
+            provider: .anthropic,
+            now: now
+        )
+        XCTAssertFalse(keys(readings).contains(NotifyUsageReadings.QuotaKey.weekly))
+    }
+
+    /// A reset the provider did not report is a placeholder: it can neither
+    /// be counted down to nor say that the window has rolled over.
+    func testAnUnknownResetIsNeitherShownNorTakenAsARollover() {
+        let readings = NotifyUsageReadings.readings(
+            from: usage {
+                $0.sessionPercentage = 40
+                $0.sessionResetTime = now.addingTimeInterval(-60)
+                $0.sessionResetKnown = false
+                $0.weeklyResetKnown = false
+            },
+            provider: .anthropic,
+            now: now
+        )
+        let session = quota(readings, NotifyUsageReadings.QuotaKey.session)
+        XCTAssertEqual(session?.percentRemaining, 60)
+        XCTAssertNil(session?.resetsAt)
+        XCTAssertNil(quota(readings, NotifyUsageReadings.QuotaKey.weekly)?.resetsAt)
+    }
+
+    // MARK: - A provider's own quota list
+
+    /// Gemini and Antigravity report more limits than the session/weekly pair.
+    /// The popover lists those instead of the pair, and so does the phone.
+    func testAProvidersOwnQuotasReplaceTheSessionAndWeeklyPair() {
+        let reset = now.addingTimeInterval(3600)
+        let readings = NotifyUsageReadings.readings(
+            from: usage {
+                $0.hasWeeklyLimit = false
+                $0.quotas = [
+                    UsageQuota(id: "gemini-2.5-pro", titleKey: "Gemini 2.5 Pro", window: .daily, usedPercentage: 25, resetTime: reset),
+                    UsageQuota(id: "gemini-2.5-flash", titleKey: "Gemini 2.5 Flash", window: .daily, usedPercentage: 5, resetTime: nil),
+                ]
+            },
+            provider: .gemini,
+            now: now
+        )
+        XCTAssertEqual(keys(readings), ["quota.gemini-2.5-pro", "quota.gemini-2.5-flash"])
+
+        let pro = quota(readings, "quota.gemini-2.5-pro")
+        XCTAssertEqual(pro?.percentRemaining, 75)
+        XCTAssertEqual(pro?.resetsAt, reset)
+        XCTAssertEqual(pro?.label, "Gemini 2.5 Pro \("notify.window.daily".localized)")
+        XCTAssertNil(quota(readings, "quota.gemini-2.5-flash")?.resetsAt)
+    }
+
+    /// Antigravity reports one model group in two windows, so the window is
+    /// what tells the two labels apart.
+    func testAQuotasLabelNamesItsWindow() {
+        let readings = NotifyUsageReadings.readings(
+            from: usage {
+                $0.quotas = [
+                    UsageQuota(id: "3p-session", titleKey: "Claude & GPT", window: .session, usedPercentage: 10, resetTime: nil),
+                    UsageQuota(id: "3p-weekly", titleKey: "Claude & GPT", window: .weekly, usedPercentage: 10, resetTime: nil),
+                ]
+            },
+            provider: .antigravity,
+            now: now
+        )
+        XCTAssertEqual(
+            readings.map { $0.quota.label },
+            [
+                "Claude & GPT \("notify.window.session".localized)",
+                "Claude & GPT \("notify.window.weekly".localized)",
+            ]
+        )
+    }
+
+    // MARK: - Monthly spend
+
+    /// A plan whose only limit is the organization's monthly spend limit: the
+    /// menu bar shows month-to-date spend against it, and so does the phone.
+    func testASpendOnlyPlanPublishesItsMonthlySpend() {
+        let readings = NotifyUsageReadings.readings(
+            from: usage {
+                $0.hasSessionLimit = false
+                $0.hasWeeklyLimit = false
+                $0.personalSpendUsed = 2_500
+                $0.personalSpendLimit = 10_000
+            },
+            provider: .anthropic,
+            now: now
+        )
+        XCTAssertEqual(keys(readings), [NotifyUsageReadings.QuotaKey.monthlySpend])
+        let spend = quota(readings, NotifyUsageReadings.QuotaKey.monthlySpend)
+        XCTAssertEqual(spend?.percentRemaining, 75)
+        XCTAssertEqual(spend?.resetsAt, ClaudeUsage.currentMonthWindow(now: now)?.resetTime)
+    }
+
+    /// The profile's own target wins over the organization's limit, as it does
+    /// in the menu bar.
+    func testTheProfilesSpendTargetIsWhatMonthlySpendIsMeasuredAgainst() {
+        let readings = NotifyUsageReadings.readings(
+            from: usage {
+                $0.hasSessionLimit = false
+                $0.hasWeeklyLimit = false
+                $0.personalSpendUsed = 2_500
+                $0.personalSpendLimit = 10_000
+            },
+            provider: .anthropic,
+            monthlySpendTargetCents: 5_000,
+            now: now
+        )
+        XCTAssertEqual(quota(readings, NotifyUsageReadings.QuotaKey.monthlySpend)?.percentRemaining, 50)
+    }
+
+    func testAPlanWithASessionWindowPublishesNoMonthlySpend() {
+        let readings = NotifyUsageReadings.readings(
+            from: usage {
+                $0.personalSpendUsed = 2_500
+                $0.personalSpendLimit = 10_000
+            },
+            provider: .anthropic,
+            now: now
+        )
+        XCTAssertFalse(keys(readings).contains(NotifyUsageReadings.QuotaKey.monthlySpend))
     }
 
     // MARK: - Per-model windows
@@ -223,5 +361,72 @@ final class NotifyUsageReadingsTests: XCTestCase {
         XCTAssertEqual(NotifyUsageReadings.QuotaKey.cost, "cost")
         XCTAssertEqual(NotifyUsageReadings.QuotaKey.overage, "overage")
         XCTAssertEqual(NotifyUsageReadings.QuotaKey.credits, "credits")
+        XCTAssertEqual(NotifyUsageReadings.QuotaKey.monthlySpend, "monthly_spend")
+        XCTAssertEqual(NotifyUsageReadings.QuotaKey.quota("3p-weekly"), "quota.3p-weekly")
+    }
+
+    // MARK: - Which profiles
+
+    private func profile(_ name: String, _ provider: Provider, usage: ClaudeUsage? = nil) -> Profile {
+        Profile(name: name, provider: provider, claudeUsage: usage)
+    }
+
+    /// Multi mode: one item per shown provider, each its active profile, in
+    /// the menu bar's order.
+    func testEveryShownProviderIsPublishedInTheMenuBarsOrder() {
+        let codex = profile("Work", .codex)
+        let claude = profile("Personal", .anthropic)
+        let published = NotifyUsageReadings.publishedProfiles(
+            selected: [codex, claude],
+            activeProfileIds: [codex.id, claude.id]
+        )
+        XCTAssertEqual(published.map(\.id), [codex.id, claude.id])
+    }
+
+    /// Two accounts of one provider side by side would put two identical
+    /// "Claude 5h" labels on the tile, so the provider's active one stands
+    /// for it, wherever it sits in the menu bar.
+    func testOneProviderIsPublishedOnceAsItsActiveProfile() {
+        let first = profile("Personal", .anthropic)
+        let active = profile("Work", .anthropic)
+        let codex = profile("Codex", .codex)
+        let published = NotifyUsageReadings.publishedProfiles(
+            selected: [first, codex, active],
+            activeProfileIds: [active.id, codex.id]
+        )
+        XCTAssertEqual(published.map(\.id), [active.id, codex.id])
+    }
+
+    func testWithTheActiveProfileNotShownTheFirstShownOneStandsIn() {
+        let first = profile("Personal", .anthropic)
+        let second = profile("Work", .anthropic)
+        let published = NotifyUsageReadings.publishedProfiles(
+            selected: [first, second],
+            activeProfileIds: [UUID()]
+        )
+        XCTAssertEqual(published.map(\.id), [first.id])
+    }
+
+    func testAProfileWithNoUsageYetContributesNothing() {
+        let readings = NotifyUsageReadings.readings(
+            for: [profile("New", .codex), profile("Personal", .anthropic, usage: usage())],
+            now: now
+        )
+        XCTAssertFalse(readings.isEmpty)
+        XCTAssertTrue(readings.allSatisfy { $0.providerId == "anthropic" })
+    }
+
+    /// Readings from two providers keep their own names, which is what lets
+    /// the builder put the provider back into each label.
+    func testReadingsFromTwoProvidersKeepTheirOwnNames() {
+        let readings = NotifyUsageReadings.readings(
+            for: [
+                profile("Personal", .anthropic, usage: usage()),
+                profile("Grok", .grok, usage: usage { $0.hasSessionLimit = false }),
+            ],
+            now: now
+        )
+        XCTAssertEqual(Set(readings.map(\.providerId)), ["anthropic", "grok"])
+        XCTAssertEqual(readings.filter { $0.providerId == "grok" }.map { $0.quota.key }, [NotifyUsageReadings.QuotaKey.weekly])
     }
 }

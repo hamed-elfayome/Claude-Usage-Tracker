@@ -18,6 +18,8 @@ import Foundation
 /// - `POST /live-activity/{deviceId|activityId}?token=` for the Lock Screen tile
 /// - `POST /widgets/{deviceId|widgetId}?token=` for the gauge widget
 /// - `POST /screenwidgets/{deviceId|screenWidgetId}?token=` for the Home Screen widget
+///
+/// A start or a create addresses the device id and adds `&new=1`; see `writeQuery`.
 /// - `DELETE /live-activity/{activityId}?token=&keepFor=` to end the tile
 /// - `GET /link?id=&token=` to check a pasted device link
 ///
@@ -59,13 +61,16 @@ struct NotifyGatewayClient: NotifyPublishing {
 
     /// Starts the tile when `activityId` is nil, otherwise updates that exact tile.
     ///
-    /// A start addresses the device id and carries `"new": true`. That flag matters twice over.
+    /// A start addresses the device id and carries `new=1` in the query. That flag matters twice over.
     /// It tells the gateway to start a tile of the app's own instead of taking over whichever
     /// tile the user last started from some other script, and it is the documented override for
     /// the sticky dismissal 410, so a tile the user swiped away can be replaced by a fresh one.
     ///
     /// An update addresses the returned `LA…` id and sends content only. No control flag belongs
     /// on an update: `new` there would leave the device with two tiles.
+    ///
+    /// The flag rides in the URL, which is the only form the gateway documents. An earlier build
+    /// sent it as a JSON body field, which the gateway does not describe and need not honor.
     func publishTile(
         _ tile: NotifyTile,
         link: NotifyDeviceLink,
@@ -85,7 +90,7 @@ struct NotifyGatewayClient: NotifyPublishing {
             )
         }
 
-        var body = Self.tileBody(tile)
+        let body = Self.tileBody(tile)
         let target: String
         let route: String
 
@@ -94,7 +99,6 @@ struct NotifyGatewayClient: NotifyPublishing {
             route = "POST \(Self.liveActivityRoute) (update)"
         } else {
             target = link.deviceId
-            body["new"] = true
             route = "POST \(Self.liveActivityRoute) (start)"
             LoggingService.shared.logDebug("Notify!: starting a tile on device \(link.deviceId)")
         }
@@ -102,7 +106,7 @@ struct NotifyGatewayClient: NotifyPublishing {
         let url = try Self.endpoint(
             host: host,
             path: "\(Self.liveActivityRoute)/\(target)",
-            queryItems: [URLQueryItem(name: "token", value: link.token)]
+            queryItems: Self.writeQuery(token: link.token, createsNew: activityId == nil)
         )
 
         var request = URLRequest(url: url)
@@ -110,7 +114,7 @@ struct NotifyGatewayClient: NotifyPublishing {
         request.httpBody = try Self.encode(body)
         Self.applyWriteHeaders(&request, timeout: timeout)
 
-        let data = try await send(request, route: route, accepting: [200])
+        let data = try await sendWrite(request, route: route, accepting: [200])
 
         guard let decoded = try? JSONDecoder().decode(LiveActivityWriteResponse.self, from: data) else {
             LoggingService.shared.logError("Notify!: \(route) answered a body the app could not read")
@@ -132,7 +136,7 @@ struct NotifyGatewayClient: NotifyPublishing {
 
     /// Creates the widget when `widgetId` is nil, otherwise updates that exact widget.
     ///
-    /// A create carries `"new": true` for the same "never hijack" reason as a tile start: the
+    /// A create carries `new=1` for the same "never hijack" reason as a tile start: the
     /// device dialect would otherwise write over the one widget already sitting there.
     ///
     /// A create answers 201, but 200 is accepted too and read the same way, because the gateway
@@ -158,7 +162,7 @@ struct NotifyGatewayClient: NotifyPublishing {
             )
         }
 
-        var body = Self.gaugeBody(gauge)
+        let body = Self.gaugeBody(gauge)
         let target: String
         let route: String
         let accepting: Set<Int>
@@ -169,7 +173,6 @@ struct NotifyGatewayClient: NotifyPublishing {
             accepting = [200]
         } else {
             target = link.deviceId
-            body["new"] = true
             route = "POST \(Self.widgetsRoute) (create)"
             accepting = [200, 201]
             LoggingService.shared.logDebug("Notify!: creating a widget on device \(link.deviceId)")
@@ -178,7 +181,7 @@ struct NotifyGatewayClient: NotifyPublishing {
         let url = try Self.endpoint(
             host: host,
             path: "\(Self.widgetsRoute)/\(target)",
-            queryItems: [URLQueryItem(name: "token", value: link.token)]
+            queryItems: Self.writeQuery(token: link.token, createsNew: widgetId == nil)
         )
 
         var request = URLRequest(url: url)
@@ -186,7 +189,7 @@ struct NotifyGatewayClient: NotifyPublishing {
         request.httpBody = try Self.encode(body)
         Self.applyWriteHeaders(&request, timeout: timeout)
 
-        let data = try await send(request, route: route, accepting: accepting)
+        let data = try await sendWrite(request, route: route, accepting: accepting)
 
         guard let decoded = try? JSONDecoder().decode(WidgetWriteResponse.self, from: data),
               let identifier = decoded.widgetId ?? widgetId else {
@@ -205,7 +208,7 @@ struct NotifyGatewayClient: NotifyPublishing {
     /// and one tile value driving both is the entire point of the feature. A second builder here
     /// could only drift from the first and put two different pictures of one quota on one phone.
     ///
-    /// A create carries `"new": true` for the same "never hijack" reason as the other two
+    /// A create carries `new=1` for the same "never hijack" reason as the other two
     /// surfaces: the device dialect would otherwise write over whichever screen widget is already
     /// there. A create answers 201, and 200 is accepted alongside it exactly as for the gauge,
     /// since the gateway answers 200 when the call it received turned out to be an update.
@@ -225,7 +228,7 @@ struct NotifyGatewayClient: NotifyPublishing {
             )
         }
 
-        var body = Self.tileBody(tile)
+        let body = Self.tileBody(tile)
         let target: String
         let route: String
         let accepting: Set<Int>
@@ -236,7 +239,6 @@ struct NotifyGatewayClient: NotifyPublishing {
             accepting = [200]
         } else {
             target = link.deviceId
-            body["new"] = true
             route = "POST \(Self.screenWidgetsRoute) (create)"
             accepting = [200, 201]
             LoggingService.shared.logDebug("Notify!: creating a Home Screen widget on device \(link.deviceId)")
@@ -245,7 +247,7 @@ struct NotifyGatewayClient: NotifyPublishing {
         let url = try Self.endpoint(
             host: host,
             path: "\(Self.screenWidgetsRoute)/\(target)",
-            queryItems: [URLQueryItem(name: "token", value: link.token)]
+            queryItems: Self.writeQuery(token: link.token, createsNew: screenWidgetId == nil)
         )
 
         var request = URLRequest(url: url)
@@ -258,19 +260,7 @@ struct NotifyGatewayClient: NotifyPublishing {
         // `failure` mapping, which every other route would then have to reason about.
         let data: Data
         do {
-            data = try await send(request, route: route, accepting: accepting, expected: [503])
-        } catch NotifyPublishError.unexpectedStatus(503) {
-            // The server side kill switch for Home Screen widgets. While it is off, creates and
-            // updates are refused and reads and deletes are deliberately left open so an already
-            // placed tile keeps rendering. Nothing is wrong with the app, the credentials or
-            // the content, so this must not reach the user reading like a failure, and the remedy
-            // is to wait for the day the surface is switched on.
-            //
-            // The gateway's own sentence does not survive `unexpectedStatus`, which carries a
-            // status code and nothing else, and that costs nothing: an empty message picks the
-            // error's own "switched off at the moment, the app will try again later" wording,
-            // which is the sentence to put in front of a user however the server phrased it.
-            throw NotifyPublishError.surfaceSwitchedOff("")
+            data = try await sendWrite(request, route: route, accepting: accepting)
         } catch NotifyPublishError.liveActivityUnavailable(let message) {
             // A 409, which the shared mapping reads as a Live Activity problem because that is
             // what it means on the route it was written for. Here it means the device dialect
@@ -383,11 +373,32 @@ struct NotifyGatewayClient: NotifyPublishing {
     /// device token and the device id, and neither belongs in a log the user is asked to attach to
     /// a bug report, so only the route and the status code are logged. The device id appears at
     /// debug level only, which never reaches the log file on disk.
+    /// A content write to any of the three surfaces.
+    ///
+    /// Each surface has a server side kill switch, and a 503 on these routes means it is thrown:
+    /// creates and updates are refused while reads, deletes and ending a tile stay open, so what is
+    /// already on the phone keeps rendering. Nothing is wrong with the app, the credentials or the
+    /// content, and the remedy is to wait, so it is logged as expected and reaches the user as
+    /// "switched off at the moment" rather than as a bare status code. The gateway's own sentence
+    /// does not survive `unexpectedStatus`, which carries only the code, and an empty message picks
+    /// the error's own wording, which is the sentence to show however the server phrased it.
+    private func sendWrite(
+        _ request: URLRequest,
+        route: String,
+        accepting: Set<Int>
+    ) async throws -> Data {
+        do {
+            return try await send(request, route: route, accepting: accepting, expected: [503])
+        } catch NotifyPublishError.unexpectedStatus(503) {
+            throw NotifyPublishError.surfaceSwitchedOff("")
+        }
+    }
+
     /// `expected` names statuses that are a refusal rather than a fault: they
     /// still throw, but they are logged at info, because writing "error" into
     /// the file a user attaches to a bug report for something the app then
     /// tells them is perfectly normal is how a log stops being trusted. The
-    /// Home Screen widget's 503 kill switch is the only one so far.
+    /// surfaces' 503 kill switch is the only one so far.
     private func send(
         _ request: URLRequest,
         route: String,
@@ -435,6 +446,20 @@ struct NotifyGatewayClient: NotifyPublishing {
     }
 
     // MARK: - Request Building
+
+    /// The query of every write: the device token, plus `new=1` on a start or a create.
+    ///
+    /// `new=1` is what makes the gateway create a tile or widget of this app's own rather than
+    /// upsert into whichever one the device already has, and it is the documented way past the
+    /// sticky 410 a swiped away tile leaves on the device address. It never goes on an update,
+    /// which addresses one exact `LA…`, `WG…` or `SW…` handle.
+    static func writeQuery(token: String, createsNew: Bool) -> [URLQueryItem] {
+        var items = [URLQueryItem(name: "token", value: token)]
+        if createsNew {
+            items.append(URLQueryItem(name: "new", value: "1"))
+        }
+        return items
+    }
 
     /// Builds a gateway URL through `URLComponents` rather than string interpolation, because the
     /// per device token is an opaque secret that can contain characters a query string has to

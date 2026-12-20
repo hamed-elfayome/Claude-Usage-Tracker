@@ -87,10 +87,10 @@ struct NotifyPublishDecision: Sendable, Equatable {
 /// - a minimum gap per surface, because iOS redraws a widget roughly every
 ///   fifteen minutes no matter how often the value is pushed, so pushing faster
 ///   buys nothing;
-/// - a keep alive for the tile, because the gateway ends a progress-only Live
-///   Activity that has gone two hours without an update, on the grounds that a
-///   frozen percentage is worse than no tile at all. Republishing every ninety
-///   minutes keeps it alive with room to spare.
+/// - a keep alive for the tile, because a Live Activity that stops being
+///   updated dims on the phone as possibly out of date, and a Home Screen
+///   widget's `staleAt` falls two hours after its last write. Republishing
+///   every ninety minutes keeps both looking current with room to spare.
 ///
 /// Pure and clock free: `now` is a parameter, so every rule is directly testable.
 struct NotifyPublishGate: Sendable {
@@ -104,10 +104,11 @@ struct NotifyPublishGate: Sendable {
     /// The Home Screen tile is a poll like the gauge, on the same quarter hour.
     static let defaultScreenTileInterval: TimeInterval = 15 * 60
 
-    /// Comfortably inside both deadlines it has to beat: the gateway ends a
-    /// progress-only Live Activity after two hours without an update, and a
-    /// screen widget's `staleAt` falls two hours after its last write, past
-    /// which the phone dims the tile and says how long ago it was current.
+    /// Comfortably inside the deadline it has to beat: a screen widget's
+    /// `staleAt` falls two hours after its last write, past which the phone
+    /// dims the tile and says how long ago it was current. A Live Activity that
+    /// stops being updated dims the same way, after a while the gateway leaves
+    /// unstated, so the tile shares the screen widget's cadence.
     static let defaultKeepAliveInterval: TimeInterval = 90 * 60
 
     private let tileInterval: TimeInterval

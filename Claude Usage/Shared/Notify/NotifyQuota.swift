@@ -156,7 +156,7 @@ struct NotifyQuota: Sendable, Equatable {
 
 /// One provider's quota window, paired with the provider's display name.
 ///
-/// The driver reads these off the active profile's usage; the payload builder
+/// The driver reads these off the shown profiles' usage; the payload builder
 /// needs the name for a metric label and must not reach back into the app's
 /// models to find one.
 struct NotifyQuotaReading: Sendable, Equatable {
