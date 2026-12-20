@@ -277,6 +277,68 @@ class KeychainService {
         return true
     }
 
+    // MARK: - Notify! Device Token
+
+    /// The linked Notify! device's per-device secret.
+    ///
+    /// Deliberately on the same `saveItem`/`loadItem` helpers the per-profile
+    /// secrets use, rather than the older `save(_:for:)` API above. That one
+    /// attaches a `kSecAttrAccessControl`, which routes the item to the
+    /// data-protection keychain with no fallback, so on any build without the
+    /// application-identifier entitlement it fails outright — and a token that
+    /// silently fails to save reads to the user as "linked" while every publish
+    /// answers "not linked".
+    private static let notifyService = "com.claudeusagetracker.notify"
+    private static let notifyTokenAccount = "device-token"
+
+    /// The token as last saved or read. Every publish reads it, more than once,
+    /// and on the file-based login keychain each read leaves a small memory
+    /// region behind (#366), so it is read from the keychain once and then
+    /// served from here. Kept coherent by the save and delete below.
+    private var notifyTokenCache: String?
+
+    /// Saves the token and confirms it can be read back again.
+    ///
+    /// The read-back is the point. `saveItem` can report success against a
+    /// store a later read cannot reach, and the caller needs to know whether
+    /// the token is really there before it tells anyone they are linked.
+    ///
+    /// - Returns: false when this build has no reachable keychain store, which
+    ///   is the ordinary case for an ad-hoc signed local build.
+    @discardableResult
+    func saveNotifyDeviceToken(_ token: String) -> Bool {
+        // Emptied first, so the read-back below goes to the keychain itself.
+        cacheLock.lock(); notifyTokenCache = nil; cacheLock.unlock()
+        do {
+            try saveItem(token, service: Self.notifyService, account: Self.notifyTokenAccount)
+        } catch {
+            LoggingService.shared.log("Keychain: no reachable store for the Notify! device token in this build")
+            return false
+        }
+        return notifyDeviceToken() == token
+    }
+
+    /// The stored token, or nil when absent or unreadable.
+    func notifyDeviceToken() -> String? {
+        cacheLock.lock()
+        let cached = notifyTokenCache
+        cacheLock.unlock()
+        if let cached { return cached }
+
+        guard let token = try? loadItem(service: Self.notifyService, account: Self.notifyTokenAccount),
+              !token.isEmpty else {
+            return nil
+        }
+        cacheLock.lock(); notifyTokenCache = token; cacheLock.unlock()
+        return token
+    }
+
+    @discardableResult
+    func deleteNotifyDeviceToken() -> Bool {
+        cacheLock.lock(); notifyTokenCache = nil; cacheLock.unlock()
+        return deleteItem(service: Self.notifyService, account: Self.notifyTokenAccount)
+    }
+
     /// Removes all Keychain secrets belonging to a profile (call on profile deletion).
     func deleteAllProfileSecrets(profileId: UUID) {
         for field in ProfileSecretField.allCases {

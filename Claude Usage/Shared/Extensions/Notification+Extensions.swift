@@ -32,4 +32,9 @@ extension Notification.Name {
 
     /// Posted when a Keep Awake setting changes (auto mode, sleep mode, grace period)
     static let keepAwakeSettingChanged = Notification.Name("keepAwakeSettingChanged")
+
+    /// Posted when a Notify! setting is saved: the device link, a surface
+    /// switch, or the gauge selection. The publish driver holds those outside
+    /// published state, so this is the only way it hears about a change.
+    static let notifySettingsChanged = Notification.Name("notifySettingsChanged")
 }
