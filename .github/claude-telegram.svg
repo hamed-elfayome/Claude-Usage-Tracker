@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 112" width="720" height="112">
+  <defs>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0975f"/>
+      <stop offset="1" stop-color="#d97742"/>
+    </linearGradient>
+    <linearGradient id="tg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#37aee2"/>
+      <stop offset="1" stop-color="#1e96c8"/>
+    </linearGradient>
+    <!-- travelling light on the border -->
+    <linearGradient id="edge" gradientUnits="userSpaceOnUse" x1="-720" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#e8834a" stop-opacity="0"/>
+      <stop offset="0.45" stop-color="#e8834a" stop-opacity="0.95"/>
+      <stop offset="0.55" stop-color="#37aee2" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#37aee2" stop-opacity="0"/>
+      <animateTransform attributeName="gradientTransform" type="translate" values="0 0;1440 0" dur="4.5s" repeatCount="indefinite"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.12" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#e8834a" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#e8834a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="screen"><rect x="36" y="20" width="50" height="76" rx="6"/></clipPath>
+  </defs>
+
+  <rect width="720" height="112" rx="20" fill="#141210"/>
+  <rect width="720" height="112" rx="20" fill="url(#glow)"/>
+  <rect x="0.5" y="0.5" width="719" height="111" rx="19.5" fill="none" stroke="rgba(255,255,255,0.10)"/>
+  <rect x="0.75" y="0.75" width="718.5" height="110.5" rx="19.25" fill="none" stroke="url(#edge)" stroke-width="1.5"/>
+
+  <!-- phone with a live terminal -->
+  <rect x="30" y="12" width="62" height="92" rx="12" fill="#0b0a09" stroke="#3a332d" stroke-width="1.5"/>
+  <rect x="52" y="15.5" width="18" height="3" rx="1.5" fill="#2a2420"/>
+  <g clip-path="url(#screen)">
+    <rect x="36" y="20" width="50" height="76" fill="#100e0c"/>
+    <path d="M41 29l3 2.5-3 2.5" stroke="#e8834a" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="47" y="30" width="22" height="3" rx="1.5" fill="#d6d3cf"/>
+    <rect x="41" y="38" width="34" height="2.6" rx="1.3" fill="#6c6c69"/>
+    <rect x="41" y="44" width="27" height="2.6" rx="1.3" fill="#8fbf7a"/>
+    <rect x="41" y="50" width="38" height="2.6" rx="1.3" fill="#6c6c69"/>
+    <rect x="41" y="58" width="16" height="2.6" rx="1.3" fill="#e8834a">
+      <animate attributeName="width" values="4;16;30;30;4" keyTimes="0;0.3;0.6;0.9;1" dur="3s" repeatCount="indefinite"/>
+    </rect>
+    <!-- keypad -->
+    <rect x="40" y="72" width="10" height="7" rx="2" fill="#22304a"/>
+    <rect x="52" y="72" width="10" height="7" rx="2" fill="#22304a"/>
+    <rect x="64" y="72" width="10" height="7" rx="2" fill="#22304a"/>
+    <rect x="76" y="72" width="7" height="7" rx="2" fill="#e8834a"/>
+    <rect x="40" y="82" width="43" height="7" rx="2" fill="#1a2233"/>
+  </g>
+  <circle cx="88" cy="94" r="12" fill="url(#tg)" stroke="#141210" stroke-width="3"/>
+  <path d="M82.2 93.6l10.4-4.2c.5-.2 1 .2.9.8l-1.7 8c-.1.5-.8.8-1.2.4l-2.7-2-1.4 1.3c-.2.2-.6.1-.6-.2l.2-2.3 4.7-4.2-5.8 3.6-2.8-.9c-.5-.1-.5-.7 0-.9z" fill="#fff"/>
+
+  <!-- copy -->
+  <text x="124" y="36" font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="10.5" letter-spacing="1.8" fill="#e8834a" font-weight="600">NEW <tspan fill="#3d3d3a">·</tspan> <tspan fill="#a3a3a0">FROM YOUR PHONE, VIA TELEGRAM</tspan> <tspan fill="#3d3d3a">·</tspan> <tspan fill="#a3a3a0">OPEN SOURCE</tspan></text>
+  <text x="123" y="66" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" font-weight="800" letter-spacing="-0.6" fill="#f5f5f4"><tspan fill="url(#acc)">Total control</tspan> of Claude Code</text>
+  <text x="124" y="88" font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="10.5" letter-spacing="1.2" fill="#8a8a86">LIVE SCREEN <tspan fill="#3d3d3a">·</tspan> ANY KEY <tspan fill="#3d3d3a">·</tspan> EVERY SLASH COMMAND <tspan fill="#3d3d3a">·</tspan> ALL SESSIONS</text>
+
+  <!-- CTA -->
+  <rect x="570" y="36" width="126" height="40" rx="12" fill="url(#acc)"/>
+  <text x="590" y="61.5" font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif" font-size="15" font-weight="700" fill="#16100b">Get it</text>
+  <path d="M651 56h17m-6-6l6 6-6 6" stroke="#16100b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <animateTransform attributeName="transform" type="translate" values="0 0;3 0;0 0" dur="1.6s" repeatCount="indefinite"/>
+  </path>
+</svg>
