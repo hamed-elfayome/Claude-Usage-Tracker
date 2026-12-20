@@ -15,6 +15,24 @@ final class SharedDataStoreTests: XCTestCase {
         super.tearDown()
     }
 
+    // MARK: - Popover model rows (#247)
+
+    func testPopoverModelRowsAreShownUntilHidden() {
+        let key = "popoverHiddenModelRows"
+        let saved = UserDefaults.standard.object(forKey: key)
+        defer { UserDefaults.standard.set(saved, forKey: key) }
+        UserDefaults.standard.removeObject(forKey: key)
+
+        for row in SharedDataStore.PopoverModelRow.allCases {
+            XCTAssertTrue(sharedDataStore.isPopoverModelRowShown(row))
+        }
+        sharedDataStore.setPopoverModelRow(.sonnet, shown: false)
+        XCTAssertFalse(sharedDataStore.isPopoverModelRowShown(.sonnet))
+        XCTAssertTrue(sharedDataStore.isPopoverModelRowShown(.fable))
+        sharedDataStore.setPopoverModelRow(.sonnet, shown: true)
+        XCTAssertTrue(sharedDataStore.isPopoverModelRowShown(.sonnet))
+    }
+
     // MARK: - Language Settings Tests
 
     func testLanguageCode() {

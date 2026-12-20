@@ -8,13 +8,27 @@
 import SwiftUI
 
 struct ManageProfilesView: View {
+    /// When true, the page scrolls to Multi-Provider Display (then resets it).
+    @Binding var revealMultiProviderSettings: Bool
     @StateObject private var profileManager = ProfileManager.shared
     @State private var showingCreateProfile = false
     @State private var newProfileName = ""
     @State private var newProfileProvider: Provider = .anthropic
+    @State private var newGrokHomePath = ""
     @State private var errorMessage: String?
 
+    init(revealMultiProviderSettings: Binding<Bool> = .constant(false)) {
+        _revealMultiProviderSettings = revealMultiProviderSettings
+    }
+
+    private static let multiProviderAnchor = "multiProviderDisplay"
+
+    private var grokHomeInput: Binding<String>? {
+        profileManager.hasGrokProfile && newProfileProvider == .grok ? $newGrokHomePath : nil
+    }
+
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.section) {
                 // Page Header
@@ -23,15 +37,27 @@ struct ManageProfilesView: View {
                     subtitle: "profiles.subtitle".localized
                 )
 
-                // Profile List
-                SettingsContentCard {
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.medium) {
-                        ForEach(profileManager.profiles) { profile in
-                            ProfileRow(profile: profile)
-                                .padding(.vertical, DesignTokens.Spacing.extraSmall)
+                // Profile list, grouped by provider
+                ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
+                    let providerProfiles = profileManager.profiles(for: provider)
+                    SettingsContentCard {
+                        VStack(alignment: .leading, spacing: DesignTokens.Spacing.medium) {
+                            HStack(spacing: 6) {
+                                ProviderLogoView(provider: provider, size: 12)
+                                Text(provider.descriptor.displayName)
+                                    .font(.system(size: 12, weight: .semibold))
+                                Spacer()
+                                if !provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles {
+                                    Text("profiles.single_profile_provider".localized)
+                                        .font(.system(size: 10))
+                                        .foregroundColor(.secondary)
+                                }
+                            }
 
-                            if profile.id != profileManager.profiles.last?.id {
+                            ForEach(providerProfiles) { profile in
                                 Divider()
+                                ProfileRow(profile: profile)
+                                    .padding(.vertical, DesignTokens.Spacing.extraSmall)
                             }
                         }
                     }
@@ -42,10 +68,13 @@ struct ManageProfilesView: View {
                     title: "profiles.create_new".localized,
                     icon: "plus.circle.fill"
                 ) {
+                    newGrokHomePath = GrokHome.suggestedPath(in: profileManager.profiles)
+                    errorMessage = nil
                     showingCreateProfile = true
                 }
 
-                // Multi-Profile Display Section
+                // Multi-Provider Display Section
+                Color.clear.frame(height: 0).id(Self.multiProviderAnchor)
                 SettingsSectionCard(
                     title: "multiprofile.title".localized,
                     subtitle: "multiprofile.subtitle".localized
@@ -65,10 +94,48 @@ struct ManageProfilesView: View {
                             )
                         )
 
-                        // Profile selection (visible when multi-profile is ON)
+                        // Primary provider: drives the single-mode menu bar item
+                        if profileManager.providersWithProfiles.count > 1 {
+                            Divider()
+                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
+                                Text("multiprofile.primary_provider".localized)
+                                    .font(DesignTokens.Typography.caption)
+                                    .foregroundColor(.secondary)
+                                Picker("", selection: Binding(
+                                    get: { profileManager.primaryProvider },
+                                    set: { provider in
+                                        profileManager.setPrimaryProvider(provider)
+                                        NotificationCenter.default.post(name: .displayModeChanged, object: nil)
+                                    }
+                                )) {
+                                    ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
+                                        Text(provider.descriptor.displayName).tag(provider)
+                                    }
+                                }
+                                .pickerStyle(.segmented)
+                                .labelsHidden()
+                                Text("multiprofile.primary_provider_description".localized)
+                                    .font(.system(size: 10))
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+
+                        // Every selected profile (several of one provider side by side)
+                        // instead of one item per provider.
                         if profileManager.displayMode == .multi {
                             Divider()
 
+                            SettingToggle(
+                                title: "multiprofile.every_profile".localized,
+                                description: "multiprofile.every_profile_description".localized,
+                                isOn: Binding(
+                                    get: { profileManager.showsEveryProfile },
+                                    set: { profileManager.setShowsEveryProfile($0) }
+                                )
+                            )
+                        }
+
+                        if profileManager.displayMode == .multi && profileManager.showsEveryProfile {
                             VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
                                 Text("multiprofile.select_profiles".localized)
                                     .font(DesignTokens.Typography.caption)
@@ -78,32 +145,70 @@ struct ManageProfilesView: View {
                                     ProfileSelectionRow(
                                         profile: profile,
                                         isSelected: profile.isSelectedForDisplay,
-                                        isActive: profileManager.activeProfile?.id == profile.id,
-                                        onToggle: {
-                                            // Ensure at least one profile stays selected
-                                            let selectedCount = profileManager.profiles.filter { $0.isSelectedForDisplay }.count
-                                            if profile.isSelectedForDisplay && selectedCount <= 1 {
-                                                // Can't deselect the last one
-                                                return
-                                            }
-                                            profileManager.toggleProfileSelection(profile.id)
-                                            // Post notification for menu bar to update (incremental, not full recreate)
-                                            NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
-                                        }
+                                        isActive: profileManager.activeProfile(for: profile.provider)?.id == profile.id,
+                                        onToggle: { profileManager.toggleProfileSelection(profile.id) }
                                     )
                                 }
 
-                                // Warning if trying to deselect last profile
-                                if profileManager.profiles.filter({ $0.isSelectedForDisplay }).count == 1 {
+                                if profileManager.profiles.filter(\.isSelectedForDisplay).count == 1 {
                                     HStack(alignment: .top, spacing: 6) {
                                         Image(systemName: "exclamationmark.triangle.fill")
                                             .font(.system(size: 10))
                                             .foregroundColor(.orange)
-                                        Text("multiprofile.at_least_one".localized)
+                                        Text("multiprofile.at_least_one_profile".localized)
                                             .font(.system(size: 10))
                                             .foregroundColor(.secondary)
                                     }
                                     .padding(.top, 4)
+                                }
+                            }
+                        }
+
+                        // Provider selection (visible when multi-profile is ON):
+                        // one menu bar item per shown provider, showing its active profile
+                        if profileManager.displayMode == .multi {
+                            // One item per provider: choose the providers. (Every-profile
+                            // mode lists profiles above; the settings below apply to both.)
+                            if !profileManager.showsEveryProfile {
+                                Divider()
+
+                                VStack(alignment: .leading, spacing: DesignTokens.Spacing.small) {
+                                    Text("multiprofile.select_providers".localized)
+                                        .font(DesignTokens.Typography.caption)
+                                        .foregroundColor(.secondary)
+
+                                    ForEach(profileManager.providersWithProfiles, id: \.self) { provider in
+                                        let isShown = profileManager.shownProviders.contains(provider)
+                                        Toggle(isOn: Binding(
+                                            get: { isShown },
+                                            set: { _ in profileManager.toggleShownProvider(provider) }
+                                        )) {
+                                            HStack(spacing: 6) {
+                                                ProviderLogoView(provider: provider, size: 11)
+                                                Text(provider.descriptor.displayName)
+                                                    .font(.system(size: 12, weight: .medium))
+                                                if let active = profileManager.activeProfile(for: provider) {
+                                                    Text(active.name)
+                                                        .font(.system(size: 11))
+                                                        .foregroundColor(.secondary)
+                                                }
+                                            }
+                                        }
+                                        .toggleStyle(.checkbox)
+                                        .disabled(isShown && profileManager.shownProviders.count <= 1)
+                                    }
+
+                                    if profileManager.shownProviders.count == 1 {
+                                        HStack(alignment: .top, spacing: 6) {
+                                            Image(systemName: "exclamationmark.triangle.fill")
+                                                .font(.system(size: 10))
+                                                .foregroundColor(.orange)
+                                            Text("multiprofile.at_least_one".localized)
+                                                .font(.system(size: 10))
+                                                .foregroundColor(.secondary)
+                                        }
+                                        .padding(.top, 4)
+                                    }
                                 }
                             }
 
@@ -134,6 +239,21 @@ struct ManageProfilesView: View {
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
 
+                            // Show Session Toggle (#373)
+                            SettingToggle(
+                                title: "multiprofile.show_session".localized,
+                                description: "multiprofile.show_session_description".localized,
+                                isOn: Binding(
+                                    get: { profileManager.multiProfileConfig.showSession },
+                                    set: { showSession in
+                                        var config = profileManager.multiProfileConfig
+                                        config.showSession = showSession
+                                        profileManager.updateMultiProfileConfig(config)
+                                        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
+                                    }
+                                )
+                            )
+
                             // Show Week Toggle
                             SettingToggle(
                                 title: "multiprofile.show_week".localized,
@@ -148,6 +268,7 @@ struct ManageProfilesView: View {
                                     }
                                 )
                             )
+                            .disabled(!profileManager.multiProfileConfig.showSession)
 
                             // Show Profile Label Toggle
                             SettingToggle(
@@ -227,7 +348,9 @@ struct ManageProfilesView: View {
                             // Exclude Weekends from Weekly Pace Toggle
                             SettingToggle(
                                 title: "appearance.exclude_weekends_title".localized,
-                                description: "appearance.exclude_weekends_description".localized,
+                                description: profileManager.multiProfileConfig.workingTimeSchedule.active == nil
+                                    ? "appearance.exclude_weekends_description".localized
+                                    : "appearance.exclude_weekends_superseded".localized,
                                 isOn: Binding(
                                     get: { profileManager.multiProfileConfig.excludeWeekendsFromWeeklyPace },
                                     set: { excludeWeekends in
@@ -237,6 +360,18 @@ struct ManageProfilesView: View {
                                         NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
                                     }
                                 )
+                            )
+                            .disabled(profileManager.multiProfileConfig.workingTimeSchedule.active != nil)
+                            .opacity(profileManager.multiProfileConfig.workingTimeSchedule.active == nil ? 1 : 0.55)
+
+                            Divider()
+
+                            WorkingTimeScheduleEditor(
+                                schedule: Binding(
+                                    get: { profileManager.multiProfileConfig.workingTimeSchedule },
+                                    set: updateMultiProfileSchedule
+                                ),
+                                onChange: {}
                             )
 
                             // Show Remaining Percentage Toggle
@@ -254,20 +389,9 @@ struct ManageProfilesView: View {
                                 )
                             )
 
-                            // Show Active Profile Indicator Toggle
-                            SettingToggle(
-                                title: "multiprofile.active_indicator_title".localized,
-                                description: "multiprofile.active_indicator_description".localized,
-                                isOn: Binding(
-                                    get: { profileManager.multiProfileConfig.showActiveProfileIndicator },
-                                    set: { showIndicator in
-                                        var config = profileManager.multiProfileConfig
-                                        config.showActiveProfileIndicator = showIndicator
-                                        profileManager.updateMultiProfileConfig(config)
-                                        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
-                                    }
-                                )
-                            )
+                            // No "active profile indicator" toggle: each menu bar
+                            // item is a provider showing its active profile, so
+                            // there is no inactive item to tell apart.
 
                             // Info message
                             HStack(alignment: .top, spacing: 8) {
@@ -328,22 +452,22 @@ struct ManageProfilesView: View {
                         .padding(.leading, DesignTokens.Spacing.small)
                     }
                 }
-
-                if let error = errorMessage {
-                    Text(error)
-                        .foregroundColor(.red)
-                        .font(.system(size: 11))
-                }
             }
             .padding()
+        }
+        .onAppear { revealIfAsked(proxy) }
+        .onChangeCompat(of: revealMultiProviderSettings) { _ in revealIfAsked(proxy) }
         }
         .sheet(isPresented: $showingCreateProfile) {
             CreateProfileSheet(
                 profileName: $newProfileName,
                 selectedProvider: $newProfileProvider,
-                onSave: {
-                    createNewProfile()
-                },
+                grokHomePath: grokHomeInput,
+                homeAvailable: GrokUsageProvider.canConfigure(
+                    profileID: nil, homePath: grokHomeInput?.wrappedValue, profiles: profileManager.profiles
+                ),
+                errorMessage: errorMessage,
+                onSave: createNewProfile,
                 onCancel: {
                     showingCreateProfile = false
                     newProfileName = ""
@@ -353,9 +477,33 @@ struct ManageProfilesView: View {
         }
     }
 
+    private func revealIfAsked(_ proxy: ScrollViewProxy) {
+        guard revealMultiProviderSettings else { return }
+        revealMultiProviderSettings = false
+        // After layout, so the anchor has a position to scroll to
+        DispatchQueue.main.async {
+            withAnimation(.easeOut(duration: 0.25)) {
+                proxy.scrollTo(Self.multiProviderAnchor, anchor: .top)
+            }
+        }
+    }
+
+    private func updateMultiProfileSchedule(_ schedule: WorkingTimeSchedule) {
+        var config = profileManager.multiProfileConfig
+        config.workingTimeSchedule = schedule
+        profileManager.updateMultiProfileConfig(config)
+        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
+    }
+
     private func createNewProfile() {
         let name = newProfileName.isEmpty ? nil : newProfileName
-        _ = profileManager.createProfile(name: name, provider: newProfileProvider)
+        guard profileManager.createProfile(
+            name: name, provider: newProfileProvider,
+            grokHomePath: grokHomeInput?.wrappedValue
+        ) != nil else {
+            errorMessage = "grok.create_failed".localized
+            return
+        }
         showingCreateProfile = false
         newProfileName = ""
         newProfileProvider = .anthropic
@@ -370,13 +518,24 @@ struct ProfileRow: View {
     @State private var isEditing = false
     @State private var editedName: String = ""
     @State private var showingDeleteConfirmation = false
+    @State private var showingIconPicker = false
 
     var body: some View {
         HStack(spacing: 12) {
-            // Profile Icon
-            Image(systemName: profile.hasCliAccount ? "person.crop.circle.fill.badge.checkmark" : "person.crop.circle.fill")
-                .font(.system(size: 24))
-                .foregroundColor(profileManager.activeProfile?.id == profile.id ? .accentColor : .secondary)
+            // Profile icon: click to choose it
+            Button { showingIconPicker = true } label: {
+                profileIconBadge
+            }
+            .buttonStyle(.plain)
+            .help("profile_icon.choose".localized)
+            .popover(isPresented: $showingIconPicker, arrowEdge: .bottom) {
+                ProfileIconPicker(
+                    provider: profile.provider,
+                    profileName: profile.name,
+                    selection: profile.icon,
+                    onSelect: { saveProfileIcon($0) }
+                )
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 if isEditing {
@@ -389,7 +548,7 @@ struct ProfileRow: View {
                         Text(profile.name)
                             .font(.system(size: 14, weight: .medium))
 
-                        if profileManager.activeProfile?.id == profile.id {
+                        if profileManager.activeProfileIds[profile.provider] == profile.id {
                             Text("profiles.active_badge".localized)
                                 .font(.system(size: 9, weight: .bold))
                                 .foregroundColor(.white)
@@ -423,10 +582,10 @@ struct ProfileRow: View {
                     .help("profiles.rename".localized)
 
                     // Activate Button (if not active)
-                    if profileManager.activeProfile?.id != profile.id {
+                    if profileManager.activeProfileIds[profile.provider] != profile.id {
                         Button(action: {
                             Task {
-                                await profileManager.activateProfile(profile.id)
+                                await profileManager.activateProfile(profile.id, setsPrimary: false, interactive: true)
                             }
                         }) {
                             Image(systemName: "checkmark.circle")
@@ -495,6 +654,35 @@ struct ProfileRow: View {
         return parts.joined(separator: " • ")
     }
 
+    private var profileIconBadge: some View {
+        let isActive = profileManager.activeProfile?.id == profile.id
+        return ZStack {
+            Circle()
+                .fill((isActive ? Color.accentColor : Color.secondary).opacity(0.15))
+            ProfileBadgeView(profile: profile, glyphSize: 13, initialsFontSize: 10)
+                .foregroundColor(isActive ? .accentColor : .secondary)
+        }
+        .frame(width: 26, height: 26)
+        .overlay(alignment: .bottomTrailing) {
+            if profile.hasCliAccount {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 10))
+                    .foregroundColor(.accentColor)
+                    .background(Circle().fill(Color(nsColor: .windowBackgroundColor)))
+                    .offset(x: 3, y: 3)
+            }
+        }
+    }
+
+    private func saveProfileIcon(_ icon: ProfileIcon) {
+        showingIconPicker = false
+        guard icon != profile.icon else { return }
+        var updated = profile
+        updated.icon = icon
+        profileManager.updateProfile(updated)
+        NotificationCenter.default.post(name: .multiProfileConfigChanged, object: nil)
+    }
+
     private func saveProfileName() {
         if !editedName.isEmpty && editedName != profile.name {
             var updated = profile
@@ -518,6 +706,9 @@ struct ProfileRow: View {
 struct CreateProfileSheet: View {
     @Binding var profileName: String
     @Binding var selectedProvider: Provider
+    let grokHomePath: Binding<String>?
+    let homeAvailable: Bool
+    let errorMessage: String?
     let onSave: () -> Void
     let onCancel: () -> Void
 
@@ -547,7 +738,11 @@ struct CreateProfileSheet: View {
                 // Provider cards from the registry — new providers appear here
                 // automatically once registered.
                 HStack(spacing: 8) {
-                    ForEach(Provider.allCases, id: \.self) { provider in
+                    // A provider that allows one profile is offered only until it has one
+                    ForEach(Provider.allCases.filter { provider in
+                        provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles
+                            || ProfileManager.shared.profiles(for: provider).isEmpty
+                    }, id: \.self) { provider in
                         ProviderChoiceCard(
                             provider: provider,
                             isSelected: selectedProvider == provider
@@ -562,6 +757,16 @@ struct CreateProfileSheet: View {
                     .foregroundColor(.secondary)
             }
 
+            if let grokHomePath {
+                GrokHomeField(path: grokHomePath, available: homeAvailable)
+            }
+
+            if let errorMessage {
+                Text(errorMessage)
+                    .font(.caption)
+                    .foregroundColor(.red)
+            }
+
             HStack(spacing: 12) {
                 Button("common.cancel".localized) {
                     onCancel()
@@ -572,6 +777,7 @@ struct CreateProfileSheet: View {
                     onSave()
                 }
                 .buttonStyle(.borderedProminent)
+                .disabled(selectedProvider == .grok && !homeAvailable)
             }
         }
         .padding(24)

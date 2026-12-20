@@ -17,3 +17,4 @@
 "widget.config.title" = "Профіль";
 "widget.config.profile" = "Профіль";
 "widget.config.desc" = "Виберіть профіль або залиште порожнім, щоб стежити за активним профілем.";
+"widget.config.provider" = "Провайдер";

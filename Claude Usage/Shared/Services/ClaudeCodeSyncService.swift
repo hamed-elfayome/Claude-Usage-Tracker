@@ -193,6 +193,16 @@ class ClaudeCodeSyncService {
         process.standardOutput = outputPipe
         process.standardError = errorPipe
 
+        // Close all four pipe ends deterministically on every exit path. Relying on
+        // Pipe/FileHandle deallocation left ~2 fds open per call in testing on macOS 26
+        // (even with an autoreleasepool, and on a GCD queue); an explicit close does not.
+        defer {
+            for pipe in [outputPipe, errorPipe] {
+                try? pipe.fileHandleForReading.close()
+                try? pipe.fileHandleForWriting.close()
+            }
+        }
+
         do {
             try process.run()
         } catch {
@@ -724,6 +734,21 @@ class ClaudeCodeSyncService {
         return system == stored
     }
 
+    /// Whether Claude Code's live login provably belongs to a different account than `profile`.
+    /// Unlike `!systemHoldsAccount(of:)`, an unknown identity on either side is NOT a
+    /// mismatch, so profiles that never stored an `oauthAccount` keep using the live login.
+    func systemLoginBelongsToAnotherAccount(than profile: Profile) -> Bool {
+        Self.identitiesConflict(
+            system: accountIdentity(fromOAuthAccountJSON: readOAuthAccount()),
+            stored: accountIdentity(fromOAuthAccountJSON: profile.oauthAccountJSON)
+        )
+    }
+
+    static func identitiesConflict(system: String?, stored: String?) -> Bool {
+        guard let system = system, let stored = stored else { return false }
+        return system != stored
+    }
+
     /// Writes an `oauthAccount` object (serialized JSON string) back into
     /// Claude Code's `.claude.json` config file, replacing whatever was there.
     /// Preserves all other top-level keys in the file. Does nothing if no
@@ -1067,7 +1092,14 @@ class ClaudeCodeSyncService {
         // its next refresh fail with invalid_grant ("Please run /login"). Instead,
         // READ the system credentials (Claude keeps them fresh) and mirror them into
         // the profile when they belong to the same account.
-        if customSvc == nil, ProfileStore.shared.loadActiveProfileId() == profileId {
+        // "Active" is per provider now: the legacy single id follows the
+        // primary provider, which may be Codex while this Claude profile is the
+        // one Claude Code is logged into.
+        let activeIds = ProfileStore.shared.loadActiveProfileIds()
+        let isActiveForProvider = activeIds.isEmpty
+            ? ProfileStore.shared.loadActiveProfileId() == profileId
+            : activeIds[profile.provider] == profileId
+        if customSvc == nil, isActiveForProvider {
             if let systemJSON = try? readSystemCredentials() {
                 let systemIdentity = accountIdentity(fromOAuthAccountJSON: readOAuthAccount())
                 let profileIdentity = accountIdentity(fromOAuthAccountJSON: profile.oauthAccountJSON)

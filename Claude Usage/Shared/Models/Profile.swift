@@ -30,6 +30,9 @@ struct Profile: Codable, Identifiable, Equatable {
     /// the Keychain, excluded from the plist like the other credential fields.
     var codexCredentialsJSON: String?
 
+    /// Grok CLI data directory. Profiles saved before multi-account support use the CLI default.
+    var grokHomePath: String?
+
     // MARK: - CLI Account Sync Metadata
     var hasCliAccount: Bool
     var cliAccountSyncedAt: Date?
@@ -63,6 +66,17 @@ struct Profile: Codable, Identifiable, Equatable {
     // MARK: - Appearance Settings (Per-Profile)
     var iconConfig: MenuBarIconConfiguration
 
+    /// Stored `ProfileIcon` id; `nil` means the default (initial letter).
+    /// Kept as a raw string so unknown ids from newer versions survive a
+    /// round-trip through this version unchanged.
+    var iconId: String?
+
+    /// The glyph shown for this profile in the menu bar, popover and Settings.
+    var icon: ProfileIcon {
+        get { ProfileIcon(id: iconId) }
+        set { iconId = newValue == .default ? nil : newValue.id }
+    }
+
     // MARK: - Behavior Settings (Per-Profile)
     var refreshInterval: TimeInterval
     var autoStartSessionEnabled: Bool
@@ -72,6 +86,10 @@ struct Profile: Codable, Identifiable, Equatable {
     /// the denominator for the "Monthly Spend" bar in the popover. `nil` (or 0)
     /// means no target — the popover then shows the amount without a bar.
     var monthlySpendLimitCents: Double?
+
+    /// Antigravity only: which quota pool this profile shows. `nil` means
+    /// the default (`.thirdParty`, the pool with both a 5-hour and a weekly window).
+    var antigravityPool: AntigravityPool?
 
     // MARK: - Notification Settings (Per-Profile)
     var notificationSettings: NotificationSettings
@@ -94,6 +112,7 @@ struct Profile: Codable, Identifiable, Equatable {
         apiSessionKeyExpiry: Date? = nil,
         cliCredentialsJSON: String? = nil,
         codexCredentialsJSON: String? = nil,
+        grokHomePath: String? = nil,
         hasCliAccount: Bool = false,
         cliAccountSyncedAt: Date? = nil,
         customKeychainServiceName: String? = nil,
@@ -106,6 +125,7 @@ struct Profile: Codable, Identifiable, Equatable {
         autoStartSessionEnabled: Bool = false,
         checkOverageLimitEnabled: Bool = true,
         monthlySpendLimitCents: Double? = nil,
+        antigravityPool: AntigravityPool? = nil,
         notificationSettings: NotificationSettings = NotificationSettings(),
         isSelectedForDisplay: Bool = true,
         createdAt: Date = Date(),
@@ -121,6 +141,7 @@ struct Profile: Codable, Identifiable, Equatable {
         self.apiSessionKeyExpiry = apiSessionKeyExpiry
         self.cliCredentialsJSON = cliCredentialsJSON
         self.codexCredentialsJSON = codexCredentialsJSON
+        self.grokHomePath = grokHomePath
         self.hasCliAccount = hasCliAccount
         self.cliAccountSyncedAt = cliAccountSyncedAt
         self.customKeychainServiceName = customKeychainServiceName
@@ -133,6 +154,7 @@ struct Profile: Codable, Identifiable, Equatable {
         self.autoStartSessionEnabled = autoStartSessionEnabled
         self.checkOverageLimitEnabled = checkOverageLimitEnabled
         self.monthlySpendLimitCents = monthlySpendLimitCents
+        self.antigravityPool = antigravityPool
         self.notificationSettings = notificationSettings
         self.isSelectedForDisplay = isSelectedForDisplay
         self.createdAt = createdAt
@@ -153,14 +175,17 @@ struct Profile: Codable, Identifiable, Equatable {
         case apiSessionKey, apiOrganizationId, apiSessionKeyExpiry
         case cliCredentialsJSON
         case codexCredentialsJSON
+        case grokHomePath
         case hasCliAccount, cliAccountSyncedAt
         case customKeychainServiceName
         case terminalLauncherSlug
         case oauthAccountJSON
         case claudeUsage, apiUsage
         case iconConfig
+        case iconId
         case refreshInterval, autoStartSessionEnabled, checkOverageLimitEnabled
         case monthlySpendLimitCents
+        case antigravityPool
         case notificationSettings
         case isSelectedForDisplay
         case createdAt, lastUsedAt
@@ -174,6 +199,7 @@ struct Profile: Codable, Identifiable, Equatable {
         // FUTURE app version with more providers) must degrade to .anthropic,
         // never throw — a throw here wipes the whole profile list.
         provider = (try? c.decodeIfPresent(Provider.self, forKey: .provider)) ?? .anthropic
+        grokHomePath = try? c.decodeIfPresent(String.self, forKey: .grokHomePath)
         // Secrets: present only in legacy (pre-Keychain-migration) plists; hydrated
         // from the Keychain by ProfileStore after decoding.
         claudeSessionKey = try c.decodeIfPresent(String.self, forKey: .claudeSessionKey)
@@ -194,10 +220,13 @@ struct Profile: Codable, Identifiable, Equatable {
         claudeUsage = (try? c.decodeIfPresent(ClaudeUsage.self, forKey: .claudeUsage)) ?? nil
         apiUsage = (try? c.decodeIfPresent(APIUsage.self, forKey: .apiUsage)) ?? nil
         iconConfig = try c.decodeIfPresent(MenuBarIconConfiguration.self, forKey: .iconConfig) ?? .default
+        iconId = (try? c.decodeIfPresent(String.self, forKey: .iconId)) ?? nil
         refreshInterval = try c.decodeIfPresent(TimeInterval.self, forKey: .refreshInterval) ?? 30.0
         autoStartSessionEnabled = try c.decodeIfPresent(Bool.self, forKey: .autoStartSessionEnabled) ?? false
         checkOverageLimitEnabled = try c.decodeIfPresent(Bool.self, forKey: .checkOverageLimitEnabled) ?? true
         monthlySpendLimitCents = try c.decodeIfPresent(Double.self, forKey: .monthlySpendLimitCents)
+        // Unknown raw value (a future pool) or malformed → nil → default pool.
+        antigravityPool = (try? c.decodeIfPresent(AntigravityPool.self, forKey: .antigravityPool)) ?? nil
         notificationSettings = try c.decodeIfPresent(NotificationSettings.self, forKey: .notificationSettings) ?? NotificationSettings()
         isSelectedForDisplay = try c.decodeIfPresent(Bool.self, forKey: .isSelectedForDisplay) ?? true
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
@@ -209,6 +238,7 @@ struct Profile: Codable, Identifiable, Equatable {
         try c.encode(id, forKey: .id)
         try c.encode(name, forKey: .name)
         try c.encode(provider, forKey: .provider)
+        try c.encodeIfPresent(grokHomePath, forKey: .grokHomePath)
         // Credentials live in the Keychain (per-profile items), NOT in the plist.
         // The plist on disk is world-readable cleartext — see #267.
         if (encoder.userInfo[Profile.includeSecretsKey] as? Bool) == true {
@@ -228,10 +258,12 @@ struct Profile: Codable, Identifiable, Equatable {
         try c.encodeIfPresent(claudeUsage, forKey: .claudeUsage)
         try c.encodeIfPresent(apiUsage, forKey: .apiUsage)
         try c.encode(iconConfig, forKey: .iconConfig)
+        try c.encodeIfPresent(iconId, forKey: .iconId)
         try c.encode(refreshInterval, forKey: .refreshInterval)
         try c.encode(autoStartSessionEnabled, forKey: .autoStartSessionEnabled)
         try c.encode(checkOverageLimitEnabled, forKey: .checkOverageLimitEnabled)
         try c.encodeIfPresent(monthlySpendLimitCents, forKey: .monthlySpendLimitCents)
+        try c.encodeIfPresent(antigravityPool, forKey: .antigravityPool)
         try c.encode(notificationSettings, forKey: .notificationSettings)
         try c.encode(isSelectedForDisplay, forKey: .isSelectedForDisplay)
         try c.encode(createdAt, forKey: .createdAt)
@@ -251,12 +283,22 @@ struct Profile: Codable, Identifiable, Equatable {
     /// Anthropic: Claude.ai, CLI OAuth, or API Console (system keychain fallback is
     /// handled in ClaudeAPIService.getAuthentication() during actual API calls).
     /// Codex: manually pasted credentials or a readable `~/.codex/auth.json`.
+    /// Antigravity: the `agy` CLI is installed (it owns its own Google login).
     var hasUsageCredentials: Bool {
         switch provider {
         case .anthropic:
             return hasClaudeAI || hasAPIConsole || hasValidCLIOAuth
         case .codex:
             return codexCredentialsJSON != nil || CodexAuthService.shared.authFileExists()
+        case .antigravity:
+            return AntigravityCLILocator.shared.cachedExecutable() != nil
+        case .muse:
+            return MuseCLIService.shared.isInstalled()
+        case .grok:
+            guard let home = GrokHome.resolve(grokHomePath) else { return false }
+            return GrokCLIClient.locateExecutable() != nil && GrokCLIClient.authFileExists(in: home)
+        case .gemini:
+            return GeminiOAuthCredentials.fileExists()
         }
     }
 
@@ -272,6 +314,12 @@ struct Profile: Codable, Identifiable, Equatable {
             return hasClaudeAI || hasAPIConsole || cliCredentialsJSON != nil || customKeychainServiceName != nil
         case .codex:
             return codexCredentialsJSON != nil || CodexAuthService.shared.authFileExists()
+        case .antigravity:
+            return AntigravityCLILocator.shared.cachedExecutable() != nil
+        case .muse:
+            return MuseCLIService.shared.isInstalled()
+        case .grok, .gemini:
+            return hasUsageCredentials
         }
     }
 }

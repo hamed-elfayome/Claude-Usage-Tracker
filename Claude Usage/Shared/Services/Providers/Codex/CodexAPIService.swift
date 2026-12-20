@@ -159,21 +159,23 @@ final class CodexAPIService {
         usage.sessionPercentage = session?.usedPercent ?? 0
         if let sessionReset = session?.resetDate {
             usage.sessionResetTime = sessionReset
-        } else if let previousReset = previous?.sessionResetTime, previousReset > Date() {
-            usage.sessionResetTime = previousReset
+        } else if let previous, previous.sessionResetKnown, previous.sessionResetTime > Date() {
+            usage.sessionResetTime = previous.sessionResetTime
         } else {
+            // Placeholder only: not shown and not used for pace (#391).
             usage.sessionResetTime = Date().addingTimeInterval(TimeInterval(session?.limitWindowSeconds ?? 5 * 60 * 60))
+            usage.sessionResetKnown = false
         }
 
         usage.weeklyPercentage = weekly?.usedPercent ?? 0
         if let weeklyReset = weekly?.resetDate {
             usage.weeklyResetTime = weeklyReset
-        } else if let previousReset = previous?.weeklyResetTime, previousReset > Date() {
-            usage.weeklyResetTime = previousReset
-        } else if let seconds = weekly?.limitWindowSeconds {
-            usage.weeklyResetTime = Date().addingTimeInterval(TimeInterval(seconds))
+        } else if let previous, previous.weeklyResetKnown, previous.weeklyResetTime > Date() {
+            usage.weeklyResetTime = previous.weeklyResetTime
         } else {
-            usage.weeklyResetTime = Date().addingTimeInterval(7 * 24 * 60 * 60)
+            // Placeholder only: not shown and not used for pace (#391).
+            usage.weeklyResetTime = Date().addingTimeInterval(TimeInterval(weekly?.limitWindowSeconds ?? 7 * 24 * 60 * 60))
+            usage.weeklyResetKnown = false
         }
 
         usage.planType = response.planType

@@ -82,6 +82,8 @@
 "menubar.resets_time" = "بازنشانی در %@";
 "menubar.resets_in" = "بازنشانی تا %@";
 "menubar.resets_both" = "بازنشانی تا %@ (%@)";
+"menubar.pace_ahead" = "%@ جلوتر از روند";
+"menubar.pace_under" = "%@ عقب‌تر از روند";
 "menubar.click_status" = "برای باز کردن status.claude.com کلیک کنید";
 
 /* ==================== */
@@ -363,6 +365,8 @@
 "claudecode.preview_label" = "پیش‌نمایش زنده";
 "claudecode.preview_description" = "نوار وضعیت شما در Claude CLI به این صورت نمایش داده می‌شود";
 "claudecode.component_model" = "نام مدل";
+"claudecode.component_effort" = "سطح استدلال";
+"claudecode.component_effort_description" = "سطح Effort فعلی جلسه پس از نام مدل (مثلاً Opus · high)";
 "claudecode.component_directory" = "نام پوشه";
 "claudecode.component_branch" = "شاخهٔ Git";
 "claudecode.component_context" = "پنجرهٔ زمینه";
@@ -466,8 +470,10 @@
 "appearance.pace_coloring_title" = "رنگ‌های نوار متناسب با سرعت مصرف";
 "appearance.pace_coloring_description" = "رنگ‌آمیزی نوارهای پیشرفت بر اساس سرعت تخمینی به‌جای سطح مصرف فعلی. این گزینه پیش‌بینی می‌کند که آیا تا پایان دوره به سقف مجاز خواهید رسید یا خیر.";
 "appearance.multiprofile_locked_title" = "تنظیمات ظاهر قفل شده است";
-"appearance.multiprofile_locked_description" = "این تنظیمات در هنگام فعال بودن «نمایش چندنمایه‌ای» غیرفعال هستند. هر نمایه در حالت چندنمایه‌ای از ظاهر اختصاصی خود استفاده می‌کند.";
-"appearance.disable_multiprofile" = "خاموش کردن نمایش چندنمایه‌ای";
+"appearance.multiprofile_locked_description" = "این تنظیمات در هنگام فعال بودن «نمایش چندارائه‌دهنده‌ای» غیرفعال هستند. هر ارائه‌دهنده در حالت چندارائه‌دهنده‌ای از ظاهر اختصاصی خود استفاده می‌کند.";
+"appearance.disable_multiprofile" = "خاموش کردن نمایش چندارائه‌دهنده‌ای";
+"appearance.multiprovider_locked_where" = "وقتی چند ارائه‌دهنده نوار منو را با هم به اشتراک می‌گذارند، ظاهر آن در «مدیریت پروفایل‌ها ← نمایش چند ارائه‌دهنده» تنظیم می‌شود. این تنظیمات وقتی فقط یک ارائه‌دهنده نمایش داده شود دوباره اعمال می‌شوند.";
+"appearance.open_multiprovider_settings" = "ویرایش نمایش چند ارائه‌دهنده";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -516,23 +522,47 @@
 "profiles.name_label" = "نام نمایه (اختیاری)";
 "profiles.name_placeholder" = "برای نام تصادفی، خالی بگذارید";
 "profiles.name_hint" = "اگر خالی بماند، یک نام تصادفی جالب ایجاد خواهد شد!";
+"profile_icon.title" = "آیکون نمایه";
+"profile_icon.hint" = "در دایرهٔ نوار منو و پنجرهٔ بازشو نمایش داده می‌شود.";
+"profile_icon.choose" = "انتخاب آیکون نمایه";
+"profile_icon.initial" = "حرف اول";
+"profile_icon.logo" = "لوگوی %@";
+"profile_icon.symbol.work" = "کار";
+"profile_icon.symbol.home" = "خانه";
+"profile_icon.symbol.leisure" = "تفریح";
+"profile_icon.symbol.study" = "مطالعه";
+"profile_icon.symbol.school" = "مدرسه";
+"profile_icon.symbol.sideProject" = "پروژهٔ جانبی";
+"profile_icon.symbol.personal" = "شخصی";
+"profile_icon.symbol.favourite" = "مورد علاقه";
+"profile_icon.symbol.fast" = "سریع";
+"profile_icon.symbol.nature" = "طبیعت";
+"profile_icon.symbol.travel" = "سفر";
+"profile_icon.symbol.team" = "تیم";
+"profile_icon.symbol.client" = "مشتری";
+"profile_icon.symbol.code" = "کد";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "نمایش چندنمایه‌ای";
-"multiprofile.subtitle" = "نمایش چندین نمایه در نوار منو";
-"multiprofile.enable_title" = "نمایش چندین نمایه";
-"multiprofile.enable_description" = "نمایش نمایه‌های انتخاب‌شده به‌صورت آیکون‌های فشرده در کنار یکدیگر";
+"multiprofile.title" = "نمایش چندارائه‌دهنده‌ای";
+"multiprofile.subtitle" = "نمایش چند ارائه‌دهنده در نوار منو";
+"multiprofile.enable_title" = "نمایش چند ارائه‌دهنده";
+"multiprofile.enable_description" = "نمایش ارائه‌دهندگان انتخاب‌شده به‌صورت آیکون‌های فشرده در کنار یکدیگر";
 "multiprofile.select_profiles" = "انتخاب نمایه‌ها برای نمایش:";
-"multiprofile.info" = "هر نمایه مصرف را با رنگ نشان‌دهندهٔ وضعیت (سبز/نارنجی/قرمز) نمایش می‌دهد";
+"multiprofile.info" = "هر ارائه‌دهنده مصرف نمایهٔ فعال خود را با رنگ نشان‌دهندهٔ وضعیت (سبز/نارنجی/قرمز) نمایش می‌دهد";
 "multiprofile.active_badge" = "فعال";
-"multiprofile.at_least_one" = "دست‌کم یک نمایه باید انتخاب شود";
+"multiprofile.at_least_one" = "دست‌کم یک ارائه‌دهنده باید انتخاب شود";
+"multiprofile.every_profile" = "نمایش همهٔ نمایه‌های انتخاب‌شده";
+"multiprofile.every_profile_description" = "یک آیکن برای هر نمایه به‌جای هر ارائه‌دهنده، تا دو حساب از یک ارائه‌دهنده کنار هم دیده شوند";
+"multiprofile.at_least_one_profile" = "دست‌کم یک نمایه باید انتخاب شود";
 "multiprofile.icon_style" = "سبک آیکون";
 "multiprofile.style_circles" = "دایره‌ها";
 "multiprofile.style_bars" = "نوارها";
 "multiprofile.style_dots" = "نقطه‌ها";
 "multiprofile.style_percent" = "درصد";
+"multiprofile.show_session" = "نمایش مصرف نشست";
+"multiprofile.show_session_description" = "نمایش نشست ۵ ساعته؛ برای نمایش فقط مصرف هفتگی خاموش کنید";
 "multiprofile.show_week" = "نمایش مصرف هفته";
 "multiprofile.show_week_description" = "نمایش مصرف هفتگی علاوه بر نشست";
 "multiprofile.show_label" = "نمایش برچسب نمایه";
@@ -582,6 +612,8 @@
 /* ==================== */
 "metric.show_countdown" = "نمایش زمان باقی‌مانده تا نشست بعدی";
 "metric.countdown_description" = "نمایش زمان باقی‌مانده (مانند →2H) در آیکون";
+"metric.ring_value" = "نمایش عدد درون حلقه";
+"metric.ring_value_description" = "درصد را داخل دایره نشان می‌دهد (مثلاً 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */
@@ -920,8 +952,8 @@
 /* ==================== */
 "section.popover_title" = "پنجرهٔ بازشو";
 "section.popover_desc" = "سفارشی‌سازی نمایش پنجرهٔ بازشو";
-"section.app_settings_title" = "تنظیمات";
-"section.app_settings_desc" = "تنظیمات برنامه و راه‌اندازی";
+"section.app_settings_title" = "راه‌اندازی";
+"section.app_settings_desc" = "باز کردن برنامه هنگام ورود";
 "popover.title" = "پنجرهٔ بازشو";
 "popover.subtitle" = "سفارشی‌سازی نحوهٔ نمایش اطلاعات مصرف در پنجرهٔ بازشو";
 "popover.display_section" = "نمایش";
@@ -931,6 +963,8 @@
 "popover.time_display_remaining" = "باقی‌مانده";
 "popover.time_display_both" = "هر دو";
 "popover.time_format" = "قالب زمان";
+"popover.model_rows" = "سقف‌های مدل";
+"popover.model_rows_desc" = "انتخاب کنید پنجرهٔ بازشو کدام سقف‌های هفتگی ویژهٔ مدل را نشان دهد";
 "popover.time_format_desc" = "انتخاب نحوهٔ نمایش زمان در سراسر برنامه";
 "popover.time_format_system" = "سیستم";
 "popover.time_format_12h" = "12-hour";
@@ -962,11 +996,28 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "اعتبارنامه منقضی شده است. در «تنظیمات» به‌روزرسانی کنید.";
 "popover.banner.refresh_failed" = "تازه‌سازی %d بار ناموفق بود";
+"popover.status_open_help" = "باز کردن %@";
 "popover.banner.updated_ago" = "به‌روزرسانی: %dm پیش";
 
 // MARK: - Overage Balance
 "popover.overage_balance" = "موجودی";
 "popover.no_limits_reported" = "این طرح هیچ سقف مصرفی گزارش نمی‌کند، بنابراین چیزی برای نمایش در اینجا وجود ندارد.";
+
+"working_time.title" = "ساعت کاری";
+"working_time.description" = "محاسبهٔ سرعت مصرف و پیش‌بینی اتمام سهمیه بر اساس روزها و ساعت کاری شما.";
+"working_time.days" = "روزهای کاری";
+"working_time.start" = "شروع";
+"working_time.end" = "پایان";
+"working_time.end_of_day" = "پایان روز";
+"appearance.exclude_weekends_superseded" = "هنگام فعال بودن ساعت کاری، این گزینه جای حذف آخر هفته را می‌گیرد.";
+"metric.limiting_name" = "سهمیهٔ محدودکننده";
+"metric.limiting_description" = "نمایش سهمیه‌ای که احتمالاً زودتر کار شما را محدود می‌کند، همراه با پیش‌بینی زمان اتمام آن.";
+"popover.limiting.exhausted" = "سهمیه تمام شده";
+"popover.limiting.predicted" = "پیش‌بینی اتمام سهمیه";
+"popover.limiting.no_forecast" = "اتمام سهمیه پیش از بازنشانی پیش‌بینی نمی‌شود";
+"popover.limiting.reset_unavailable" = "زمان بازنشانی در دسترس نیست؛ پیش‌بینی اتمام ممکن نیست";
+"popover.limiting.pacing_unavailable" = "دادهٔ سرعت مصرف در دسترس نیست؛ پیش‌بینی اتمام ممکن نیست";
+"popover.limiting.reset_pending" = "در انتظار دریافت اطلاعات به‌روز بازنشانی";
 
 // MARK: - Setup Wizard CLI Detection
 "setup.cli_detecting" = "در حال بررسی اعتبارنامه‌های CLI…";
@@ -1078,6 +1129,41 @@
 "error.codex_invalid_response" = "پاسخ غیرمنتظره از API مصرف Codex";
 "error.codex_server_error" = "خطایی از API مصرف Codex بازگردانده شد";
 
+/* Google Antigravity */
+"section.antigravity_account_title" = "حساب Antigravity";
+"section.antigravity_account_desc" = "پیگیری سهمیهٔ Google Antigravity از طریق agy CLI";
+"setup.choose_provider.antigravity_hint" = "سهمیهٔ Google Antigravity CLI";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "پیگیری سهمیهٔ Antigravity شما از طریق agy CLI";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "سهمیه با اجرای `agy /usage` خوانده می‌شود که هیچ توکنی مصرف نمی‌کند";
+"antigravity.cli_found" = "ابزار agy CLI پیدا شد";
+"antigravity.cli_not_found" = "ابزار agy CLI پیدا نشد";
+"antigravity.cli_not_found_hint" = "ابزار Antigravity CLI را نصب کنید و یک بار دستور `agy` را برای ورود با Google اجرا کنید.";
+"antigravity.one_account_note" = "agy تنها یک ورود Google دارد، بنابراین همهٔ نمایه‌های Antigravity همان حساب را نشان می‌دهند. با `agy` وارد یا خارج شوید تا همهٔ آن‌ها به‌روز شوند.";
+"antigravity.rescan" = "پویش مجدد";
+"antigravity.test_connection" = "آزمایش اتصال";
+"antigravity.test_success" = "اتصال برقرار است";
+"antigravity.percent_left" = "%d%% باقی‌مانده";
+"antigravity.pool_title" = "سهمیهٔ نوار منو";
+"antigravity.pool_subtitle" = "مدل‌های Antigravity سقف مصرف را به‌صورت گروهی به اشتراک می‌گذارند. گروهی را که نوار منو نمایش می‌دهد انتخاب کنید؛ پنجرهٔ بازشو همهٔ گروه‌ها را فهرست می‌کند.";
+"antigravity.pool.third_party" = "مدل‌های Claude و GPT (۵ ساعته + هفتگی)";
+"antigravity.pool.gemini" = "مدل‌های Gemini (هفتگی)";
+"setup.antigravity_detected.title" = "ابزار Antigravity CLI شناسایی شد";
+"setup.antigravity_detected.description" = "ابزار agy CLI پیدا شد. انتخاب کنید نوار منو کدام گروه سهمیه را نمایش دهد؛ پنجرهٔ بازشو همهٔ گروه‌ها را فهرست می‌کند.";
+"setup.antigravity_not_detected.title" = "اتصال به Antigravity";
+"setup.antigravity_not_detected.description" = "ابزار agy CLI پیدا نشد. آن را نصب کنید، یک بار دستور `agy` را برای ورود اجرا کنید و سپس پویش مجدد کنید.";
+"error.antigravity_cli_not_found" = "ابزار Antigravity CLI (agy) پیدا نشد";
+"error.antigravity_cli_not_found.suggestion" = "ابزار Antigravity CLI را نصب کنید و یک بار دستور `agy` را برای ورود اجرا کنید";
+"error.antigravity_auth_required" = "ورود به Antigravity لازم است";
+"error.antigravity_auth_required.suggestion" = "برای ورود با Google، دستور `agy` را در ترمینال خود اجرا کنید";
+"error.antigravity_timeout" = "ابزار Antigravity CLI به‌موقع پاسخ نداد";
+"error.antigravity_cli_failed" = "ابزار Antigravity CLI خطایی گزارش کرد";
+"error.antigravity_unexpected_output" = "خروجی غیرمنتظره از Antigravity CLI";
+"error.antigravity_pool_missing" = "Antigravity این گروه سهمیه را گزارش نکرد";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
+
 // MARK: - Terminal Launcher
 "launcher.title" = "راه‌انداز ترمینال";
 "launcher.subtitle" = "اجرای Claude Code با این نمایه از هر ترمینالی";
@@ -1099,13 +1185,15 @@
 /* MARK: - Added after the initial Persian translation (needs native review) */
 /* ==================== */
 "appearance.exclude_weekends_title" = "حذف آخر هفته از سرعت مصرف هفتگی";
-"appearance.exclude_weekends_description" = "نشانگر زمان هفتگی و سرعت مصرف فقط در روزهای کاری جلو می‌روند و در آخر هفته متوقف می‌شوند. اگر بیشتر در روزهای کاری از Claude استفاده می‌کنید مفید است.";
+"appearance.exclude_weekends_description" = "نشانگر زمان هفتگی و سرعت مصرف فقط در روزهای کاری جلو می‌روند و در آخر هفته متوقف می‌شوند. اگر بیشتر در روزهای کاری کار می‌کنید مفید است.";
 "claudecode.component_cache" = "نمایش Prompt Cache";
 "claudecode.component_cache_description" = "نرخ برخورد کش، همراه با علت خطای اخیر (مثلاً ⚡ 94% ✗ tools)";
 "claudecode.component_fable" = "نمایش Fable هفتگی";
 "claudecode.component_fable_description" = "سقف هفتگی Fable (مثلاً Fable: 24%)";
 "error.cli_login_expired" = "ورود ذخیره‌شدهٔ Claude Code برای %@ منقضی شده است";
 "error.cli_login_expired_suggestion" = "جابه‌جایی لغو شد و ورود فعلی شما دست‌نخورده ماند، بنابراین نشست‌های در حال اجرای Claude Code به کار خود ادامه می‌دهند. برای اتصال دوبارهٔ %@، در Claude Code با همان حساب دستور ‎/login را اجرا کنید و سپس دوباره به %@ جابه‌جا شوید.";
+"error.cli_login_expired_switch_prompt" = "ورود فعلی شما دست‌نخورده می‌ماند، بنابراین نشست‌های در حال اجرای Claude Code به کار خود ادامه می‌دهند. با این حال به %@ جابه‌جا شوید تا دوباره متصل شود؟ پس از جابه‌جایی، در Claude Code با حساب %@ دستور ‎/login را اجرا کنید.";
+"error.cli_login_expired_switch_anyway" = "با این حال جابه‌جا شو";
 "general.spend_target_title" = "هدف هزینهٔ ماهانه";
 "general.spend_target_subtitle" = "بودجهٔ شخصی اختیاری برای ماه. با تنظیم آن، نوار «هزینهٔ ماهانه» در پنجرهٔ بازشو نمایش داده می‌شود؛ اگر خالی بماند فقط مبلغ نشان داده می‌شود.";
 "general.spend_target_placeholder" = "مثلاً 1500";
@@ -1155,3 +1243,103 @@
 "keep_awake.consent_confirm" = "افزودن هوک‌ها و روشن کردن";
 "keep_awake.problem_hooks" = "حالت خودکار Claude Code را نمی‌بیند: هوک‌های آن در ‎~/.claude/settings.json‎ وجود ندارند. برای نصب دوباره، حالت خودکار را خاموش و دوباره روشن کنید.";
 "keep_awake.problem_listener" = "حالت خودکار Claude Code را نمی‌بیند: درگاه شنوندهٔ محلی توسط برنامهٔ دیگر یا نسخهٔ دیگری از Claude Usage در حال استفاده است.";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "خواندن سقف مصرف اشتراک Meta Muse Code از muse CLI محلی";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "پیگیری پنجرهٔ ۵ ساعته و سقف هفتگی Meta Muse Code از طریق muse CLI محلی";
+"muse.connected" = "ابزار Muse Code CLI شناسایی شد";
+"muse.not_connected" = "ابزار Muse Code CLI پیدا نشد";
+"muse.source_cli" = "منبع: muse CLI محلی (`muse usage --json`)";
+"muse.test_connection" = "آزمایش اتصال";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "شناسایی خودکار فایل اجرایی محلی `muse`";
+"muse.cli_detected" = "ابزار `muse` CLI پیدا شد";
+"muse.cli_version" = "نسخهٔ %@";
+"muse.live_read_note" = "سهمیهٔ اشتراک را مستقیماً و بدون شروع نوبت مدل یا مصرف توکن می‌خواند.";
+"muse.cli_not_detected" = "`muse` روی این Mac پیدا نشد";
+"muse.cli_not_detected_hint" = "Muse Code (نسخهٔ 1.4.13 یا بالاتر) را نصب کنید و با `muse login` وارد شوید، سپس پویش مجدد کنید.";
+"muse.rescan" = "پویش مجدد";
+"muse.test_success" = "متصل شد: %@";
+"setup.choose_provider.muse_hint" = "پیگیری مصرف Meta Muse Code از طریق muse CLI محلی";
+"setup.muse_detected.title" = "ابزار Muse Code CLI آماده است";
+"setup.muse_detected.description" = "ابزار `muse` CLI روی Mac شما پیدا شد و می‌توانیم سهمیهٔ اشتراک شما را مستقیماً بخوانیم.";
+"setup.muse_not_detected.title" = "ابزار Muse Code CLI پیدا نشد";
+"setup.muse_not_detected.description" = "Muse Code (نسخهٔ 1.4.13 یا بالاتر) را نصب کنید و دستور `muse login` را در ترمینال اجرا کنید، سپس روی «پویش مجدد» کلیک کنید.";
+"error.muse_cli_not_found" = "ابزار Muse Code CLI (`muse`) پیدا نشد";
+"error.muse_cli_not_found.suggestion" = "Muse Code را نصب کنید و مطمئن شوید `muse` در \U2068~/.local/bin\U2069 یا Homebrew در دسترس است.";
+"error.muse_cli_outdated" = "نسخهٔ Muse Code CLI برای پیگیری مصرف بسیار قدیمی است";
+"error.muse_cli_outdated.suggestion" = "Muse Code را به نسخهٔ 1.4.13 یا جدیدتر به‌روزرسانی کنید.";
+"error.muse_auth_required" = "وارد Muse Code نشده‌اید";
+"error.muse_auth_required.suggestion" = "دستور `muse login` را در ترمینال خود اجرا کنید، سپس مصرف را به‌روز کنید.";
+"error.muse_api_key" = "Muse Code از API key استفاده می‌کند";
+"error.muse_api_key.suggestion" = "برای پیگیری سقف پنجره و سقف هفتگی، با اشتراک Muse Code (`muse login`) وارد شوید.";
+"error.muse_no_allowance" = "هیچ سهمیهٔ اشتراکی از Muse Code گزارش نشد";
+"error.muse_invalid_response" = "پاسخ غیرمنتظره از `muse usage --json`";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "افزودن نمایه %@";
+"popover.provider_updated_ago" = "به‌روزرسانی %@";
+"popover.provider_no_data" = "هنوز داده‌ای از مصرف نیست";
+"multiprofile.primary_provider" = "ارائه‌دهنده اصلی";
+"multiprofile.primary_provider_description" = "در حالت تکی در نوار منو نمایش داده می‌شود و با میانبر نمایه بعدی عوض می‌شود.";
+"multiprofile.select_providers" = "ارائه‌دهندگانی که نمایش داده شوند:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "ظاهر نوار منو برای این ارائه‌دهنده";
+"settings.tree.add_profile" = "افزودن نمایه";
+"settings.tree.add_provider" = "افزودن ارائه‌دهنده";
+"settings.tree.active" = "نمایه فعال این ارائه‌دهنده";
+"settings.tree.set_active" = "فعال کردن";
+"profiles.single_profile_provider" = "فقط یک نمایه";
+"section.app_all_profiles" = "برنامه · همه نمایه‌ها";
+"section.provider_all_profiles" = "%@ · همه نمایه‌ها";
+"settings.scope.active" = "فعال";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "سهمیهٔ هفتگی SuperGrok";
+"setup.choose_provider.grok_hint" = "سهمیهٔ هفتگی SuperGrok از Grok CLI";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "سهمیهٔ هفتگی اشتراک از Grok CLI واردشده";
+"grok.login_detected" = "فایل ورود CLI شناسایی شد";
+"grok.login_needed" = "برای ورود، دستور grok login زیر را در ترمینال اجرا کنید و سپس اتصال را آزمایش کنید. برنامه توکن CLI را نمی‌خواند و ذخیره نمی‌کند.";
+"grok.cli_missing" = "Grok Build را نصب کنید، سپس این دستور را در ترمینال اجرا کنید تا در پوشهٔ خانگی Grok این نمایه وارد شوید.";
+"grok.unavailable" = "سهمیهٔ هفتگی در دسترس نیست. آخرین مقدار خوانده‌شده، در صورت وجود، تغییری نمی‌کند.";
+"grok.ambiguous" = "این نمایه به یک پوشهٔ خانگی Grok معتبر نیاز دارد که هیچ نمایهٔ Grok دیگری از آن استفاده نکند.";
+"grok.home_label" = "پوشهٔ خانگی Grok";
+"grok.home_hint" = "برای استفاده از پیش‌فرض خالی بگذارید، یا مسیری وارد کنید که با \U2068/\U2069 یا \U2068~/\U2069 شروع شود. هر نمایهٔ Grok به پوشهٔ جداگانهٔ خود نیاز دارد. پس از راه‌اندازی نمی‌توانید آن را تغییر دهید.";
+"grok.home_fixed" = "برای پیگیری یک پوشهٔ خانگی Grok دیگر، نمایهٔ جدیدی بسازید.";
+"grok.home_invalid" = "یک مسیر مطلق معتبر یا مسیری که با \U2068~/\U2069 شروع می‌شود وارد کنید.";
+"grok.home_taken" = "نمایهٔ Grok دیگری از این پوشه استفاده می‌کند. پوشهٔ دیگری انتخاب کنید.";
+"grok.create_failed" = "نمایه ایجاد نشد. بررسی کنید که پوشهٔ خانگی Grok معتبر باشد و نمایهٔ دیگری از آن استفاده نکند.";
+"grok.test_success" = "متصل — %@، %d%% باقی‌مانده";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "سهمیهٔ روزانهٔ Gemini CLI برای هر مدل";
+"setup.choose_provider.gemini_hint" = "سهمیهٔ روزانهٔ Gemini برای هر مدل، از ورود Gemini CLI";
+"usage.window.daily" = "روزانه";
+"menubar.daily" = "روزانه";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "سهمیهٔ روزانه برای هر مدل، خوانده‌شده با ورود Google در Gemini CLI";
+"gemini.signed_in" = "ورود Gemini CLI پیدا شد";
+"gemini.not_signed_in" = "هیچ ورودی از Gemini CLI روی این Mac وجود ندارد";
+"gemini.test_connection" = "آزمایش اتصال";
+"gemini.test_success" = "متصل: %d مدل، بیشترین مصرف %d%%";
+"gemini.login_title" = "ورود Gemini CLI";
+"gemini.login_subtitle" = "برنامه از حساب Google‌ای استفاده می‌کند که با آن وارد Gemini CLI شده‌اید";
+"gemini.login_hint" = "این دستور را در ترمینال اجرا کنید و گزینهٔ «Login with Google» را انتخاب کنید، سپس روی «پویش مجدد» کلیک کنید.";
+"gemini.install_hint" = "Gemini CLI را نصب کنید، دستور gemini را اجرا کنید و گزینهٔ «Login with Google» را انتخاب کنید، سپس روی «پویش مجدد» کلیک کنید.";
+"gemini.accounts_note" = "با Gemini Code Assist Standard و Enterprise و حساب‌های Google Workspace کار می‌کند. اگر Google اعلام کند که حساب شما از طریق Gemini CLI پشتیبانی نمی‌شود (که ممکن است برای حساب‌های شخصی، AI Pro و Ultra چنین باشد)، به‌جای آن یک نمایهٔ Google Antigravity اضافه کنید: سهمیهٔ مدل‌های Gemini را هم گزارش می‌دهد.";
+"gemini.privacy_note" = "برنامه سهمیه را به همان روشی می‌خواند که دستور /stats در CLI: دو درخواست فقط‌خواندنی به Google، بدون prompt و بدون توکن. فایل ورود CLI هرگز تغییر نمی‌کند و توکنِ تازه‌شده فقط در حافظه نگه داشته می‌شود.";
+"gemini.rescan" = "پویش مجدد";
+"gemini.use_gemini" = "پیگیری Gemini";
+"error.gemini_not_signed_in" = "وارد Gemini CLI نشده‌اید";
+"error.gemini_not_signed_in.suggestion" = "دستور gemini را در ترمینال اجرا کنید و گزینهٔ «Login with Google» را انتخاب کنید.";
+"error.gemini_login_expired" = "ورود Gemini CLI منقضی شده است";
+"error.gemini_login_expired.suggestion" = "برای تازه‌سازی ورود، دستور gemini را یک بار در ترمینال اجرا کنید.";
+"error.gemini_unsupported_account" = "Google دیگر این حساب را از طریق Gemini CLI پشتیبانی نمی‌کند";
+"error.gemini_unsupported_account.suggestion" = "حساب‌های شخصی، AI Pro و Ultra می‌توانند سهمیهٔ Gemini را با یک نمایهٔ Google Antigravity پیگیری کنند.";
+"error.gemini_unexpected_response" = "پاسخ غیرمنتظره از سرویس سهمیهٔ Gemini";

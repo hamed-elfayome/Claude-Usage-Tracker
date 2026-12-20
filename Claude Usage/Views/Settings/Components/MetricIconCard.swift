@@ -76,6 +76,11 @@ struct MetricIconCard: View {
                         .padding(.vertical, Spacing.xs)
 
                     WeekDisplayOptions(config: $config, onConfigChanged: onConfigChanged)
+                } else if config.iconStyle == .icon && metricType != .api {
+                    Divider()
+                        .padding(.vertical, Spacing.xs)
+
+                    RingDisplayOptions(config: $config, onConfigChanged: onConfigChanged)
                 } else if metricType == .api {
                     Divider()
                         .padding(.vertical, Spacing.xs)
@@ -127,6 +132,32 @@ private struct SessionDisplayOptions: View {
     }
 }
 
+// MARK: - Ring Display Options (#184)
+
+private struct RingDisplayOptions: View {
+    @Binding var config: MetricIconConfig
+    let onConfigChanged: () -> Void
+
+    var body: some View {
+        Toggle(isOn: Binding(
+            get: { config.showValueInRing == true },
+            set: { newValue in
+                config.showValueInRing = newValue
+                onConfigChanged()
+            }
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("metric.ring_value".localized)
+                    .font(.system(size: 11, weight: .medium))
+                Text("metric.ring_value_description".localized)
+                    .font(.system(size: 10))
+                    .foregroundColor(.secondary)
+            }
+        }
+        .toggleStyle(.switch)
+    }
+}
+
 // MARK: - Week Display Options
 
 private struct WeekDisplayOptions: View {
@@ -136,7 +167,7 @@ private struct WeekDisplayOptions: View {
     /// Token display mode requires a provider that reports token counts —
     /// percentage-only providers (e.g. Codex) would render "0/0".
     private var availableModes: [WeekDisplayMode] {
-        let supportsTokens = ProfileManager.shared.activeProfile?
+        let supportsTokens = ProfileManager.shared.settingsProfile?
             .provider.descriptor.capabilities.tokenCounts ?? true
         return WeekDisplayMode.allCases.filter { supportsTokens || $0 != .tokens }
     }

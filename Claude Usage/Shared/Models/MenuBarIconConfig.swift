@@ -13,6 +13,7 @@ enum MenuBarMetricType: String, Codable, CaseIterable, Identifiable {
     case week
     case api
     case fable
+    case limiting
 
     var id: String { rawValue }
 
@@ -26,6 +27,8 @@ enum MenuBarMetricType: String, Codable, CaseIterable, Identifiable {
             return "API Credits"
         case .fable:
             return "Fable Weekly Usage"
+        case .limiting:
+            return "metric.limiting_name".localized
         }
     }
 
@@ -39,6 +42,8 @@ enum MenuBarMetricType: String, Codable, CaseIterable, Identifiable {
             return "API:"
         case .fable:
             return "F:"
+        case .limiting:
+            return "L:"
         }
     }
 
@@ -52,6 +57,8 @@ enum MenuBarMetricType: String, Codable, CaseIterable, Identifiable {
             return "API Console billing credits"
         case .fable:
             return "Weekly Fable usage (plans with a Fable limit)"
+        case .limiting:
+            return "metric.limiting_description".localized
         }
     }
 
@@ -65,6 +72,8 @@ enum MenuBarMetricType: String, Codable, CaseIterable, Identifiable {
             return "dollarsign.circle.fill"
         case .fable:
             return "sparkles"
+        case .limiting:
+            return "speedometer"
         }
     }
 }
@@ -178,6 +187,10 @@ struct MetricIconConfig: Codable, Equatable {
     /// Session-specific configuration
     var showNextSessionTime: Bool
 
+    /// "Icon with Bar" style: draw the percentage inside the ring (#184). Optional so
+    /// settings saved before it existed still decode; nil means off.
+    var showValueInRing: Bool?
+
     init(
         metricType: MenuBarMetricType,
         isEnabled: Bool = false,
@@ -236,6 +249,15 @@ struct MetricIconConfig: Codable, Equatable {
             iconStyle: .battery,
             order: 2,
             apiDisplayMode: .remaining
+        )
+    }
+
+    static var limitingDefault: MetricIconConfig {
+        MetricIconConfig(
+            metricType: .limiting,
+            isEnabled: false,
+            iconStyle: .battery,
+            order: 4
         )
     }
 }
@@ -304,6 +326,7 @@ enum MultiProfileIconStyle: String, Codable, CaseIterable {
 /// Configuration for multi-profile display mode
 struct MultiProfileDisplayConfig: Codable, Equatable {
     var iconStyle: MultiProfileIconStyle
+    var showSession: Bool     // If false, show weekly only, in the primary slot (#373)
     var showWeek: Bool        // If false, only show session
     var showProfileLabel: Bool // Show profile name below icon
     var useSystemColor: Bool  // If true, use system accent color instead of status colors
@@ -313,9 +336,11 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
     var excludeWeekendsFromWeeklyPace: Bool // If true, weekly time progress only advances on weekdays
     var showRemainingPercentage: Bool // If true, show remaining capacity instead of used percentage
     var showActiveProfileIndicator: Bool // If true, show a green underline on the active profile's icon
+    var workingTimeSchedule: WorkingTimeSchedule
 
     init(
         iconStyle: MultiProfileIconStyle = .concentric,
+        showSession: Bool = true,
         showWeek: Bool = true,
         showProfileLabel: Bool = true,
         useSystemColor: Bool = false,
@@ -324,9 +349,11 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
         usePaceColoring: Bool = true,
         excludeWeekendsFromWeeklyPace: Bool = false,
         showRemainingPercentage: Bool = false,
-        showActiveProfileIndicator: Bool = false
+        showActiveProfileIndicator: Bool = false,
+        workingTimeSchedule: WorkingTimeSchedule = .init()
     ) {
         self.iconStyle = iconStyle
+        self.showSession = showSession
         self.showWeek = showWeek
         self.showProfileLabel = showProfileLabel
         self.useSystemColor = useSystemColor
@@ -336,12 +363,14 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
         self.excludeWeekendsFromWeeklyPace = excludeWeekendsFromWeeklyPace
         self.showRemainingPercentage = showRemainingPercentage
         self.showActiveProfileIndicator = showActiveProfileIndicator
+        self.workingTimeSchedule = workingTimeSchedule
     }
 
     // MARK: - Codable (Custom decoder for backwards compatibility)
 
     enum CodingKeys: String, CodingKey {
         case iconStyle
+        case showSession
         case showWeek
         case showProfileLabel
         case useSystemColor
@@ -351,12 +380,14 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
         case excludeWeekendsFromWeeklyPace
         case showRemainingPercentage
         case showActiveProfileIndicator
+        case workingTimeSchedule
     }
 
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
         iconStyle = try container.decode(MultiProfileIconStyle.self, forKey: .iconStyle)
+        showSession = try container.decodeIfPresent(Bool.self, forKey: .showSession) ?? true
         showWeek = try container.decode(Bool.self, forKey: .showWeek)
         showProfileLabel = try container.decode(Bool.self, forKey: .showProfileLabel)
         // New properties - provide default values if missing (backwards compatibility)
@@ -367,6 +398,7 @@ struct MultiProfileDisplayConfig: Codable, Equatable {
         excludeWeekendsFromWeeklyPace = try container.decodeIfPresent(Bool.self, forKey: .excludeWeekendsFromWeeklyPace) ?? false
         showRemainingPercentage = try container.decodeIfPresent(Bool.self, forKey: .showRemainingPercentage) ?? false
         showActiveProfileIndicator = try container.decodeIfPresent(Bool.self, forKey: .showActiveProfileIndicator) ?? false
+        workingTimeSchedule = try container.decodeIfPresent(WorkingTimeSchedule.self, forKey: .workingTimeSchedule) ?? .init()
     }
 
     static var `default`: MultiProfileDisplayConfig {
@@ -384,6 +416,7 @@ struct MenuBarIconConfiguration: Codable, Equatable {
     var showPaceMarker: Bool
     var usePaceColoring: Bool
     var excludeWeekendsFromWeeklyPace: Bool
+    var workingTimeSchedule: WorkingTimeSchedule
     var metrics: [MetricIconConfig]
 
     init(
@@ -395,11 +428,13 @@ struct MenuBarIconConfiguration: Codable, Equatable {
         showPaceMarker: Bool = true,
         usePaceColoring: Bool = true,
         excludeWeekendsFromWeeklyPace: Bool = false,
+        workingTimeSchedule: WorkingTimeSchedule = .init(),
         metrics: [MetricIconConfig] = [
             .sessionDefault,
             .weekDefault,
             .apiDefault,
-            .fableDefault
+            .fableDefault,
+            .limitingDefault
         ]
     ) {
         self.colorMode = colorMode
@@ -410,6 +445,7 @@ struct MenuBarIconConfiguration: Codable, Equatable {
         self.showPaceMarker = showPaceMarker
         self.usePaceColoring = usePaceColoring
         self.excludeWeekendsFromWeeklyPace = excludeWeekendsFromWeeklyPace
+        self.workingTimeSchedule = workingTimeSchedule
         self.metrics = metrics
     }
 
@@ -425,6 +461,7 @@ struct MenuBarIconConfiguration: Codable, Equatable {
         case showPaceMarker
         case usePaceColoring
         case excludeWeekendsFromWeeklyPace
+        case workingTimeSchedule
         case metrics
     }
 
@@ -445,10 +482,14 @@ struct MenuBarIconConfiguration: Codable, Equatable {
         showPaceMarker = try container.decodeIfPresent(Bool.self, forKey: .showPaceMarker) ?? false
         usePaceColoring = try container.decodeIfPresent(Bool.self, forKey: .usePaceColoring) ?? false
         excludeWeekendsFromWeeklyPace = try container.decodeIfPresent(Bool.self, forKey: .excludeWeekendsFromWeeklyPace) ?? false
+        workingTimeSchedule = try container.decodeIfPresent(WorkingTimeSchedule.self, forKey: .workingTimeSchedule) ?? .init()
         metrics = try container.decode([MetricIconConfig].self, forKey: .metrics)
         // Configurations saved before the Fable metric existed gain it, switched off.
         if !metrics.contains(where: { $0.metricType == .fable }) {
             metrics.append(.fableDefault)
+        }
+        if !metrics.contains(where: { $0.metricType == .limiting }) {
+            metrics.append(.limitingDefault)
         }
     }
 
@@ -462,6 +503,7 @@ struct MenuBarIconConfiguration: Codable, Equatable {
         try container.encode(showPaceMarker, forKey: .showPaceMarker)
         try container.encode(usePaceColoring, forKey: .usePaceColoring)
         try container.encode(excludeWeekendsFromWeeklyPace, forKey: .excludeWeekendsFromWeeklyPace)
+        try container.encode(workingTimeSchedule, forKey: .workingTimeSchedule)
         try container.encode(metrics, forKey: .metrics)
         // Note: We don't encode monochromeMode anymore - it's only for reading legacy data
     }

@@ -14,15 +14,57 @@ enum OpaqueBackground {
     }
 
     static func make(dark: CGFloat, light: CGFloat) -> NSView {
-        let view = NSView()
-        apply(to: view, dark: dark, light: light)
-        return view
+        OpaqueBackgroundView(dark: dark, light: light)
     }
 
     static func apply(to view: NSView, dark: CGFloat, light: CGFloat) {
+        if let view = view as? OpaqueBackgroundView {
+            view.setTones(dark: dark, light: light)
+            return
+        }
         view.wantsLayer = true
-        let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let isDark = view.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
         view.layer?.backgroundColor = NSColor(calibratedWhite: isDark ? dark : light, alpha: 1.0).cgColor
+    }
+}
+
+/// Picks its shade from its own effective appearance, not the app's, and repaints
+/// when that changes (#384). On macOS 26 a menu bar popover takes the menu bar's
+/// appearance, which follows the wallpaper and can differ from the system's: a
+/// light-mode Mac with a dark menu bar draws white text, and the old app-wide check
+/// put that text on the light shade, so the popover rendered white on white.
+final class OpaqueBackgroundView: NSView {
+    private var dark: CGFloat
+    private var light: CGFloat
+
+    init(dark: CGFloat, light: CGFloat) {
+        self.dark = dark
+        self.light = light
+        super.init(frame: .zero)
+        wantsLayer = true
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    func setTones(dark: CGFloat, light: CGFloat) {
+        guard dark != self.dark || light != self.light else { return }
+        self.dark = dark
+        self.light = light
+        needsDisplay = true
+    }
+
+    override var wantsUpdateLayer: Bool { true }
+
+    override func updateLayer() {
+        let isDark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        layer?.backgroundColor = NSColor(calibratedWhite: isDark ? dark : light, alpha: 1.0).cgColor
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
     }
 }
 
@@ -103,16 +145,6 @@ struct PopoverContentView: View {
     @State private var appeared = false
     @StateObject private var profileManager = ProfileManager.shared
 
-    private func profileInitials(for name: String) -> String {
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
-        }
-        return "?"
-    }
-
     // Computed properties for multi-profile mode support
     private var displayUsage: ClaudeUsage {
         manager.clickedProfileUsage ?? manager.usage
@@ -127,30 +159,67 @@ struct PopoverContentView: View {
         return manager.apiUsage
     }
 
+    private var viewingProfile: Profile? {
+        manager.clickedProfileId.flatMap { id in
+            profileManager.profiles.first(where: { $0.id == id })
+        } ?? profileManager.activeProfile
+    }
+
     /// Provider of the profile being viewed (clicked profile in multi-profile
     /// mode, else the active profile).
     private var displayProvider: Provider {
-        let viewingProfile = manager.clickedProfileId.flatMap { id in
-            profileManager.profiles.first(where: { $0.id == id })
-        } ?? profileManager.activeProfile
-        return viewingProfile?.provider ?? .anthropic
+        viewingProfile?.provider ?? .anthropic
     }
 
     /// Monthly spend target of the profile being viewed (clicked profile in
     /// multi-profile mode, else the active profile).
     private var displayMonthlySpendLimitCents: Double? {
-        let viewingProfile = manager.clickedProfileId.flatMap { id in
-            profileManager.profiles.first(where: { $0.id == id })
-        } ?? profileManager.activeProfile
-        return viewingProfile?.monthlySpendLimitCents
+        viewingProfile?.monthlySpendLimitCents
+    }
+
+    private var displayedActualUsage: ClaudeUsage? {
+        if profileManager.displayMode == .multi {
+            return viewingProfile?.claudeUsage
+        }
+        return profileManager.activeProfile?.claudeUsage
+    }
+
+    private var displayWorkingTimeSchedule: WorkingTimeSchedule? {
+        if profileManager.displayMode == .multi {
+            return profileManager.multiProfileConfig.workingTimeSchedule.active
+        }
+        return profileManager.activeProfile?.iconConfig.workingTimeSchedule.active
+    }
+
+    private var displayExcludeWeekends: Bool {
+        if profileManager.displayMode == .multi {
+            return profileManager.multiProfileConfig.excludeWeekendsFromWeeklyPace
+        }
+        return profileManager.activeProfile?.iconConfig.excludeWeekendsFromWeeklyPace ?? false
+    }
+
+    private var showLimitingQuota: Bool {
+        viewingProfile?.iconConfig.config(for: .limiting)?.isEnabled == true
+    }
+
+    private var limitingQuotaAssessment: QuotaAssessment? {
+        guard showLimitingQuota else { return nil }
+        return LimitingQuotaEvaluator.select(
+            usage: displayedActualUsage,
+            workingTimeSchedule: displayWorkingTimeSchedule,
+            excludeWeekends: displayExcludeWeekends
+        )
     }
 
     var body: some View {
+        let workingTimeSchedule = displayWorkingTimeSchedule
+        let limitingAssessment = limitingQuotaAssessment
+
         VStack(alignment: .leading, spacing: 0) {
             // Header
             SmartHeader(
                 usage: displayUsage,
-                status: manager.status,
+                status: manager.status(for: displayProvider),
                 isRefreshing: isRefreshing,
                 onRefresh: {
                     withAnimation(.easeInOut(duration: 0.3)) {
@@ -199,8 +268,9 @@ struct PopoverContentView: View {
                 }
             }
 
-            // Viewing usage tag (shown in multi-profile mode)
-            if profileManager.displayMode == .multi,
+            // Viewing usage tag: in every-profile mode several items can belong to one
+            // provider, so name the profile whose numbers are shown.
+            if profileManager.displayMode == .multi, profileManager.showsEveryProfile,
                let viewingProfile = manager.clickedProfileId.flatMap({ id in
                    profileManager.profiles.first(where: { $0.id == id })
                }) ?? profileManager.activeProfile {
@@ -211,8 +281,7 @@ struct PopoverContentView: View {
                             .fill(Color.accentColor.opacity(0.15))
                             .frame(width: 20, height: 20)
 
-                        Text(profileInitials(for: viewingProfile.name))
-                            .font(.system(size: 8, weight: .bold, design: .rounded))
+                        ProfileBadgeView(profile: viewingProfile, glyphSize: 11, initialsFontSize: 8)
                             .foregroundColor(.accentColor)
                     }
 
@@ -221,15 +290,15 @@ struct PopoverContentView: View {
                         .foregroundColor(.primary)
                         .lineLimit(1)
 
-                    if viewingProfile.provider != .anthropic {
+                    if viewingProfile.provider != .anthropic && viewingProfile.icon != .providerLogo {
                         ProviderLogoView(provider: viewingProfile.provider, size: 10)
                             .foregroundColor(.secondary)
                     }
 
                     Spacer()
 
-                    if viewingProfile.id == profileManager.activeProfile?.id {
-                        Text("Active")
+                    if viewingProfile.id == profileManager.activeProfile(for: viewingProfile.provider)?.id {
+                        Text("settings.scope.active".localized)
                             .font(.system(size: 8, weight: .semibold))
                             .foregroundColor(.accentColor)
                             .padding(.horizontal, 5)
@@ -255,8 +324,25 @@ struct PopoverContentView: View {
                 usage: displayUsage,
                 apiUsage: displayAPIUsage,
                 provider: displayProvider,
-                monthlySpendLimitCents: displayMonthlySpendLimitCents
+                monthlySpendLimitCents: displayMonthlySpendLimitCents,
+                workingTimeSchedule: workingTimeSchedule,
+                limitingQuotaKind: limitingAssessment?.candidate.kind
             )
+            // One identity per viewed profile: switching between providers
+            // redraws the rows instead of animating one provider's bar into
+            // the other's (the long-window row is shared by every provider).
+            .id(viewingProfile?.id)
+
+            // Single mode: every other provider, each with its own switcher
+            if profileManager.displayMode == .single {
+                OtherProvidersStack(primaryProvider: displayProvider, onManageProfiles: onPreferences)
+            }
+
+            if let limitingAssessment {
+                LimitingQuotaSummaryView(assessment: limitingAssessment)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 8)
+            }
 
             // Contextual Insights
             if showInsights {
@@ -294,14 +380,71 @@ struct PopoverDivider: View {
 struct ProfileSwitcherCompact: View {
     @StateObject private var profileManager = ProfileManager.shared
     @State private var isHovered = false
+    /// The provider whose profiles this switcher lists.
+    let provider: Provider
     let onManageProfiles: () -> Void
+    var font: Font = .system(size: 13, weight: .bold)
+
+    private var providerProfiles: [Profile] { profileManager.profiles(for: provider) }
+    private var activeProfile: Profile? { profileManager.activeProfile(for: provider) }
+    private var switching: ProfileSwitching { provider.descriptor.capabilities.profileSwitching }
 
     var body: some View {
-        Menu {
-            ForEach(profileManager.profiles) { profile in
+        if switching.allowsMultipleProfiles && providerProfiles.count > 1 {
+            menu
+        } else if switching.allowsMultipleProfiles {
+            // One profile: no switching, but offer to add another.
+            alignedMenu {
+                addProfileButton
+            }
+        } else {
+            label
+        }
+    }
+
+    private var label: some View {
+        Text(activeProfile?.name ?? "popover.no_profile".localized)
+            .font(font)
+            .foregroundColor(.primary)
+            .lineLimit(1)
+    }
+
+    private var addProfileButton: some View {
+        Button(action: onManageProfiles) {
+            HStack {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 12))
+                Text(String(format: "popover.add_provider_profile".localized, provider.descriptor.displayName))
+                    .font(.system(size: 12, weight: .medium))
+            }
+        }
+    }
+
+    /// A borderless Menu draws its label as a pop-up button title, inset 3pt
+    /// from the leading edge, so a dropdown name sat right of the provider
+    /// line above it. Give the Menu an empty (hidden) title and draw the name
+    /// as plain text on top: it lines up exactly like the non-menu label, and
+    /// the whole row (with the Menu's chevron) still opens the menu.
+    private func alignedMenu<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        ZStack(alignment: .leading) {
+            Menu(content: content) { label.hidden() }
+                .menuStyle(.borderlessButton)
+                .buttonStyle(.plain)
+                // The popover window can hand this Menu first-responder status on open,
+                // which draws an accent-colored focus ring around the header label.
+                .focusEffectDisabledCompat()
+            label.allowsHitTesting(false)
+        }
+    }
+
+    private var menu: some View {
+        alignedMenu {
+            ForEach(providerProfiles) { profile in
                 Button(action: {
                     Task {
-                        await profileManager.activateProfile(profile.id)
+                        // Switching inside a provider never changes which
+                        // provider the menu bar shows.
+                        await profileManager.activateProfile(profile.id, setsPrimary: false, interactive: true)
                     }
                 }) {
                     HStack(spacing: 8) {
@@ -314,11 +457,6 @@ struct ProfileSwitcherCompact: View {
                         Spacer()
 
                         HStack(spacing: 4) {
-                            if profile.provider != .anthropic {
-                                ProviderLogoView(provider: profile.provider, size: 9)
-                                    .foregroundColor(.secondary)
-                            }
-
                             if profile.hasCliAccount {
                                 Image(systemName: "terminal.fill")
                                     .font(.system(size: 9))
@@ -331,7 +469,7 @@ struct ProfileSwitcherCompact: View {
                                     .foregroundColor(.blue)
                             }
 
-                            if profile.id == profileManager.activeProfile?.id {
+                            if profile.id == activeProfile?.id {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: 10, weight: .semibold))
                                     .foregroundColor(.accentColor)
@@ -343,162 +481,8 @@ struct ProfileSwitcherCompact: View {
 
             Divider()
 
-            Button(action: onManageProfiles) {
-                HStack {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 12))
-                    Text("popover.manage_profiles".localized)
-                        .font(.system(size: 12, weight: .medium))
-                }
-            }
-        } label: {
-            Text(profileManager.activeProfile?.name ?? "popover.no_profile".localized)
-                .font(.system(size: 13, weight: .bold))
-                .foregroundColor(.primary)
-                .lineLimit(1)
+            addProfileButton
         }
-        .menuStyle(.borderlessButton)
-        .buttonStyle(.plain)
-        // The popover window can hand this Menu first-responder status on open,
-        // which draws an accent-colored focus ring around the header label.
-        .focusEffectDisabledCompat()
-    }
-}
-
-// MARK: - Profile Switcher Bar
-
-struct ProfileSwitcherBar: View {
-    @StateObject private var profileManager = ProfileManager.shared
-    @State private var isHovered = false
-    let onManageProfiles: () -> Void
-
-    var body: some View {
-        Menu {
-            ForEach(profileManager.profiles) { profile in
-                Button(action: {
-                    Task {
-                        await profileManager.activateProfile(profile.id)
-                    }
-                }) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "person.circle.fill")
-                            .font(.system(size: 12))
-
-                        Text(profile.name)
-                            .font(.system(size: 12, weight: .medium))
-
-                        Spacer()
-
-                        HStack(spacing: 4) {
-                            if profile.provider != .anthropic {
-                                ProviderLogoView(provider: profile.provider, size: 9)
-                                    .foregroundColor(.secondary)
-                            }
-
-                            if profile.hasCliAccount {
-                                Image(systemName: "terminal.fill")
-                                    .font(.system(size: 9))
-                                    .foregroundColor(.adaptiveGreen)
-                            }
-
-                            if profile.claudeSessionKey != nil {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .font(.system(size: 9))
-                                    .foregroundColor(.blue)
-                            }
-
-                            if profile.id == profileManager.activeProfile?.id {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 10, weight: .semibold))
-                                    .foregroundColor(.accentColor)
-                            }
-                        }
-                    }
-                }
-            }
-
-            Divider()
-
-            Button(action: onManageProfiles) {
-                HStack {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.system(size: 12))
-                    Text("popover.manage_profiles".localized)
-                        .font(.system(size: 12, weight: .medium))
-                }
-            }
-        } label: {
-            HStack(spacing: 8) {
-                // Profile avatar
-                ZStack {
-                    Circle()
-                        .fill(Color.accentColor)
-                        .frame(width: 28, height: 28)
-
-                    Text(profileInitials)
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
-                        .foregroundColor(.white)
-                }
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(profileManager.activeProfile?.name ?? "popover.no_profile".localized)
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.primary)
-                        .lineLimit(1)
-
-                    HStack(spacing: 4) {
-                        if profileManager.profiles.count > 1 {
-                            Text(String(format: "popover.profiles_count".localized, profileManager.profiles.count))
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundColor(.secondary)
-                        } else {
-                            Text("popover.profile_count_singular".localized)
-                                .font(.system(size: 9, weight: .medium))
-                                .foregroundColor(.secondary)
-                        }
-
-                        Text("•")
-                            .font(.system(size: 9))
-                            .foregroundColor(.secondary.opacity(0.5))
-
-                        Text("common.switch".localized)
-                            .font(.system(size: 9, weight: .medium))
-                            .foregroundColor(.secondary)
-                    }
-                }
-
-                Spacer()
-
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundColor(.secondary)
-            }
-            .padding(8)
-            .background(
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(isHovered ? Color.primary.opacity(0.05) : Color.clear)
-            )
-        }
-        .menuStyle(.borderlessButton)
-        .buttonStyle(.plain)
-        // See ProfileSwitcherCompact: suppress the first-responder focus ring.
-        .focusEffectDisabledCompat()
-        .onHover { hovering in
-            withAnimation(.easeInOut(duration: 0.15)) {
-                isHovered = hovering
-            }
-        }
-    }
-
-    private var profileInitials: String {
-        guard let name = profileManager.activeProfile?.name else { return "?" }
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
-        }
-        return "?"
     }
 }
 
@@ -533,26 +517,38 @@ struct SmartHeader: View {
         return profileManager.profiles.first { $0.id == id }
     }
 
-    private func profileInitials(for name: String) -> String {
-        let words = name.split(separator: " ")
-        if words.count >= 2 {
-            return String(words[0].prefix(1) + words[1].prefix(1)).uppercased()
-        } else if let first = words.first {
-            return String(first.prefix(2)).uppercased()
-        }
-        return "?"
+    /// Multi mode: the clicked item's provider. Single mode: the primary provider.
+    private var headerProvider: Provider {
+        if isMultiProfileMode, let clicked = clickedProfile { return clicked.provider }
+        return profileManager.activeProfile?.provider ?? profileManager.primaryProvider
+    }
+
+    /// The provider's human status page (the descriptor holds the Statuspage
+    /// API endpoint; the page is its scheme + host).
+    private var statusPageURL: URL? {
+        guard let api = headerProvider.descriptor.statusPageURL,
+              let scheme = api.scheme, let host = api.host else { return nil }
+        return URL(string: "\(scheme)://\(host)")
     }
 
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                ProfileSwitcherCompact(onManageProfiles: onManageProfiles)
+                // Provider, so the popover never relies on profile names to
+                // say whose usage this is
+                HStack(spacing: 4) {
+                    ProviderLogoView(provider: headerProvider, size: 10)
+                    Text(headerProvider.descriptor.displayName)
+                        .font(.system(size: 10, weight: .semibold))
+                }
+                .foregroundColor(.secondary)
 
-                // Status
+                ProfileSwitcherCompact(provider: headerProvider, onManageProfiles: onManageProfiles)
+
+                // Status (only for providers with a status page)
+                if let statusPage = statusPageURL {
                 Button(action: {
-                    if let url = URL(string: "https://status.claude.com") {
-                        NSWorkspace.shared.open(url)
-                    }
+                    NSWorkspace.shared.open(statusPage)
                 }) {
                     HStack(spacing: 4) {
                         Circle()
@@ -565,7 +561,8 @@ struct SmartHeader: View {
                     }
                 }
                 .buttonStyle(.plain)
-                .help("Click to open status.claude.com")
+                .help("popover.status_open_help".localized(with: statusPage.host ?? ""))
+                }
             }
 
             Spacer()
@@ -577,6 +574,8 @@ struct SmartHeader: View {
                 // Refresh
                 HeaderIconButton(
                     icon: "arrow.clockwise",
+                    label: "common.refresh".localized,
+                    shortcut: "r",
                     isRefreshing: isRefreshing,
                     action: onRefresh
                 )
@@ -585,6 +584,8 @@ struct SmartHeader: View {
                 // Settings
                 HeaderIconButton(
                     icon: "gearshape.fill",
+                    label: "common.settings".localized,
+                    shortcut: ",",
                     fontSize: 12,
                     action: onPreferences
                 )
@@ -598,6 +599,10 @@ struct SmartHeader: View {
 // MARK: - Header Icon Button
 struct HeaderIconButton: View {
     let icon: String
+    /// Tooltip and VoiceOver name: the button shows only an icon.
+    let label: String
+    /// ⌘-key shortcut, shown in the tooltip ("Refresh (⌘R)").
+    var shortcut: Character? = nil
     var fontSize: CGFloat = 10.5
     var isRefreshing: Bool = false
     let action: () -> Void
@@ -626,10 +631,26 @@ struct HeaderIconButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .modifier(CommandShortcut(key: shortcut))
+        .help(shortcut.map { "\(label) (⌘\(String($0).uppercased()))" } ?? label)
+        .accessibilityLabel(label)
         .onHover { hovering in
             withAnimation(.easeInOut(duration: 0.15)) {
                 isHovered = hovering
             }
+        }
+    }
+}
+
+/// `.keyboardShortcut(key, modifiers: .command)` when a key is given.
+private struct CommandShortcut: ViewModifier {
+    let key: Character?
+
+    func body(content: Content) -> some View {
+        if let key {
+            content.keyboardShortcut(KeyEquivalent(key), modifiers: .command)
+        } else {
+            content
         }
     }
 }
@@ -714,6 +735,11 @@ struct KeepAwakeHeaderButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        // The hover card is not read by VoiceOver: name the button and its state
+        .accessibilityLabel("section.keep_awake_title".localized)
+        .accessibilityValue(isActive || isArmed
+            ? (isActive ? "keep_awake.status_active".localized : "keep_awake.state_auto_armed".localized)
+            : "keep_awake.state_off".localized)
         .contextMenu {
             if isActive {
                 Button("keep_awake.menu_off".localized) { service.smartToggle() }
@@ -888,6 +914,8 @@ struct SmartUsageDashboard: View {
     let apiUsage: APIUsage?
     var provider: Provider = .anthropic
     var monthlySpendLimitCents: Double? = nil
+    var workingTimeSchedule: WorkingTimeSchedule? = nil
+    var limitingQuotaKind: LimitingQuotaCandidate.Kind? = nil
     @StateObject private var profileManager = ProfileManager.shared
     private var capabilities: ProviderCapabilities {
         provider.descriptor.capabilities
@@ -932,25 +960,57 @@ struct SmartUsageDashboard: View {
         SharedDataStore.shared.loadPopoverTimeDisplay()
     }
 
+    /// The organization reports a monthly spend limit for the member, so the
+    /// Monthly Spend bar below tracks a limit and "no limits" would be wrong.
+    /// A target the user set themselves doesn't count: it isn't a plan limit.
+    private var showsReportedSpendLimit: Bool {
+        capabilities.personalSpend
+            && usage.personalSpendUsed != nil
+            && usage.personalSpendLimit != nil
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
+            // Providers that report more quotas than the session/weekly pair
+            // (Antigravity's model groups) list all of them; the pair then
+            // only drives the menu bar.
+            ForEach(usage.quotas) { quota in
+                UsageRow(
+                    title: quota.titleKey.localized,
+                    // Same labels as the session and All models rows of other providers.
+                    tag: quota.window == .weekly ? "menubar.weekly".localized : quota.window == .daily ? "menubar.daily".localized : nil,
+                    subtitle: quota.window == .session ? "menubar.5_hour_window".localized : nil,
+                    usedPercentage: quota.usedPercentage,
+                    showRemaining: showRemainingPercentage,
+                    resetTime: quota.resetTime,
+                    periodDuration: quota.window == .session ? Constants.sessionWindow : quota.window == .daily ? 24 * 3600 : Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: quota.window == .weekly && excludeWeekendsFromWeeklyPace,
+                    timeDisplay: timeDisplay
+                )
+            }
+
             // Primary: Session Usage (absent on plans without a 5-hour window, e.g. Ultra)
-            if usage.hasSessionLimit {
+            if usage.quotas.isEmpty && usage.hasSessionLimit {
                 UsageRow(
                     title: (showRemainingPercentage ? "menubar.session_remaining" : "menubar.session_usage").localized,
                     subtitle: "menubar.5_hour_window".localized,
                     usedPercentage: usage.effectiveSessionPercentage,
                     showRemaining: showRemainingPercentage,
-                    resetTime: usage.sessionResetTime,
+                    resetTime: usage.knownSessionResetTime,
                     periodDuration: Constants.sessionWindow,
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .session,
                     timeDisplay: timeDisplay
                 )
             }
 
-            if usage.designWeeklyTokensUsed > 0 {
+            if usage.designWeeklyTokensUsed > 0 && SharedDataStore.shared.isPopoverModelRowShown(.design) {
                 UsageRow(
                     title: "menubar.design_usage".localized,
                     tag: "menubar.weekly".localized,
@@ -958,29 +1018,37 @@ struct SmartUsageDashboard: View {
                     usedPercentage: usage.designWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.designWeeklyResetTime,
-                    periodDuration: nil,
+                    periodDuration: Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .design,
                     timeDisplay: timeDisplay
                 )
             }
 
             // All Models (Weekly). Absent when the plan reports no limits at all,
             // as the free plan does (#312); a 0% bar there would look like a reading.
-            if usage.hasWeeklyLimit {
+            if usage.quotas.isEmpty && usage.hasWeeklyLimit {
                 UsageRow(
                     title: "menubar.all_models".localized,
                     tag: "menubar.weekly".localized,
                     subtitle: nil,
                     usedPercentage: usage.weeklyPercentage,
                     showRemaining: showRemainingPercentage,
-                    resetTime: usage.weeklyResetTime,
+                    resetTime: usage.knownWeeklyResetTime,
                     periodDuration: Constants.weeklyWindow,
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,
                     excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .allModels,
                     timeDisplay: timeDisplay
                 )
-            } else if !usage.hasSessionLimit {
+            } else if usage.quotas.isEmpty && !usage.hasSessionLimit && !showsReportedSpendLimit {
                 Text("popover.no_limits_reported".localized)
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
@@ -989,7 +1057,7 @@ struct SmartUsageDashboard: View {
                     .padding(.vertical, 8)
             }
 
-            if usage.fableWeeklyTokensUsed > 0 {
+            if usage.fableWeeklyTokensUsed > 0 && SharedDataStore.shared.isPopoverModelRowShown(.fable) {
                 UsageRow(
                     title: "menubar.fable_usage".localized,
                     tag: "menubar.weekly".localized,
@@ -997,7 +1065,13 @@ struct SmartUsageDashboard: View {
                     usedPercentage: usage.fableWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.fableWeeklyResetTime,
-                    periodDuration: nil,
+                    periodDuration: Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .fable,
                     timeDisplay: timeDisplay
                 )
             }
@@ -1009,19 +1083,32 @@ struct SmartUsageDashboard: View {
                     subtitle: nil,
                     usedPercentage: usage.opusWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
-                    resetTime: nil,
-                    periodDuration: nil
+                    resetTime: workingTimeSchedule == nil ? nil : usage.opusWeeklyResetTime,
+                    periodDuration: workingTimeSchedule == nil ? nil : Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .opus,
+                    timeDisplay: timeDisplay
                 )
             }
 
-            if usage.sonnetWeeklyTokensUsed > 0 {
+            if usage.sonnetWeeklyTokensUsed > 0 && SharedDataStore.shared.isPopoverModelRowShown(.sonnet) {
                 UsageRow(
                     title: "menubar.sonnet_usage".localized,
                     subtitle: nil,
                     usedPercentage: usage.sonnetWeeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.sonnetWeeklyResetTime,
-                    periodDuration: nil,
+                    periodDuration: Constants.weeklyWindow,
+                    showTimeMarker: showTimeMarker,
+                    showPaceMarker: showPaceMarker,
+                    usePaceColoring: usePaceColoring,
+                    excludeWeekends: excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule,
+                    isLimitingQuota: limitingQuotaKind == .sonnet,
                     timeDisplay: timeDisplay
                 )
             }
@@ -1060,7 +1147,7 @@ struct SmartUsageDashboard: View {
                 MonthlySpendRow(
                     usedMinorUnits: personalUsed,
                     currency: usage.personalSpendCurrency ?? "USD",
-                    limitCents: monthlySpendLimitCents,
+                    limitCents: usage.effectiveMonthlySpendLimit(targetCents: monthlySpendLimitCents),
                     showRemaining: showRemainingPercentage
                 )
             }
@@ -1120,6 +1207,8 @@ struct UsageRow: View {
     var showPaceMarker: Bool = true
     var usePaceColoring: Bool = true
     var excludeWeekends: Bool = false
+    var workingTimeSchedule: WorkingTimeSchedule? = nil
+    var isLimitingQuota: Bool = false
     var timeDisplay: PopoverTimeDisplay = .resetTime
 
     private var displayPercentage: Double {
@@ -1142,7 +1231,8 @@ struct UsageRow: View {
             resetTime: resetTime,
             duration: periodDuration ?? 0,
             showRemaining: false,
-            excludingWeekends: excludeWeekends
+            excludingWeekends: excludeWeekends,
+            workingTimeSchedule: workingTimeSchedule
         )
     }
 
@@ -1185,6 +1275,13 @@ struct UsageRow: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 5) {
+                        if isLimitingQuota {
+                            Image(systemName: "speedometer")
+                                .font(.system(size: 9, weight: .semibold))
+                                .foregroundColor(.accentColor)
+                                .accessibilityHidden(true)
+                        }
+
                         Text(title)
                             .font(.system(size: 13, weight: .medium))
                             .foregroundColor(.primary)
@@ -1214,14 +1311,18 @@ struct UsageRow: View {
 
                 // Number stays prominent; the Used/Remaining word is smaller so
                 // the title keeps its room in the 280pt popover.
-                (Text("\(Int(displayPercentage))%")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                 + Text(" \(percentageLabel)")
-                    .font(.system(size: 10, weight: .medium)))
-                    .foregroundColor(statusColor)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .accessibilityLabel(percentageText)
+                HStack(spacing: 3) {
+                    UsageLevelSymbol(level: statusLevel, color: statusColor)
+                    (Text("\(Int(displayPercentage))%")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                     + Text(" \(percentageLabel)")
+                        .font(.system(size: 10, weight: .medium)))
+                        .foregroundColor(statusColor)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(UsageLevelSymbol.spoken(percentageText, level: statusLevel))
             }
 
             // Progress bar
@@ -1246,9 +1347,9 @@ struct UsageRow: View {
             }
             .frame(height: 4)
 
-            // Reset time
+            // Reset time, then how far from even pace (#306)
             if let reset = resetTime {
-                Text(resetTimeText(for: reset))
+                Text(resetTimeText(for: reset) + (paceOffsetText.map { " · " + $0 } ?? ""))
                     .font(.system(size: 9))
                     .foregroundColor(.secondary)
             }
@@ -1257,7 +1358,10 @@ struct UsageRow: View {
         .padding(.vertical, 8)
         .background(
             RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(Color.primary.opacity(0.1), lineWidth: 0.5)
+                .strokeBorder(
+                    isLimitingQuota ? Color.accentColor.opacity(0.55) : Color.primary.opacity(0.1),
+                    lineWidth: isLimitingQuota ? 1 : 0.5
+                )
         )
     }
 
@@ -1269,6 +1373,191 @@ struct UsageRow: View {
             return "menubar.resets_in".localized(with: reset.timeRemainingString())
         case .both:
             return "menubar.resets_both".localized(with: reset.timeRemainingString(), reset.resetTimeString())
+        }
+    }
+
+    /// "1h 20m ahead of pace" / "40m under pace", shown with the pace marker. Hidden
+    /// within a minute of even pace.
+    private var paceOffsetText: String? {
+        // The timeline counts only paced time (weekdays, or working hours when a
+        // schedule is on), so the gap converts to the time that actually counts.
+        guard showPaceMarker, let period = periodDuration,
+              let timeline = UsageStatusCalculator.pacingTimeline(
+                resetTime: resetTime, duration: period,
+                excludingWeekends: excludeWeekends, workingTimeSchedule: workingTimeSchedule
+              ) else { return nil }
+        let offset = UsageStatusCalculator.paceOffset(
+            usedPercentage: usedPercentage, elapsedFraction: timeline.elapsedFraction,
+            period: timeline.totalPacedSeconds
+        )
+        guard abs(offset) >= 60 else { return nil }
+        let amount = Date(timeIntervalSinceNow: abs(offset)).timeRemainingString()
+        return (offset > 0 ? "menubar.pace_ahead" : "menubar.pace_under").localized(with: amount)
+    }
+}
+
+// MARK: - Usage Level Symbol
+
+/// A shape beside a coloured percentage, so the warning and critical levels
+/// do not rely on colour alone: nothing when safe, a circled "!" at warning,
+/// a triangle at critical.
+struct UsageLevelSymbol: View {
+    let level: UsageStatusLevel
+    let color: Color
+
+    var body: some View {
+        if let symbol = Self.symbol(for: level) {
+            Image(systemName: symbol)
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundColor(color)
+                .help(Self.word(for: level) ?? "")
+        }
+    }
+
+    static func symbol(for level: UsageStatusLevel) -> String? {
+        switch level {
+        case .safe: return nil
+        case .moderate: return "exclamationmark.circle.fill"
+        case .critical: return "exclamationmark.triangle.fill"
+        }
+    }
+
+    static func word(for level: UsageStatusLevel) -> String? {
+        switch level {
+        case .safe: return nil
+        case .moderate: return "notifications.threshold.warning".localized
+        case .critical: return "notifications.threshold.critical".localized
+        }
+    }
+
+    /// "80% used, Warning" for VoiceOver.
+    static func spoken(_ text: String, level: UsageStatusLevel) -> String {
+        guard let word = word(for: level) else { return text }
+        return "\(text), \(word)"
+    }
+}
+
+enum LimitingQuotaPopoverFormatter {
+    static func quotaName(for kind: LimitingQuotaCandidate.Kind) -> String {
+        switch kind {
+        case .session: return "menubar.session_usage".localized
+        case .allModels: return "menubar.all_models".localized
+        case .opus: return "menubar.opus_usage".localized
+        case .sonnet: return "menubar.sonnet_usage".localized
+        case .design: return "menubar.design_usage".localized
+        case .fable: return "menubar.fable_usage".localized
+        }
+    }
+
+    static func statusText(for assessment: QuotaAssessment) -> String? {
+        switch assessment.state {
+        case .exhausted:
+            return "popover.limiting.exhausted".localized
+        case .predictedExhaustion:
+            return "popover.limiting.predicted".localized
+        case .noForecast:
+            switch assessment.noForecastReason {
+            case .missingReset:
+                return "popover.limiting.reset_unavailable".localized
+            case .pacingUnavailable, .noElapsedPacedTime, .noRemainingPacedTime:
+                return "popover.limiting.pacing_unavailable".localized
+            case .zeroUsage, .exhaustionAtReset, .notExhaustedBeforeReset, .none:
+                if let projection = assessment.projectedAtReset, projection.isFinite, projection >= 0 {
+                    return "popover.limiting.no_forecast".localized
+                }
+                return "popover.limiting.pacing_unavailable".localized
+            }
+        case .resetPending:
+            return "popover.limiting.reset_pending".localized
+        case .unavailable:
+            return nil
+        }
+    }
+
+    static func detailText(for assessment: QuotaAssessment, now: Date = Date()) -> String? {
+        switch assessment.state {
+        case .exhausted:
+            guard let reset = assessment.candidate.resetTime else { return nil }
+            return "menubar.resets_time".localized(with: reset.resetTimeString(from: now))
+        case let .predictedExhaustion(date):
+            return date.resetTimeString(from: now)
+        case .noForecast, .resetPending, .unavailable:
+            return nil
+        }
+    }
+}
+
+struct LimitingQuotaSummaryView: View {
+    let assessment: QuotaAssessment
+
+    private var statusColor: Color {
+        switch assessment.state {
+        case .exhausted: return .red
+        case .predictedExhaustion: return .orange
+        case .noForecast:
+            return assessment.projectedAtReset == nil ? .secondary : .adaptiveGreen
+        case .resetPending, .unavailable: return .secondary
+        }
+    }
+
+    private var iconName: String {
+        switch assessment.state {
+        case .exhausted: return "exclamationmark.circle.fill"
+        case .predictedExhaustion: return "clock.badge.exclamationmark"
+        case .noForecast: return "checkmark.circle.fill"
+        case .resetPending, .unavailable: return "arrow.clockwise"
+        }
+    }
+
+    var body: some View {
+        if let statusText = LimitingQuotaPopoverFormatter.statusText(for: assessment) {
+            HStack(alignment: .top, spacing: 8) {
+                Image(systemName: iconName)
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundColor(statusColor)
+                    .padding(.top, 1)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 5) {
+                        Text(LimitingQuotaPopoverFormatter.quotaName(for: assessment.candidate.kind))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(.primary)
+                            .lineLimit(1)
+
+                        Text("metric.limiting_name".localized)
+                            .font(.system(size: 8, weight: .medium))
+                            .foregroundColor(.secondary)
+                            .padding(.horizontal, 5)
+                            .padding(.vertical, 1)
+                            .background(Capsule().fill(Color.primary.opacity(0.07)))
+                            .lineLimit(1)
+                    }
+
+                    Text(statusText)
+                        .font(.system(size: 10, weight: .medium))
+                        .foregroundColor(statusColor)
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if let detailText = LimitingQuotaPopoverFormatter.detailText(for: assessment) {
+                        Text(detailText)
+                            .font(.system(size: 9))
+                            .foregroundColor(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 7)
+            .background(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(statusColor.opacity(0.07))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .strokeBorder(statusColor.opacity(0.2), lineWidth: 0.5)
+                    )
+            )
         }
     }
 }
@@ -1468,7 +1757,7 @@ struct ClaudeStatusRow: View {
                 isHovered = hovering
             }
         }
-        .help("Click to open status.claude.com")
+        .help("popover.status_open_help".localized(with: "status.claude.com"))
     }
 }
 
@@ -1769,9 +2058,14 @@ struct APIUsageCard: View {
 
                 Spacer()
 
-                Text("\(Int(displayPercentage))%")
-                    .font(.system(size: 13, weight: .semibold, design: .rounded))
-                    .foregroundColor(usageColor)
+                HStack(spacing: 3) {
+                    UsageLevelSymbol(level: statusLevel, color: usageColor)
+                    Text("\(Int(displayPercentage))%")
+                        .font(.system(size: 13, weight: .semibold, design: .rounded))
+                        .foregroundColor(usageColor)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(UsageLevelSymbol.spoken("\(Int(displayPercentage))%", level: statusLevel))
             }
 
             // Progress bar

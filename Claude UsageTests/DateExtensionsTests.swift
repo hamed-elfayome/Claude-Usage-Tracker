@@ -3,6 +3,25 @@ import XCTest
 
 final class DateExtensionsTests: XCTestCase {
 
+    // MARK: - ISO 8601 Parsing Tests
+
+    func testFromISO8601AcceptsFractionalSeconds() throws {
+        let date = try XCTUnwrap(Date.fromISO8601("2026-12-17T09:00:00.123456+00:00"))
+        XCTAssertEqual(date.timeIntervalSince1970, 1_797_498_000.123, accuracy: 0.01)
+    }
+
+    func testFromISO8601AcceptsWholeSeconds() throws {
+        // Issue #391
+        let date = try XCTUnwrap(Date.fromISO8601("2026-12-17T09:00:00+00:00"))
+        XCTAssertEqual(date.timeIntervalSince1970, 1_797_498_000, accuracy: 0.001)
+        XCTAssertEqual(Date.fromISO8601("2026-12-17T09:00:00Z"), date)
+    }
+
+    func testFromISO8601RejectsGarbage() {
+        XCTAssertNil(Date.fromISO8601("not a date"))
+        XCTAssertNil(Date.fromISO8601(""))
+    }
+
     // MARK: - Next Monday Tests
 
     func testNextMondayFromSunday() {

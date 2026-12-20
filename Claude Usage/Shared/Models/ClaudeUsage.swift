@@ -17,6 +17,25 @@ struct ClaudeUsage: Codable, Equatable {
     /// no weekly window and no limits at all, as it does for the free plan (#312).
     var hasWeeklyLimit: Bool = true
 
+    /// Whether `sessionResetTime` / `weeklyResetTime` came from the provider. When the
+    /// API sends no parseable reset (e.g. `resets_at: null` before a session starts,
+    /// or a format the parser can't read, #391), those fields hold a synthesized
+    /// placeholder that must not be shown or used for pace.
+    var sessionResetKnown: Bool = true
+    var weeklyResetKnown: Bool = true
+
+    /// The session reset, or `nil` when the provider didn't report one.
+    var knownSessionResetTime: Date? { sessionResetKnown ? sessionResetTime : nil }
+    /// The weekly reset, or `nil` when the provider didn't report one.
+    var knownWeeklyResetTime: Date? { weeklyResetKnown ? weeklyResetTime : nil }
+
+    /// Room left for auto-switch: the session window when the plan has one, otherwise
+    /// the weekly limit (weekly-only providers such as Grok).
+    var hasCapacityForAutoSwitch: Bool {
+        if hasSessionLimit { return effectiveSessionPercentage < 100 }
+        return !hasWeeklyLimit || weeklyPercentage < 100
+    }
+
     /// Returns 0% if there is no session limit or its window has expired, otherwise the raw percentage.
     var effectiveSessionPercentage: Double {
         !hasSessionLimit || sessionResetTime < Date() ? 0.0 : sessionPercentage
@@ -31,6 +50,7 @@ struct ClaudeUsage: Codable, Equatable {
     // Weekly data (Opus only)
     var opusWeeklyTokensUsed: Int
     var opusWeeklyPercentage: Double
+    var opusWeeklyResetTime: Date? = nil
 
     // Weekly data (Sonnet only)
     var sonnetWeeklyTokensUsed: Int
@@ -60,11 +80,21 @@ struct ClaudeUsage: Codable, Equatable {
     // (see ClaudeAPIService.fetchPersonalSpend)
     var personalSpendUsed: Double?
     var personalSpendCurrency: String?
+    /// Member's monthly spend limit as set by the organization, in cents.
+    /// From the `/usage` response's `spend.limit`; `nil` when none is set.
+    var personalSpendLimit: Double?
 
     // Provider plan/credits (populated by providers that report them, e.g. Codex)
     var planType: String?
     var creditsBalance: Double?
     var creditsUnlimited: Bool?
+
+    /// Every quota the provider reports, in display order, for providers whose
+    /// account has more limits than the session/weekly pair that drives the
+    /// menu bar (e.g. Antigravity's per-model-group pools). When non-empty the
+    /// popover lists these instead of the session/weekly rows. Empty for
+    /// providers that report only the pair.
+    var quotas: [UsageQuota] = []
 
     // Metadata
     var lastUpdated: Date
@@ -106,6 +136,7 @@ struct ClaudeUsage: Codable, Equatable {
             weeklyResetTime: Date().nextMonday1259pm(),
             opusWeeklyTokensUsed: 0,
             opusWeeklyPercentage: 0,
+            opusWeeklyResetTime: nil,
             sonnetWeeklyTokensUsed: 0,
             sonnetWeeklyPercentage: 0,
             sonnetWeeklyResetTime: nil,
@@ -125,6 +156,71 @@ struct ClaudeUsage: Codable, Equatable {
         )
     }
 
+    /// The monthly spend limit to measure against: the user's own target when
+    /// set, otherwise the limit the organization reports for the member.
+    func effectiveMonthlySpendLimit(targetCents: Double?) -> Double? {
+        if let target = targetCents, target > 0, target.isFinite { return target }
+        if let limit = personalSpendLimit, limit > 0, limit.isFinite { return limit }
+        return nil
+    }
+
+    /// Month-to-date spend as a percentage of the monthly spend limit, for
+    /// plans whose only reported limit is the organization's spend limit. The
+    /// menu bar shows it in place of the weekly reading. `nil` when the plan
+    /// reports a session or weekly limit, or no spend limit.
+    func reportedMonthlySpendPercentage(targetCents: Double?) -> Double? {
+        guard !hasSessionLimit, !hasWeeklyLimit, personalSpendLimit != nil,
+              let used = personalSpendUsed, used.isFinite,
+              let limit = effectiveMonthlySpendLimit(targetCents: targetCents) else {
+            return nil
+        }
+        // Capped at 999: spend can pass a user's own target many times over, and a
+        // fourth digit would widen a multi-profile item, whose width must not change
+        // between refreshes on macOS 26 (#381). The popover shows the exact amount.
+        return min(max(used / limit * 100.0, 0), 999)
+    }
+
+    /// Takes the `/usage/spend` total only when `/usage` did not report the member's
+    /// spend itself. When `/usage` carries `spend.used`, that is the figure that sits
+    /// next to the organization's limit, and `/usage/spend` has been seen to disagree
+    /// with it (0.00 against claude.ai's $1.12, #375). A limit without a usable `used`
+    /// still takes the `/usage/spend` figure.
+    mutating func applyPersonalSpendFallback(_ personal: (usedMinorUnits: Double, currency: String)) {
+        guard personalSpendLimit == nil || personalSpendUsed == nil else { return }
+        personalSpendUsed = personal.usedMinorUnits
+        personalSpendCurrency = personal.currency
+    }
+
+    /// The calendar month containing `now`, as the reset time (start of the
+    /// next month) and the month's length. Spend is month-to-date in the local
+    /// calendar (see ClaudeAPIService.fetchPersonalSpend).
+    static func currentMonthWindow(now: Date = Date(), calendar: Calendar = .current) -> (resetTime: Date, duration: TimeInterval)? {
+        guard let start = calendar.date(from: calendar.dateComponents([.year, .month], from: now)),
+              let end = calendar.date(byAdding: .month, value: 1, to: start) else {
+            return nil
+        }
+        return (end, end.timeIntervalSince(start))
+    }
+
+}
+
+/// One quota window as the provider reports it, for the popover's full list
+/// (`ClaudeUsage.quotas`).
+struct UsageQuota: Codable, Equatable, Identifiable {
+    enum Window: String, Codable {
+        case session  // 5-hour rolling window
+        case weekly
+        case daily    // e.g. Gemini's per-model daily quota
+    }
+
+    /// The provider's id for the quota (e.g. agy's `3p-weekly`).
+    let id: String
+    /// Localization key of the quota's name (e.g. the model group).
+    let titleKey: String
+    let window: Window
+    let usedPercentage: Double
+    /// `nil` while the window has not started: no countdown is shown then.
+    let resetTime: Date?
 }
 
 /// Usage status level for color coding
@@ -148,15 +244,17 @@ enum UsageStatusLevel {
 extension ClaudeUsage {
     private enum CodingKeys: String, CodingKey {
         case sessionTokensUsed, sessionLimit, sessionPercentage, sessionResetTime, hasSessionLimit, hasWeeklyLimit
+        case sessionResetKnown, weeklyResetKnown
         case weeklyTokensUsed, weeklyLimit, weeklyPercentage, weeklyResetTime
-        case opusWeeklyTokensUsed, opusWeeklyPercentage
+        case opusWeeklyTokensUsed, opusWeeklyPercentage, opusWeeklyResetTime
         case sonnetWeeklyTokensUsed, sonnetWeeklyPercentage, sonnetWeeklyResetTime
         case designWeeklyTokensUsed, designWeeklyPercentage, designWeeklyResetTime
         case fableWeeklyTokensUsed, fableWeeklyPercentage, fableWeeklyResetTime
         case costUsed, costLimit, costCurrency
         case overageBalance, overageBalanceCurrency
-        case personalSpendUsed, personalSpendCurrency
+        case personalSpendUsed, personalSpendCurrency, personalSpendLimit
         case planType, creditsBalance, creditsUnlimited
+        case quotas
         case lastUpdated, userTimezone
     }
 
@@ -175,6 +273,7 @@ extension ClaudeUsage {
             weeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .weeklyResetTime) ?? Date(),
             opusWeeklyTokensUsed: try c.decodeIfPresent(Int.self, forKey: .opusWeeklyTokensUsed) ?? 0,
             opusWeeklyPercentage: try c.decodeIfPresent(Double.self, forKey: .opusWeeklyPercentage) ?? 0,
+            opusWeeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .opusWeeklyResetTime),
             sonnetWeeklyTokensUsed: try c.decodeIfPresent(Int.self, forKey: .sonnetWeeklyTokensUsed) ?? 0,
             sonnetWeeklyPercentage: try c.decodeIfPresent(Double.self, forKey: .sonnetWeeklyPercentage) ?? 0,
             sonnetWeeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .sonnetWeeklyResetTime),
@@ -191,11 +290,15 @@ extension ClaudeUsage {
             overageBalanceCurrency: try c.decodeIfPresent(String.self, forKey: .overageBalanceCurrency),
             personalSpendUsed: try c.decodeIfPresent(Double.self, forKey: .personalSpendUsed),
             personalSpendCurrency: try c.decodeIfPresent(String.self, forKey: .personalSpendCurrency),
+            personalSpendLimit: try c.decodeIfPresent(Double.self, forKey: .personalSpendLimit),
             planType: try c.decodeIfPresent(String.self, forKey: .planType),
             creditsBalance: try c.decodeIfPresent(Double.self, forKey: .creditsBalance),
             creditsUnlimited: try c.decodeIfPresent(Bool.self, forKey: .creditsUnlimited),
+            quotas: (try? c.decodeIfPresent([UsageQuota].self, forKey: .quotas)) ?? [],
             lastUpdated: try c.decodeIfPresent(Date.self, forKey: .lastUpdated) ?? Date(),
             userTimezone: try c.decodeIfPresent(TimeZone.self, forKey: .userTimezone) ?? .current
         )
+        sessionResetKnown = (try? c.decodeIfPresent(Bool.self, forKey: .sessionResetKnown)) ?? true
+        weeklyResetKnown = (try? c.decodeIfPresent(Bool.self, forKey: .weeklyResetKnown)) ?? true
     }
 }

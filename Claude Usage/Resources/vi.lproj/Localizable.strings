@@ -83,6 +83,8 @@
 "menubar.resets_time" = "Đặt lại %@";
 "menubar.resets_in" = "Đặt lại sau %@";
 "menubar.resets_both" = "Đặt lại sau %@ (%@)";
+"menubar.pace_ahead" = "vượt nhịp %@";
+"menubar.pace_under" = "dưới nhịp %@";
 "menubar.click_status" = "Nhấp để mở status.claude.com";
 
 /* ==================== */
@@ -265,6 +267,8 @@
 "error.session_key_not_found" = "Không tìm thấy khoá phiên";
 "error.cli_login_expired" = "Phiên đăng nhập Claude Code đã lưu của %@ đã hết hạn";
 "error.cli_login_expired_suggestion" = "Việc chuyển đổi đã bị huỷ và phiên đăng nhập hiện tại của bạn được giữ nguyên, nên các phiên Claude Code đang chạy vẫn tiếp tục hoạt động. Để liên kết lại %@, hãy chạy /login trong Claude Code bằng tài khoản đó, rồi chuyển sang %@ lại.";
+"error.cli_login_expired_switch_prompt" = "Phiên đăng nhập hiện tại của bạn được giữ nguyên, nên các phiên Claude Code đang chạy vẫn tiếp tục hoạt động. Vẫn chuyển sang %@ để liên kết lại? Sau khi chuyển, hãy chạy /login trong Claude Code bằng tài khoản %@.";
+"error.cli_login_expired_switch_anyway" = "Vẫn chuyển";
 "error.session_key_not_found.suggestion" = "Vui lòng cấu hình khoá phiên Claude của bạn trong Cài đặt";
 "error.session_key_invalid" = "Khoá phiên không hợp lệ";
 "error.session_key_invalid.suggestion" = "Vui lòng kiểm tra định dạng khoá phiên của bạn. Khoá phải bắt đầu bằng 'sk-ant-'";
@@ -366,6 +370,8 @@
 "claudecode.preview_label" = "Xem trước trực tiếp";
 "claudecode.preview_description" = "Đây là cách thanh trạng thái của bạn sẽ hiển thị trong Claude CLI";
 "claudecode.component_model" = "Tên mô hình";
+"claudecode.component_effort" = "Mức suy luận";
+"claudecode.component_effort_description" = "Mức effort hiện tại của phiên, sau tên mô hình (ví dụ: Opus · high)";
 "claudecode.component_directory" = "Tên thư mục";
 "claudecode.component_branch" = "Nhánh Git";
 "claudecode.component_context" = "Cửa sổ ngữ cảnh";
@@ -473,10 +479,12 @@
 "appearance.pace_coloring_title" = "Màu thanh theo nhịp độ";
 "appearance.pace_coloring_description" = "Tô màu thanh tiến trình dựa trên nhịp độ dự kiến thay vì mức dùng hiện tại. Dự đoán xem bạn có đạt giới hạn vào cuối chu kỳ hay không.";
 "appearance.exclude_weekends_title" = "Loại trừ cuối tuần khỏi nhịp độ hàng tuần";
-"appearance.exclude_weekends_description" = "Dấu thời gian và nhịp độ hàng tuần chỉ tiến lên vào ngày làm việc và tạm dừng vào cuối tuần. Hữu ích nếu bạn chủ yếu dùng Claude trong tuần làm việc.";
+"appearance.exclude_weekends_description" = "Dấu thời gian và nhịp độ hàng tuần chỉ tiến lên vào ngày làm việc và tạm dừng vào cuối tuần. Hữu ích nếu bạn chủ yếu làm việc vào ngày thường.";
 "appearance.multiprofile_locked_title" = "Cài đặt giao diện đã bị khoá";
-"appearance.multiprofile_locked_description" = "Các cài đặt này bị tắt khi Hiển thị đa hồ sơ đang hoạt động. Mỗi hồ sơ dùng giao diện riêng ở chế độ đa hồ sơ.";
-"appearance.disable_multiprofile" = "Tắt hiển thị đa hồ sơ";
+"appearance.multiprofile_locked_description" = "Các cài đặt này bị tắt khi Hiển thị đa nhà cung cấp đang hoạt động. Mỗi nhà cung cấp dùng giao diện riêng ở chế độ đa nhà cung cấp.";
+"appearance.disable_multiprofile" = "Tắt hiển thị đa nhà cung cấp";
+"appearance.multiprovider_locked_where" = "Khi nhiều nhà cung cấp dùng chung thanh menu, giao diện của nó được đặt trong Quản lý hồ sơ → Hiển thị nhiều nhà cung cấp. Các cài đặt này áp dụng lại khi chỉ hiển thị một nhà cung cấp.";
+"appearance.open_multiprovider_settings" = "Sửa hiển thị nhiều nhà cung cấp";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -525,23 +533,47 @@
 "profiles.name_label" = "Tên hồ sơ (tuỳ chọn)";
 "profiles.name_placeholder" = "Để trống để dùng tên ngẫu nhiên";
 "profiles.name_hint" = "Nếu để trống, một tên ngẫu nhiên thú vị sẽ được tạo ra!";
+"profile_icon.title" = "Biểu tượng hồ sơ";
+"profile_icon.hint" = "Hiển thị trong vòng tròn trên thanh menu và trong cửa sổ bật lên.";
+"profile_icon.choose" = "Chọn biểu tượng hồ sơ";
+"profile_icon.initial" = "Chữ cái đầu";
+"profile_icon.logo" = "Logo %@";
+"profile_icon.symbol.work" = "Công việc";
+"profile_icon.symbol.home" = "Nhà";
+"profile_icon.symbol.leisure" = "Giải trí";
+"profile_icon.symbol.study" = "Học tập";
+"profile_icon.symbol.school" = "Trường học";
+"profile_icon.symbol.sideProject" = "Dự án phụ";
+"profile_icon.symbol.personal" = "Cá nhân";
+"profile_icon.symbol.favourite" = "Yêu thích";
+"profile_icon.symbol.fast" = "Nhanh";
+"profile_icon.symbol.nature" = "Thiên nhiên";
+"profile_icon.symbol.travel" = "Du lịch";
+"profile_icon.symbol.team" = "Nhóm";
+"profile_icon.symbol.client" = "Khách hàng";
+"profile_icon.symbol.code" = "Mã";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Hiển thị đa hồ sơ";
-"multiprofile.subtitle" = "Hiển thị nhiều hồ sơ trên thanh menu";
-"multiprofile.enable_title" = "Hiện nhiều hồ sơ";
-"multiprofile.enable_description" = "Hiển thị các hồ sơ đã chọn dưới dạng biểu tượng thu gọn cạnh nhau";
+"multiprofile.title" = "Hiển thị đa nhà cung cấp";
+"multiprofile.subtitle" = "Hiển thị nhiều nhà cung cấp trên thanh menu";
+"multiprofile.enable_title" = "Hiện nhiều nhà cung cấp";
+"multiprofile.enable_description" = "Hiển thị các nhà cung cấp đã chọn dưới dạng biểu tượng thu gọn cạnh nhau";
 "multiprofile.select_profiles" = "Chọn hồ sơ để hiển thị:";
-"multiprofile.info" = "Mỗi hồ sơ hiển thị mức sử dụng với màu biểu thị trạng thái (xanh lá/cam/đỏ)";
+"multiprofile.info" = "Mỗi nhà cung cấp hiển thị mức sử dụng của hồ sơ đang hoạt động, với màu biểu thị trạng thái (xanh lá/cam/đỏ)";
 "multiprofile.active_badge" = "Đang hoạt động";
-"multiprofile.at_least_one" = "Phải chọn ít nhất một hồ sơ";
+"multiprofile.at_least_one" = "Phải chọn ít nhất một nhà cung cấp";
+"multiprofile.every_profile" = "Hiện mọi hồ sơ đã chọn";
+"multiprofile.every_profile_description" = "Mỗi hồ sơ một biểu tượng thay vì mỗi nhà cung cấp, để hai tài khoản cùng nhà cung cấp nằm cạnh nhau";
+"multiprofile.at_least_one_profile" = "Phải chọn ít nhất một hồ sơ";
 "multiprofile.icon_style" = "Kiểu biểu tượng";
 "multiprofile.style_circles" = "Hình tròn";
 "multiprofile.style_bars" = "Thanh";
 "multiprofile.style_dots" = "Chấm";
 "multiprofile.style_percent" = "Phần trăm";
+"multiprofile.show_session" = "Hiện mức dùng phiên";
+"multiprofile.show_session_description" = "Hiển thị phiên 5 giờ; tắt để chỉ hiện mức dùng hàng tuần";
 "multiprofile.show_week" = "Hiện mức dùng tuần";
 "multiprofile.show_week_description" = "Hiển thị mức dùng hàng tuần cùng với phiên";
 "multiprofile.show_label" = "Hiện nhãn hồ sơ";
@@ -594,6 +626,8 @@
 /* ==================== */
 "metric.show_countdown" = "Hiện thời gian đến phiên tiếp theo";
 "metric.countdown_description" = "Hiển thị thời gian còn lại (ví dụ: →2H) trong biểu tượng";
+"metric.ring_value" = "Hiện số trong vòng";
+"metric.ring_value_description" = "Hiển thị phần trăm bên trong vòng tròn (ví dụ: 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */
@@ -932,8 +966,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Tuỳ chỉnh hiển thị popover";
-"section.app_settings_title" = "Cài đặt";
-"section.app_settings_desc" = "Cài đặt và khởi động ứng dụng";
+"section.app_settings_title" = "Khởi động";
+"section.app_settings_desc" = "Mở ứng dụng khi đăng nhập";
 "popover.title" = "Popover";
 "popover.subtitle" = "Tuỳ chỉnh cách popover hiển thị thông tin mức sử dụng";
 "popover.display_section" = "Hiển thị";
@@ -943,6 +977,8 @@
 "popover.time_display_remaining" = "Còn lại";
 "popover.time_display_both" = "Cả hai";
 "popover.time_format" = "Định dạng thời gian";
+"popover.model_rows" = "Giới hạn theo mô hình";
+"popover.model_rows_desc" = "Chọn giới hạn hàng tuần theo mô hình mà cửa sổ bật lên hiển thị";
 "popover.time_format_desc" = "Chọn cách hiển thị thời gian trong toàn bộ ứng dụng";
 "popover.time_format_system" = "Hệ thống";
 "popover.time_format_12h" = "12 giờ";
@@ -974,11 +1010,28 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Thông tin đăng nhập đã hết hạn. Cập nhật trong Cài đặt.";
 "popover.banner.refresh_failed" = "Làm mới thất bại %d lần";
+"popover.status_open_help" = "Mở %@";
 "popover.banner.updated_ago" = "Đã cập nhật %d phút trước";
 
 // MARK: - Overage Balance
 "popover.overage_balance" = "Số dư";
 "popover.no_limits_reported" = "Gói này không báo cáo giới hạn sử dụng nên không có gì để theo dõi ở đây.";
+
+"working_time.title" = "Giờ làm việc";
+"working_time.description" = "Tính nhịp sử dụng và dự đoán thời điểm hết hạn mức theo ngày và giờ làm việc của bạn.";
+"working_time.days" = "Ngày làm việc";
+"working_time.start" = "Bắt đầu";
+"working_time.end" = "Kết thúc";
+"working_time.end_of_day" = "Cuối ngày";
+"appearance.exclude_weekends_superseded" = "Giờ làm việc thay thế tùy chọn loại trừ cuối tuần khi được bật.";
+"metric.limiting_name" = "Hạn mức giới hạn";
+"metric.limiting_description" = "Hiển thị hạn mức có khả năng giới hạn công việc của bạn sớm nhất, kèm thời điểm cạn kiệt dự kiến.";
+"popover.limiting.exhausted" = "Đã hết hạn mức";
+"popover.limiting.predicted" = "Dự kiến hết hạn mức";
+"popover.limiting.no_forecast" = "Không dự kiến hết hạn mức trước khi đặt lại";
+"popover.limiting.reset_unavailable" = "Không có thời gian đặt lại; không thể dự đoán lúc hết hạn mức";
+"popover.limiting.pacing_unavailable" = "Không có dữ liệu nhịp sử dụng; không thể dự đoán lúc hết hạn mức";
+"popover.limiting.reset_pending" = "Đang chờ dữ liệu đặt lại được cập nhật";
 
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Tháng này";
@@ -1074,6 +1127,41 @@
 "error.codex_credentials_not_found.suggestion" = "Chạy `codex` để đăng nhập, hoặc dán thông tin đăng nhập trong Cài đặt";
 "error.codex_invalid_response" = "Phản hồi không mong đợi từ API sử dụng Codex";
 "error.codex_server_error" = "API sử dụng Codex trả về lỗi";
+
+/* Google Antigravity */
+"section.antigravity_account_title" = "Tài khoản Antigravity";
+"section.antigravity_account_desc" = "Theo dõi hạn mức Google Antigravity qua agy CLI";
+"setup.choose_provider.antigravity_hint" = "Hạn mức Google Antigravity CLI";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "Theo dõi hạn mức Antigravity của bạn qua agy CLI";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "Hạn mức được đọc bằng cách chạy `agy /usage`, không tốn token";
+"antigravity.cli_found" = "Đã tìm thấy agy CLI";
+"antigravity.cli_not_found" = "Không tìm thấy agy CLI";
+"antigravity.cli_not_found_hint" = "Cài Antigravity CLI và chạy `agy` một lần để đăng nhập bằng Google.";
+"antigravity.one_account_note" = "agy chỉ có một đăng nhập Google, nên mọi hồ sơ Antigravity đều hiển thị cùng một tài khoản. Đăng nhập hoặc đăng xuất bằng `agy` và tất cả hồ sơ sẽ cập nhật theo.";
+"antigravity.rescan" = "Quét lại";
+"antigravity.test_connection" = "Kiểm tra kết nối";
+"antigravity.test_success" = "Kết nối OK";
+"antigravity.percent_left" = "Còn %d%%";
+"antigravity.pool_title" = "Hạn mức trên thanh menu";
+"antigravity.pool_subtitle" = "Các mô hình Antigravity dùng chung giới hạn theo nhóm. Chọn nhóm hiển thị trên thanh menu; cửa sổ bật lên liệt kê mọi nhóm.";
+"antigravity.pool.third_party" = "Mô hình Claude & GPT (5 giờ + hàng tuần)";
+"antigravity.pool.gemini" = "Mô hình Gemini (hàng tuần)";
+"setup.antigravity_detected.title" = "Đã phát hiện Antigravity CLI";
+"setup.antigravity_detected.description" = "Đã tìm thấy agy CLI. Chọn nhóm hạn mức hiển thị trên thanh menu; cửa sổ bật lên liệt kê mọi nhóm.";
+"setup.antigravity_not_detected.title" = "Kết nối Antigravity";
+"setup.antigravity_not_detected.description" = "Không tìm thấy agy CLI. Hãy cài đặt, chạy `agy` một lần để đăng nhập, rồi quét lại.";
+"error.antigravity_cli_not_found" = "Không tìm thấy Antigravity CLI (agy)";
+"error.antigravity_cli_not_found.suggestion" = "Cài Antigravity CLI và chạy `agy` một lần để đăng nhập";
+"error.antigravity_auth_required" = "Cần đăng nhập Antigravity";
+"error.antigravity_auth_required.suggestion" = "Chạy `agy` trong terminal để đăng nhập bằng Google";
+"error.antigravity_timeout" = "Antigravity CLI không phản hồi kịp thời";
+"error.antigravity_cli_failed" = "Antigravity CLI đã báo lỗi";
+"error.antigravity_unexpected_output" = "Đầu ra không mong đợi từ Antigravity CLI";
+"error.antigravity_pool_missing" = "Antigravity không báo cáo nhóm hạn mức này";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
 "notification.usage_updated.body" = "Đã tải dữ liệu sử dụng thành công";
 "notification.usage_updated.title" = "Đã cập nhật mức sử dụng";
 "popover.credits_balance" = "Credits: %@";
@@ -1155,3 +1243,103 @@
 "keep_awake.consent_confirm" = "Thêm hook và bật";
 "keep_awake.problem_hooks" = "Chế độ tự động không thấy Claude Code: thiếu hook trong ~/.claude/settings.json. Tắt rồi bật lại chế độ tự động để cài lại.";
 "keep_awake.problem_listener" = "Chế độ tự động không thấy Claude Code: cổng của trình lắng nghe cục bộ đang được ứng dụng khác hoặc một bản Claude Usage khác sử dụng.";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "Đọc giới hạn gói đăng ký Meta Muse Code từ muse CLI cục bộ";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "Theo dõi khung 5 giờ và giới hạn hàng tuần của Meta Muse Code qua muse CLI cục bộ";
+"muse.connected" = "Đã phát hiện Muse Code CLI";
+"muse.not_connected" = "Không tìm thấy Muse Code CLI";
+"muse.source_cli" = "Nguồn: muse CLI cục bộ (`muse usage --json`)";
+"muse.test_connection" = "Kiểm tra kết nối";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "Tự động phát hiện tệp thực thi `muse` cục bộ";
+"muse.cli_detected" = "Đã tìm thấy `muse` CLI";
+"muse.cli_version" = "Phiên bản %@";
+"muse.live_read_note" = "Đọc trực tiếp hạn mức gói đăng ký mà không bắt đầu lượt mô hình hay tiêu tốn token.";
+"muse.cli_not_detected" = "Không tìm thấy `muse` trên máy Mac này";
+"muse.cli_not_detected_hint" = "Cài Muse Code (1.4.13+) và đăng nhập bằng `muse login`, rồi quét lại.";
+"muse.rescan" = "Quét lại";
+"muse.test_success" = "Đã kết nối: %@";
+"setup.choose_provider.muse_hint" = "Theo dõi mức sử dụng Meta Muse Code qua muse CLI cục bộ";
+"setup.muse_detected.title" = "Muse Code CLI đã sẵn sàng";
+"setup.muse_detected.description" = "Đã tìm thấy `muse` CLI trên máy Mac của bạn và có thể đọc trực tiếp hạn mức gói đăng ký.";
+"setup.muse_not_detected.title" = "Không tìm thấy Muse Code CLI";
+"setup.muse_not_detected.description" = "Cài Muse Code (1.4.13+) và chạy `muse login` trong terminal, rồi nhấn Quét lại.";
+"error.muse_cli_not_found" = "Không tìm thấy Muse Code CLI (`muse`)";
+"error.muse_cli_not_found.suggestion" = "Cài Muse Code và đảm bảo `muse` có sẵn trong ~/.local/bin hoặc Homebrew.";
+"error.muse_cli_outdated" = "Muse Code CLI quá cũ để theo dõi mức sử dụng";
+"error.muse_cli_outdated.suggestion" = "Cập nhật Muse Code lên phiên bản 1.4.13 trở lên.";
+"error.muse_auth_required" = "Chưa đăng nhập Muse Code";
+"error.muse_auth_required.suggestion" = "Chạy `muse login` trong terminal, rồi làm mới mức sử dụng.";
+"error.muse_api_key" = "Muse Code đang dùng API key";
+"error.muse_api_key.suggestion" = "Đăng nhập bằng gói đăng ký Muse Code (`muse login`) để theo dõi giới hạn theo khung và hàng tuần.";
+"error.muse_no_allowance" = "Không có hạn mức gói đăng ký Muse Code nào được báo cáo";
+"error.muse_invalid_response" = "Phản hồi không mong đợi từ `muse usage --json`";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Thêm hồ sơ %@";
+"popover.provider_updated_ago" = "Đã cập nhật %@";
+"popover.provider_no_data" = "Chưa có dữ liệu sử dụng";
+"multiprofile.primary_provider" = "Nhà cung cấp chính";
+"multiprofile.primary_provider_description" = "Hiển thị trên thanh menu ở chế độ đơn và được chuyển bằng phím tắt hồ sơ tiếp theo.";
+"multiprofile.select_providers" = "Nhà cung cấp hiển thị:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Giao diện thanh menu cho nhà cung cấp này";
+"settings.tree.add_profile" = "Thêm hồ sơ";
+"settings.tree.add_provider" = "Thêm nhà cung cấp";
+"settings.tree.active" = "Hồ sơ đang hoạt động của nhà cung cấp này";
+"settings.tree.set_active" = "Đặt làm hoạt động";
+"profiles.single_profile_provider" = "Chỉ một hồ sơ";
+"section.app_all_profiles" = "ỨNG DỤNG · MỌI HỒ SƠ";
+"section.provider_all_profiles" = "%@ · MỌI HỒ SƠ";
+"settings.scope.active" = "Đang dùng";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "Hạn mức hàng tuần của SuperGrok";
+"setup.choose_provider.grok_hint" = "Hạn mức hàng tuần của SuperGrok từ Grok CLI";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Hạn mức gói đăng ký hàng tuần từ Grok CLI đã đăng nhập";
+"grok.login_detected" = "Đã phát hiện tệp đăng nhập CLI";
+"grok.login_needed" = "Để đăng nhập, hãy chạy lệnh grok login bên dưới trong Terminal, sau đó kiểm tra kết nối. Ứng dụng không đọc hoặc lưu token CLI.";
+"grok.cli_missing" = "Cài Grok Build, sau đó chạy lệnh này trong Terminal để đăng nhập vào thư mục home Grok của hồ sơ này.";
+"grok.unavailable" = "Hạn mức hàng tuần không khả dụng. Số liệu gần nhất, nếu có, được giữ nguyên.";
+"grok.ambiguous" = "Hồ sơ này cần một thư mục home Grok hợp lệ mà không hồ sơ Grok nào khác sử dụng.";
+"grok.home_label" = "Thư mục home Grok";
+"grok.home_hint" = "Để trống để dùng mặc định, hoặc nhập đường dẫn bắt đầu bằng / hoặc ~/. Mỗi hồ sơ Grok cần một thư mục riêng. Bạn không thể thay đổi sau khi thiết lập.";
+"grok.home_fixed" = "Để theo dõi một thư mục home Grok khác, hãy tạo hồ sơ mới.";
+"grok.home_invalid" = "Nhập đường dẫn tuyệt đối hợp lệ hoặc đường dẫn bắt đầu bằng ~/.";
+"grok.home_taken" = "Một hồ sơ Grok khác đã dùng thư mục này. Hãy chọn thư mục khác.";
+"grok.create_failed" = "Không thể tạo hồ sơ. Hãy kiểm tra rằng thư mục home Grok hợp lệ và không được hồ sơ khác sử dụng.";
+"grok.test_success" = "Đã kết nối — %@, còn lại %d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Hạn mức hằng ngày của Gemini CLI theo từng mô hình";
+"setup.choose_provider.gemini_hint" = "Hạn mức Gemini hằng ngày theo từng mô hình, từ đăng nhập Gemini CLI";
+"usage.window.daily" = "Hằng ngày";
+"menubar.daily" = "Hàng ngày";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Hạn mức hằng ngày theo từng mô hình, đọc bằng đăng nhập Google của Gemini CLI";
+"gemini.signed_in" = "Đã tìm thấy đăng nhập Gemini CLI";
+"gemini.not_signed_in" = "Không có đăng nhập Gemini CLI trên máy Mac này";
+"gemini.test_connection" = "Kiểm tra kết nối";
+"gemini.test_success" = "Đã kết nối: %d mô hình, cao nhất %d%%";
+"gemini.login_title" = "Đăng nhập Gemini CLI";
+"gemini.login_subtitle" = "Ứng dụng dùng tài khoản Google mà bạn đã đăng nhập vào Gemini CLI";
+"gemini.login_hint" = "Chạy lệnh này trong Terminal và chọn \"Login with Google\", sau đó nhấn Quét lại.";
+"gemini.install_hint" = "Cài Gemini CLI, chạy gemini và chọn \"Login with Google\", sau đó nhấn Quét lại.";
+"gemini.accounts_note" = "Hoạt động với Gemini Code Assist Standard và Enterprise và với tài khoản Google Workspace. Nếu Google báo rằng tài khoản của bạn không được phục vụ qua Gemini CLI (có thể xảy ra với tài khoản cá nhân, AI Pro và Ultra), hãy thêm hồ sơ Google Antigravity thay thế: hồ sơ này cũng báo hạn mức của các mô hình Gemini.";
+"gemini.privacy_note" = "Ứng dụng đọc hạn mức giống cách /stats của CLI: hai yêu cầu chỉ đọc tới Google, không có prompt và không dùng token. Tệp đăng nhập của CLI không bao giờ bị thay đổi, và token được làm mới chỉ được giữ trong bộ nhớ.";
+"gemini.rescan" = "Quét lại";
+"gemini.use_gemini" = "Theo dõi Gemini";
+"error.gemini_not_signed_in" = "Chưa đăng nhập Gemini CLI";
+"error.gemini_not_signed_in.suggestion" = "Chạy gemini trong Terminal và chọn \"Login with Google\".";
+"error.gemini_login_expired" = "Đăng nhập Gemini CLI đã hết hạn";
+"error.gemini_login_expired.suggestion" = "Chạy gemini một lần trong Terminal để làm mới đăng nhập.";
+"error.gemini_unsupported_account" = "Google không còn phục vụ tài khoản này qua Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Tài khoản cá nhân, AI Pro và Ultra có thể theo dõi hạn mức Gemini bằng hồ sơ Google Antigravity.";
+"error.gemini_unexpected_response" = "Phản hồi không mong đợi từ dịch vụ hạn mức Gemini";

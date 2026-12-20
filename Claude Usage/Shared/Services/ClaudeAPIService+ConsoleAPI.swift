@@ -170,9 +170,7 @@ extension ClaudeAPIService {
         let spend = try await spendTask
         let credits = try await creditsTask
 
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let resetsAt = formatter.date(from: spend.resetsAt) ?? Date()
+        let resetsAt = Date.fromISO8601(spend.resetsAt) ?? Date()
 
         // Fetch cost data (non-fatal if it fails)
         var totalCostCents: Double?

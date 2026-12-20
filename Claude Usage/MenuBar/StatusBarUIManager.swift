@@ -12,6 +12,7 @@ import Combine
 final class StatusBarUIManager {
     // Dictionary to hold multiple status items keyed by metric type (single profile mode)
     private var statusItems: [MenuBarMetricType: NSStatusItem] = [:]
+    private var defaultLogoStatusItem: NSStatusItem?
 
     // Dictionary to hold status items keyed by profile ID (multi-profile mode)
     private var multiProfileStatusItems: [UUID: NSStatusItem] = [:]
@@ -19,9 +20,6 @@ final class StatusBarUIManager {
 
     // Current display mode
     private var isMultiProfileMode: Bool = false
-
-    /// Space on each side of a compact dot in multi-profile mode (#316).
-    private static let compactDotHorizontalMargin: CGFloat = 4
 
     private var appearanceObservers: [NSKeyValueObservation] = []
     private var buttonAppearanceObservers: [ObjectIdentifier: NSKeyValueObservation] = [:]
@@ -32,7 +30,9 @@ final class StatusBarUIManager {
     private var lastImageData: [ObjectIdentifier: Data] = [:]
 
     // Icon renderer for creating menu bar images
-    private let renderer = MenuBarIconRenderer()
+    private let renderer = MenuBarIconRenderer.shared
+    private weak var statusItemTarget: AnyObject?
+    private var statusItemAction: Selector?
 
     weak var delegate: StatusBarUIManagerDelegate?
 
@@ -73,33 +73,19 @@ final class StatusBarUIManager {
 
     /// Sets up status bar items based on configuration
     func setup(target: AnyObject, action: Selector, config: MenuBarIconConfiguration) {
+        statusItemTarget = target
+        statusItemAction = action
+
         // Remove all existing items first
         cleanup()
 
         // Check if there are any enabled metrics
         if config.enabledMetrics.isEmpty {
-            // No credentials/metrics - show default app logo
-            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            statusItem.autosaveName = Self.defaultLogoAutosaveName
-            // Override any persisted false from a prior cmd-drag.
-            statusItem.isVisible = true
-
-            if let button = statusItem.button {
-                button.action = action
-                button.target = target
-                button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-                // Set a temporary placeholder - will be updated with actual logo
-                button.title = ""
-            } else {
-                LoggingService.shared.logWarning("Status bar button is nil - screens: \(NSScreen.screens.count)")
-            }
-
-            // Use a special key to identify the default icon
-            statusItems[.session] = statusItem  // Use session as placeholder key
+            createDefaultLogoStatusItem()
             LoggingService.shared.logUIEvent("Status bar initialized with default app logo (no credentials)")
         } else {
             // Create status items for enabled metrics
-            for metricConfig in config.enabledMetrics {
+            for metricConfig in config.enabledMetrics where metricConfig.metricType != .limiting {
                 let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
                 statusItem.autosaveName = Self.autosaveName(for: metricConfig.metricType)
                 // Override any persisted false from a prior cmd-drag.
@@ -119,11 +105,15 @@ final class StatusBarUIManager {
             LoggingService.shared.logUIEvent("Status bar initialized with \(config.enabledMetrics.count) metrics")
         }
 
+        reconcileDefaultLogoStatusItem()
         observeAppearanceChanges()
     }
 
     /// Updates status bar items based on new configuration (incremental approach)
     func updateConfiguration(target: AnyObject, action: Selector, config: MenuBarIconConfiguration) {
+        statusItemTarget = target
+        statusItemAction = action
+
         // Determine what the new set of items should be
         let newMetricTypes: Set<MenuBarMetricType>
         if config.enabledMetrics.isEmpty {
@@ -133,31 +123,32 @@ final class StatusBarUIManager {
             newMetricTypes = Set(config.enabledMetrics.map { $0.metricType })
         }
 
+        if config.enabledMetrics.isEmpty, let statusItem = statusItems[.session] {
+            defaultLogoStatusItem = statusItem
+            statusItem.autosaveName = Self.defaultLogoAutosaveName
+        } else if newMetricTypes.contains(.session), let statusItem = defaultLogoStatusItem {
+            statusItem.autosaveName = Self.autosaveName(for: .session)
+            defaultLogoStatusItem = nil
+        }
+
         let currentMetricTypes = Set(statusItems.keys)
 
         // Step 1: Remove items that are no longer needed
         let itemsToRemove = currentMetricTypes.subtracting(newMetricTypes)
         for metricType in itemsToRemove {
-            if let statusItem = statusItems[metricType] {
-                if let button = statusItem.button {
-                    button.image = nil
-                    button.action = nil
-                    button.target = nil
-                }
-                NSStatusBar.system.removeStatusItem(statusItem)
-                LoggingService.shared.logUIEvent("Removed status item for \(metricType.displayName)")
-            }
-            statusItems.removeValue(forKey: metricType)
+            removeStatusItem(for: metricType)
         }
 
         // Step 2: Add items that are new
-        let itemsToAdd = newMetricTypes.subtracting(currentMetricTypes)
+        let itemsToAdd = newMetricTypes.subtracting(currentMetricTypes).subtracting([.limiting])
         for metricType in itemsToAdd {
+            if config.enabledMetrics.isEmpty {
+                createDefaultLogoStatusItem()
+                continue
+            }
+
             let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            // When enabledMetrics is empty, only .session is in newMetricTypes, so this is safe
-            statusItem.autosaveName = config.enabledMetrics.isEmpty
-                ? Self.defaultLogoAutosaveName
-                : Self.autosaveName(for: metricType)
+            statusItem.autosaveName = Self.autosaveName(for: metricType)
             // Override any persisted false from a prior cmd-drag.
             statusItem.isVisible = true
 
@@ -165,10 +156,6 @@ final class StatusBarUIManager {
                 button.action = action
                 button.target = target
                 button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-                if metricType == .session {
-                    // Default logo placeholder
-                    button.title = ""
-                }
             }
 
             statusItems[metricType] = statusItem
@@ -178,6 +165,7 @@ final class StatusBarUIManager {
         // Step 3: Items that already exist don't need recreation, just keep them
         // Their images will be updated by updateAllButtons() or updateButton()
 
+        reconcileDefaultLogoStatusItem()
         LoggingService.shared.logUIEvent("Status bar configuration updated: removed=\(itemsToRemove.count), added=\(itemsToAdd.count), kept=\(currentMetricTypes.intersection(newMetricTypes).count)")
     }
 
@@ -197,6 +185,7 @@ final class StatusBarUIManager {
             NSStatusBar.system.removeStatusItem(statusItem)
         }
         statusItems.removeAll()
+        defaultLogoStatusItem = nil
 
         // Clean up multi-profile status items
         for (_, statusItem) in multiProfileStatusItems {
@@ -252,7 +241,7 @@ final class StatusBarUIManager {
             // real (coarse-rounded, stable) width. No variable-width solve, no recursion.
             for profile in selectedProfiles {
                 let statusItem = NSStatusBar.system.statusItem(withLength: Self.multiProfilePlaceholderLength)
-                statusItem.autosaveName = Self.autosaveName(forProfileId: profile.id)
+                statusItem.autosaveName = uniqueMultiProfileAutosaveName(for: profile.id)
                 // Override any persisted false from a prior cmd-drag.
                 statusItem.isVisible = true
 
@@ -325,7 +314,7 @@ final class StatusBarUIManager {
                 // Fixed placeholder length (see setupMultiProfile) — avoids the macOS 26
                 // recursive variable-width solve; updateMultiProfileButtons pins the real width.
                 let statusItem = NSStatusBar.system.statusItem(withLength: Self.multiProfilePlaceholderLength)
-                statusItem.autosaveName = Self.autosaveName(forProfileId: profile.id)
+                statusItem.autosaveName = uniqueMultiProfileAutosaveName(for: profile.id)
                 // Override any persisted false from a prior cmd-drag.
                 statusItem.isVisible = true
                 if let button = statusItem.button {
@@ -344,8 +333,8 @@ final class StatusBarUIManager {
     /// Adds a thin green underline to an image to indicate the active profile
     private func addGreenUnderline(to image: NSImage) -> NSImage {
         let newImage = NSImage(size: image.size)
-        newImage.lockFocus()
-        defer { newImage.unlockFocus() }
+        newImage.lockFocusAtMenuBarScale()
+        defer { newImage.unlockFocusAtMenuBarScale() }
         // Shift content up 2px to create a 1px gap above the underline
         image.draw(at: NSPoint(x: 0, y: 2), from: .zero, operation: .copy, fraction: 1.0)
         NSColor.systemGreen.setFill()
@@ -369,15 +358,23 @@ final class StatusBarUIManager {
             // Get usage data for this profile
             let usage = profile.claudeUsage ?? ClaudeUsage.empty
             let showRemaining = config.showRemainingPercentage
+            let workingTimeSchedule = config.workingTimeSchedule.active
 
             // Plans without a 5-hour window (e.g. Ultra) draw weekly in the
             // session (primary) slot and drop the secondary week value, so
             // weekly isn't drawn twice. The session* values below then hold weekly.
-            let hasSessionLimit = usage.hasSessionLimit
+            // Plans whose only limit is the organization's monthly spend limit
+            // draw month-to-date spend against that limit in that slot.
+            // Hiding the session (#373) draws the profile the same way: weekly alone.
+            let hasSessionLimit = usage.hasSessionLimit && config.showSession
             let showWeek = config.showWeek && hasSessionLimit
+            let monthlySpendPercentage = usage.reportedMonthlySpendPercentage(targetCents: profile.monthlySpendLimitCents)
+            let monthWindow = monthlySpendPercentage != nil ? ClaudeUsage.currentMonthWindow() : nil
 
             // Calculate percentages
-            let sessionUsed = hasSessionLimit ? usage.effectiveSessionPercentage : usage.weeklyPercentage
+            let sessionUsed = hasSessionLimit
+                ? usage.effectiveSessionPercentage
+                : monthlySpendPercentage ?? usage.weeklyPercentage
             let weekUsed = usage.weeklyPercentage
 
             let sessionDisplay = UsageStatusCalculator.getDisplayPercentage(
@@ -389,16 +386,35 @@ final class StatusBarUIManager {
                 showRemaining: showRemaining
             )
 
-            let sessionElapsed = UsageStatusCalculator.elapsedFraction(
-                resetTime: hasSessionLimit ? usage.sessionResetTime : usage.weeklyResetTime,
-                duration: hasSessionLimit ? Constants.sessionWindow : Constants.weeklyWindow,
-                showRemaining: false
-            )
+            let sessionElapsed: Double?
+            if hasSessionLimit {
+                sessionElapsed = UsageStatusCalculator.elapsedFraction(
+                    resetTime: usage.knownSessionResetTime,
+                    duration: Constants.sessionWindow,
+                    showRemaining: false,
+                    workingTimeSchedule: workingTimeSchedule
+                )
+            } else if let monthWindow {
+                sessionElapsed = UsageStatusCalculator.elapsedFraction(
+                    resetTime: monthWindow.resetTime,
+                    duration: monthWindow.duration,
+                    showRemaining: false
+                )
+            } else {
+                sessionElapsed = UsageStatusCalculator.elapsedFraction(
+                    resetTime: usage.knownWeeklyResetTime,
+                    duration: Constants.weeklyWindow,
+                    showRemaining: false,
+                    excludingWeekends: config.excludeWeekendsFromWeeklyPace,
+                    workingTimeSchedule: workingTimeSchedule
+                )
+            }
             let weekElapsed = UsageStatusCalculator.elapsedFraction(
-                resetTime: usage.weeklyResetTime,
+                resetTime: usage.knownWeeklyResetTime,
                 duration: Constants.weeklyWindow,
                 showRemaining: false,
-                excludingWeekends: config.excludeWeekendsFromWeeklyPace
+                excludingWeekends: config.excludeWeekendsFromWeeklyPace,
+                workingTimeSchedule: workingTimeSchedule
             )
             let sessionStatus = UsageStatusCalculator.calculateStatus(
                 usedPercentage: sessionUsed,
@@ -460,7 +476,7 @@ final class StatusBarUIManager {
                         weekPercentage: showWeek ? weekDisplay : 0,
                         sessionStatus: sessionStatus,
                         weekStatus: weekStatus,
-                        profileInitial: String(profile.name.prefix(1)),
+                        profileGlyph: ProfileGlyph(profile: profile),
                         monochromeMode: useMonochrome,
                         isDarkMode: menuBarIsDark,
                         useSystemColor: false,
@@ -492,7 +508,7 @@ final class StatusBarUIManager {
                 image = renderer.createCompactDot(
                     percentage: sessionDisplay,
                     status: sessionStatus,
-                    profileInitial: config.showProfileLabel ? String(profile.name.prefix(1)) : nil,
+                    profileGlyph: config.showProfileLabel ? ProfileGlyph(profile: profile) : nil,
                     monochromeMode: useMonochrome,
                     isDarkMode: menuBarIsDark,
                     useSystemColor: false,
@@ -511,7 +527,8 @@ final class StatusBarUIManager {
                     useSystemColor: false,
                     sessionPaceStatus: sessionPaceStatus,
                     weekPaceStatus: showWeek ? weekPaceStatus : nil,
-                    showPaceMarker: config.showPaceMarker
+                    showPaceMarker: config.showPaceMarker,
+                    reserveWeekWidth: config.showWeek && config.showSession
                 )
             }
 
@@ -533,21 +550,14 @@ final class StatusBarUIManager {
             // AppKit skips the recursive variable-width solve.
             //
             // Crucially the length must stay CONSTANT across refreshes: *changing* a
-            // status item's length is itself the recursing op (the "PlusDelta"), so a
-            // per-pixel width jitter between updates (e.g. "5%" vs "45%") would still
-            // crash. Round the width up to a coarse grid so ordinary data changes never
-            // move the length, and only assign when it genuinely changes.
-            //
-            // The compact dot is the exception (#316): its image width comes from
-            // fixed constants, never from usage data, so it is already constant
-            // across refreshes. Rounding it up to the grid doubled the gap between
-            // dots; a fixed margin keeps the length constant without the padding.
-            let stableLength: CGFloat
-            if config.iconStyle == .compact {
-                stableLength = finalImage.size.width + Self.compactDotHorizontalMargin * 2
-            } else {
-                stableLength = ceil(finalImage.size.width / 32.0) * 32.0
-            }
+            // status item's length is itself the recursing op (the "PlusDelta"). Every
+            // multi-profile image therefore has a width that never depends on usage
+            // data (the percentage style reserves its widest text), so the length can
+            // simply be the image width. AppKit adds its standard 8pt on each side of
+            // a pinned length too, exactly as for a variable-length item; adding our
+            // own margin (or rounding up to a grid, as before) made these items about
+            // 1.5x as wide as their neighbours.
+            let stableLength = MenuBarItemLength.stable(imageWidth: finalImage.size.width)
             if abs(statusItem.length - stableLength) > 0.5 {
                 statusItem.length = stableLength
             }
@@ -578,6 +588,27 @@ final class StatusBarUIManager {
     }
 
     /// Get button for a specific profile (multi-profile mode)
+    /// Moves a multi-mode status item to another profile id without
+    /// recreating it, so switching a provider's active profile keeps the same
+    /// menu bar item (and any popover anchored to it).
+    /// A re-keyed item keeps the autosave name of the profile it was created for
+    /// (renaming a live item can make macOS move it). A new item for that profile
+    /// then gets a distinct name, so two live items never share saved state.
+    private func uniqueMultiProfileAutosaveName(for id: UUID) -> NSStatusItem.AutosaveName {
+        let base = Self.autosaveName(forProfileId: id)
+        let inUse = Set(multiProfileStatusItems.values.map(\.autosaveName))
+        guard inUse.contains(base) else { return base }
+        var n = 2
+        while inUse.contains("\(base).\(n)") { n += 1 }
+        return "\(base).\(n)"
+    }
+
+    func rekeyMultiProfileItem(from oldId: UUID, to newId: UUID) {
+        guard oldId != newId, multiProfileStatusItems[newId] == nil,
+              let item = multiProfileStatusItems.removeValue(forKey: oldId) else { return }
+        multiProfileStatusItems[newId] = item
+    }
+
     func button(for profileId: UUID) -> NSStatusBarButton? {
         return multiProfileStatusItems[profileId]?.button
     }
@@ -596,9 +627,105 @@ final class StatusBarUIManager {
 
     // MARK: - UI Updates
 
+    private func removeStatusItem(for metricType: MenuBarMetricType) {
+        guard let statusItem = statusItems.removeValue(forKey: metricType) else { return }
+        if defaultLogoStatusItem === statusItem {
+            defaultLogoStatusItem = nil
+        }
+        if let button = statusItem.button {
+            button.image = nil
+            button.action = nil
+            button.target = nil
+        }
+        NSStatusBar.system.removeStatusItem(statusItem)
+        LoggingService.shared.logUIEvent("Removed status item for \(metricType.displayName)")
+    }
+
+    private func createDefaultLogoStatusItem() {
+        guard defaultLogoStatusItem == nil,
+              let target = statusItemTarget,
+              let action = statusItemAction else { return }
+
+        let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem.autosaveName = Self.defaultLogoAutosaveName
+        statusItem.isVisible = true
+        defaultLogoStatusItem = statusItem
+        statusItems[.session] = statusItem
+
+        if let button = statusItem.button {
+            button.action = action
+            button.target = target
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.title = ""
+            let logoImage = renderer.createDefaultAppLogo(isDarkMode: resolveMenuBarIsDark(for: button))
+            logoImage.isTemplate = true
+            setButtonImage(button, image: logoImage)
+        } else {
+            LoggingService.shared.logWarning("Status bar button is nil - screens: \(NSScreen.screens.count)")
+        }
+        LoggingService.shared.logUIEvent("Created default app logo status item")
+    }
+
+    private func removeDefaultLogoStatusItem() {
+        guard defaultLogoStatusItem != nil else { return }
+        removeStatusItem(for: .session)
+    }
+
+    private func reconcileDefaultLogoStatusItem() {
+        let hasMetricItems = statusItems.contains { $0.value !== defaultLogoStatusItem }
+        if hasMetricItems {
+            removeDefaultLogoStatusItem()
+        } else if defaultLogoStatusItem == nil {
+            createDefaultLogoStatusItem()
+        }
+    }
+
+    private func reconcileLimitingStatusItem(
+        config: MenuBarIconConfiguration,
+        actualUsage: ClaudeUsage?
+    ) {
+        let isEnabled = config.config(for: .limiting)?.isEnabled == true
+        let assessment = isEnabled
+            ? LimitingQuotaEvaluator.select(
+                usage: actualUsage,
+                workingTimeSchedule: config.workingTimeSchedule,
+                excludeWeekends: config.excludeWeekendsFromWeeklyPace
+            )
+            : nil
+        guard assessment != nil else {
+            removeStatusItem(for: .limiting)
+            return
+        }
+        removeDefaultLogoStatusItem()
+        guard statusItems[.limiting] == nil,
+              let target = statusItemTarget,
+              let action = statusItemAction else { return }
+
+        let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        statusItem.autosaveName = Self.autosaveName(for: .limiting)
+        statusItem.isVisible = true
+        if let button = statusItem.button {
+            button.action = action
+            button.target = target
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.title = ""
+        }
+        statusItems[.limiting] = statusItem
+        LoggingService.shared.logUIEvent("Created status item for \(MenuBarMetricType.limiting.displayName)")
+    }
+
+    func reconcileVisibleStatusItems(
+        config: MenuBarIconConfiguration,
+        actualUsage: ClaudeUsage?
+    ) {
+        reconcileLimitingStatusItem(config: config, actualUsage: actualUsage)
+        reconcileDefaultLogoStatusItem()
+    }
+
     /// Updates all status bar buttons based on current usage data
     func updateAllButtons(
         usage: ClaudeUsage,
+        actualUsage: ClaudeUsage?,
         apiUsage: APIUsage?
     ) {
         // Get config from active profile, adjusted for the plan's limits
@@ -609,6 +736,10 @@ final class StatusBarUIManager {
         // fallback logic so users authenticated only via `claude login` don't
         // periodically repaint to the default logo after successful refreshes.
         let hasAnyCredentials = hasAnyAvailableCredentials(for: profile)
+        reconcileVisibleStatusItems(
+            config: config,
+            actualUsage: hasAnyCredentials ? actualUsage : nil
+        )
         if !hasAnyCredentials || config.enabledMetrics.isEmpty {
             // Show default app logo
             if let statusItem = statusItems[.session],  // We use .session as placeholder key
@@ -633,38 +764,53 @@ final class StatusBarUIManager {
             let menuBarIsDark = resolveMenuBarIsDark(for: button)
 
             // Create image directly using our renderer
-            let image = renderer.createImage(
+            guard let image = renderer.createImage(
                 for: metricConfig.metricType,
                 config: metricConfig,
                 globalConfig: config,
                 usage: usage,
+                actualUsage: actualUsage,
                 apiUsage: apiUsage,
                 isDarkMode: menuBarIsDark,
                 colorMode: config.colorMode,
                 singleColorHex: config.singleColorHex,
                 showIconName: config.showIconNames,
-                showNextSessionTime: metricConfig.showNextSessionTime
-            )
+                showNextSessionTime: metricConfig.showNextSessionTime,
+                monthlySpendTargetCents: profile?.monthlySpendLimitCents
+            ) else {
+                if metricConfig.metricType == .limiting {
+                    removeStatusItem(for: .limiting)
+                }
+                continue
+            }
 
             image.isTemplate = config.colorMode == .monochrome && !config.showPaceMarker
             button.image = image
         }
+        reconcileDefaultLogoStatusItem()
     }
 
     /// Updates a specific metric's button
     func updateButton(
         for metricType: MenuBarMetricType,
         usage: ClaudeUsage,
+        actualUsage: ClaudeUsage?,
         apiUsage: APIUsage?
     ) {
-        guard let statusItem = statusItems[metricType],
-              let button = statusItem.button else {
+        // Get config from active profile, adjusted for the plan's limits
+        let profile = ProfileManager.shared.activeProfile
+        let config = (profile?.iconConfig ?? .default).effective(for: usage)
+        guard let metricConfig = config.config(for: metricType) else {
             return
         }
-
-        // Get config from active profile, adjusted for the plan's limits
-        let config = (ProfileManager.shared.activeProfile?.iconConfig ?? .default).effective(for: usage)
-        guard let metricConfig = config.config(for: metricType) else {
+        if metricType == .limiting {
+            reconcileVisibleStatusItems(
+                config: config,
+                actualUsage: hasAnyAvailableCredentials(for: profile) ? actualUsage : nil
+            )
+        }
+        guard let statusItem = statusItems[metricType],
+              let button = statusItem.button else {
             return
         }
 
@@ -672,18 +818,26 @@ final class StatusBarUIManager {
         let menuBarIsDark = resolveMenuBarIsDark(for: button)
 
         // Create image directly using our renderer
-        let image = renderer.createImage(
+        guard let image = renderer.createImage(
             for: metricType,
             config: metricConfig,
             globalConfig: config,
             usage: usage,
+            actualUsage: actualUsage,
             apiUsage: apiUsage,
             isDarkMode: menuBarIsDark,
             colorMode: config.colorMode,
             singleColorHex: config.singleColorHex,
             showIconName: config.showIconNames,
-            showNextSessionTime: metricConfig.showNextSessionTime
-        )
+            showNextSessionTime: metricConfig.showNextSessionTime,
+            monthlySpendTargetCents: profile?.monthlySpendLimitCents
+        ) else {
+            if metricType == .limiting {
+                removeStatusItem(for: .limiting)
+                reconcileDefaultLogoStatusItem()
+            }
+            return
+        }
 
         image.isTemplate = config.colorMode == .monochrome && !config.showPaceMarker
         button.image = image

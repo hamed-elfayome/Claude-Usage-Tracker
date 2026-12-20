@@ -84,6 +84,8 @@
 "menubar.resets_time" = "重置時間 %@";
 "menubar.resets_in" = "%@ 後重置";
 "menubar.resets_both" = "%@ 後重置 (%@)";
+"menubar.pace_ahead" = "比進度快 %@";
+"menubar.pace_under" = "比進度慢 %@";
 "menubar.click_status" = "點選開啟 status.claude.com";
 
 /* ==================== */
@@ -266,6 +268,8 @@
 "error.session_key_not_found" = "未找到 Session 金鑰";
 "error.cli_login_expired" = "%@ 儲存的 Claude Code 登入已過期";
 "error.cli_login_expired_suggestion" = "切換已取消，目前的登入保持不變，正在執行的 Claude Code 工作階段會繼續運作。若要重新連結 %@，請在 Claude Code 中使用該帳號執行 /login，然後再次切換到 %@。";
+"error.cli_login_expired_switch_prompt" = "目前的登入保持不變，因此正在執行的 Claude Code 工作階段會繼續運作。仍要切換到 %@ 以重新連結嗎？切換後，請在 Claude Code 中使用 %@ 的帳號執行 /login。";
+"error.cli_login_expired_switch_anyway" = "仍然切換";
 "error.session_key_not_found.suggestion" = "請在設定中設定您的 Claude Session 金鑰";
 "error.session_key_invalid" = "無效的 Session 金鑰";
 "error.session_key_invalid.suggestion" = "請檢查您的 Session 金鑰格式。它應該以 'sk-ant-' 開頭";
@@ -367,6 +371,8 @@
 "claudecode.preview_label" = "即時預覽";
 "claudecode.preview_description" = "這是您的狀態行在 Claude CLI 中的顯示方式";
 "claudecode.component_model" = "模型名稱";
+"claudecode.component_effort" = "推理強度";
+"claudecode.component_effort_description" = "在模型後顯示工作階段目前的 effort 等級（例如 Opus · high）";
 "claudecode.component_directory" = "目錄名稱";
 "claudecode.component_branch" = "Git 分支";
 "claudecode.component_context" = "上下文視窗";
@@ -474,10 +480,12 @@
 "appearance.pace_coloring_title" = "基於節奏的進度條色彩";
 "appearance.pace_coloring_description" = "根據預測節奏而非目前使用程度為進度條著色。預測您是否會在週期結束前達到限制。";
 "appearance.exclude_weekends_title" = "每週節奏排除週末";
-"appearance.exclude_weekends_description" = "每週時間標記與節奏只在工作日推進，週末暫停。適合主要在工作日使用 Claude 的使用者。";
+"appearance.exclude_weekends_description" = "每週時間標記與節奏只在工作日推進，週末暫停。適合主要在工作日工作的使用者。";
 "appearance.multiprofile_locked_title" = "外觀設定已鎖定";
-"appearance.multiprofile_locked_description" = "當多設定檔顯示啟用時，這些設定會被停用。在多設定檔模式下，每個設定檔使用自己的外觀。";
-"appearance.disable_multiprofile" = "關閉多設定檔顯示";
+"appearance.multiprofile_locked_description" = "當多供應商顯示啟用時，這些設定會被停用。在多供應商模式下，每個供應商使用自己的外觀。";
+"appearance.disable_multiprofile" = "關閉多供應商顯示";
+"appearance.multiprovider_locked_where" = "多個供應商共用選單列時，其外觀在「管理設定檔 → 多供應商顯示」中設定。只顯示一個供應商時，這些設定會再次生效。";
+"appearance.open_multiprovider_settings" = "編輯多供應商顯示";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -526,23 +534,47 @@
 "profiles.name_label" = "設定檔名稱（可選）";
 "profiles.name_placeholder" = "留空以使用隨機名稱";
 "profiles.name_hint" = "如果留空，將生成一個有趣的隨機名稱！";
+"profile_icon.title" = "設定檔圖示";
+"profile_icon.hint" = "顯示在選單列圓圈與彈出視窗中。";
+"profile_icon.choose" = "選擇設定檔圖示";
+"profile_icon.initial" = "首字母";
+"profile_icon.logo" = "%@ 標誌";
+"profile_icon.symbol.work" = "工作";
+"profile_icon.symbol.home" = "家";
+"profile_icon.symbol.leisure" = "休閒";
+"profile_icon.symbol.study" = "學習";
+"profile_icon.symbol.school" = "學校";
+"profile_icon.symbol.sideProject" = "副業專案";
+"profile_icon.symbol.personal" = "個人";
+"profile_icon.symbol.favourite" = "最愛";
+"profile_icon.symbol.fast" = "快速";
+"profile_icon.symbol.nature" = "自然";
+"profile_icon.symbol.travel" = "旅行";
+"profile_icon.symbol.team" = "團隊";
+"profile_icon.symbol.client" = "客戶";
+"profile_icon.symbol.code" = "程式碼";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "多設定檔顯示";
-"multiprofile.subtitle" = "在選單列中顯示多個設定檔";
-"multiprofile.enable_title" = "顯示多個設定檔";
-"multiprofile.enable_description" = "將選定的設定檔並排顯示為緊湊圖示";
+"multiprofile.title" = "多供應商顯示";
+"multiprofile.subtitle" = "在選單列中顯示多個供應商";
+"multiprofile.enable_title" = "顯示多個供應商";
+"multiprofile.enable_description" = "將選定的供應商並排顯示為緊湊圖示";
 "multiprofile.select_profiles" = "選擇要顯示的設定檔：";
-"multiprofile.info" = "每個設定檔顯示使用情況，色彩表示狀態（綠色/橙色/紅色）";
+"multiprofile.info" = "每個供應商顯示其使用中設定檔的使用情況，色彩表示狀態（綠色/橙色/紅色）";
 "multiprofile.active_badge" = "使用中";
-"multiprofile.at_least_one" = "至少必須選擇一個設定檔";
+"multiprofile.at_least_one" = "至少必須選擇一個供應商";
+"multiprofile.every_profile" = "顯示每個已選取的設定檔";
+"multiprofile.every_profile_description" = "每個設定檔一個圖示，而不是每個供應商一個，讓同一供應商的兩個帳號並排顯示";
+"multiprofile.at_least_one_profile" = "至少要選取一個設定檔";
 "multiprofile.icon_style" = "圖示樣式";
 "multiprofile.style_circles" = "圓圈";
 "multiprofile.style_bars" = "長條形";
 "multiprofile.style_dots" = "圓點";
 "multiprofile.style_percent" = "百分比";
+"multiprofile.show_session" = "顯示 Session 使用量";
+"multiprofile.show_session_description" = "顯示 5 小時 Session；關閉後只顯示每週使用量";
 "multiprofile.show_week" = "顯示每週使用量";
 "multiprofile.show_week_description" = "除了 Session 使用量外，還顯示每週使用量";
 "multiprofile.show_label" = "顯示設定檔標籤";
@@ -595,6 +627,8 @@
 /* ==================== */
 "metric.show_countdown" = "顯示到下次 Session 的時間";
 "metric.countdown_description" = "在圖示中顯示剩餘時間（例如 →2H）";
+"metric.ring_value" = "在圓環中顯示數字";
+"metric.ring_value_description" = "在圓圈內顯示百分比（例如 45）";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */
@@ -922,8 +956,8 @@
 /* ==================== */
 "section.popover_title" = "彈出視窗";
 "section.popover_desc" = "自訂彈出視窗顯示";
-"section.app_settings_title" = "設定";
-"section.app_settings_desc" = "軟體設定和啟動";
+"section.app_settings_title" = "啟動";
+"section.app_settings_desc" = "登入時開啟 App";
 "popover.title" = "彈出視窗";
 "popover.subtitle" = "自訂彈出視窗如何顯示使用資訊";
 "popover.display_section" = "顯示";
@@ -933,6 +967,8 @@
 "popover.time_display_remaining" = "剩餘時間";
 "popover.time_display_both" = "兩者";
 "popover.time_format" = "時間格式";
+"popover.model_rows" = "模型限額";
+"popover.model_rows_desc" = "選擇彈出視窗要顯示哪些模型的每週限額";
 "popover.time_format_desc" = "選擇軟體中時間的顯示方式";
 "popover.time_format_system" = "系統";
 "popover.time_format_12h" = "12 小時";
@@ -964,11 +1000,28 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "憑證已過期。請在設定中更新。";
 "popover.banner.refresh_failed" = "重新整理失敗 %d 次";
+"popover.status_open_help" = "開啟 %@";
 "popover.banner.updated_ago" = "%d 分鐘前更新";
 
 // MARK: - Overage Balance
 "popover.overage_balance" = "餘額";
 "popover.no_limits_reported" = "此方案未回報使用限額，因此這裡沒有可顯示的內容。";
+
+"working_time.title" = "工作時間";
+"working_time.description" = "根據您的工作日與工作時間計算使用節奏並預測配額耗盡時間。";
+"working_time.days" = "工作日";
+"working_time.start" = "開始";
+"working_time.end" = "結束";
+"working_time.end_of_day" = "當日結束";
+"appearance.exclude_weekends_superseded" = "啟用工作時間後，將以工作時間取代排除週末設定。";
+"metric.limiting_name" = "限制配額";
+"metric.limiting_description" = "顯示最可能限制您工作的配額，並預測其耗盡時間。";
+"popover.limiting.exhausted" = "配額已耗盡";
+"popover.limiting.predicted" = "預計配額耗盡";
+"popover.limiting.no_forecast" = "預計在重置前不會耗盡配額";
+"popover.limiting.reset_unavailable" = "重置時間無法取得，無法預測配額耗盡時間";
+"popover.limiting.pacing_unavailable" = "使用節奏資料無法取得，無法預測配額耗盡時間";
+"popover.limiting.reset_pending" = "正在等待更新後的重置資料";
 
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "本月";
@@ -1074,7 +1127,7 @@
 "section.codex_account_title" = "Codex 帳戶";
 "section.codex_account_desc" = "連接你的 OpenAI Codex 帳戶";
 "profiles.provider_label" = "供應商";
-"profiles.provider_hint" = "此描述檔追蹤的服務,建立後無法更改。";
+"profiles.provider_hint" = "此設定檔追蹤的服務,建立後無法更改。";
 "usage.window.session" = "工作階段";
 "usage.window.weekly" = "每週";
 "popover.credits_unlimited" = "無限額度";
@@ -1091,7 +1144,7 @@
 "codex.cli_detection_subtitle" = "憑證從 ~/.codex/auth.json 讀取";
 "codex.cli_detected" = "已偵測到 Codex CLI";
 "codex.last_refresh" = "權杖已重新整理 %@";
-"codex.live_read_note" = "憑證會從 auth.json 即時讀取——使用 Codex CLI 登入或登出,此描述檔會自動跟隨。";
+"codex.live_read_note" = "憑證會從 auth.json 即時讀取——使用 Codex CLI 登入或登出,此設定檔會自動跟隨。";
 "codex.cli_not_detected" = "未偵測到 Codex CLI";
 "codex.cli_not_detected_hint" = "安裝 Codex CLI 並執行 `codex` 登入,或在下方貼上憑證。";
 "codex.rescan" = "重新掃描";
@@ -1122,6 +1175,41 @@
 "error.codex_invalid_response" = "Codex 用量 API 傳回非預期回應";
 "error.codex_server_error" = "Codex 用量 API 傳回錯誤";
 
+/* Google Antigravity */
+"section.antigravity_account_title" = "Antigravity 帳戶";
+"section.antigravity_account_desc" = "透過 agy CLI 追蹤 Google Antigravity 配額";
+"setup.choose_provider.antigravity_hint" = "Google Antigravity CLI 配額";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "透過 agy CLI 追蹤你的 Antigravity 配額";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "配額透過執行 `agy /usage` 讀取，不會消耗 token";
+"antigravity.cli_found" = "已找到 agy CLI";
+"antigravity.cli_not_found" = "找不到 agy CLI";
+"antigravity.cli_not_found_hint" = "安裝 Antigravity CLI 並執行一次 `agy` 以使用 Google 登入。";
+"antigravity.one_account_note" = "agy 只有一個 Google 登入，因此每個 Antigravity 設定檔都會顯示同一個帳戶。使用 `agy` 登入或登出，所有設定檔都會跟著更新。";
+"antigravity.rescan" = "重新掃描";
+"antigravity.test_connection" = "測試連線";
+"antigravity.test_success" = "連線正常";
+"antigravity.percent_left" = "剩餘 %d%%";
+"antigravity.pool_title" = "選單列配額";
+"antigravity.pool_subtitle" = "Antigravity 模型依群組共用限額。選擇選單列要顯示的群組；彈出視窗會列出所有群組。";
+"antigravity.pool.third_party" = "Claude 與 GPT 模型（5 小時 + 每週）";
+"antigravity.pool.gemini" = "Gemini 模型（每週）";
+"setup.antigravity_detected.title" = "已偵測到 Antigravity CLI";
+"setup.antigravity_detected.description" = "已找到 agy CLI。選擇選單列要顯示的配額群組；彈出視窗會列出所有群組。";
+"setup.antigravity_not_detected.title" = "連接 Antigravity";
+"setup.antigravity_not_detected.description" = "找不到 agy CLI。請安裝後執行一次 `agy` 登入，然後重新掃描。";
+"error.antigravity_cli_not_found" = "找不到 Antigravity CLI（agy）";
+"error.antigravity_cli_not_found.suggestion" = "安裝 Antigravity CLI 並執行一次 `agy` 登入";
+"error.antigravity_auth_required" = "需要登入 Antigravity";
+"error.antigravity_auth_required.suggestion" = "在終端機執行 `agy` 以使用 Google 登入";
+"error.antigravity_timeout" = "Antigravity CLI 未及時回應";
+"error.antigravity_cli_failed" = "Antigravity CLI 回報了錯誤";
+"error.antigravity_unexpected_output" = "Antigravity CLI 傳回非預期的輸出";
+"error.antigravity_pool_missing" = "Antigravity 未回報此配額群組";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
+
 // MARK: - Terminal Launcher
 "launcher.title" = "終端機啟動器";
 "launcher.subtitle" = "在任何終端機中以此設定檔執行 Claude Code";
@@ -1143,3 +1231,103 @@
 "keep_awake.consent_confirm" = "加入掛鉤並開啟";
 "keep_awake.problem_hooks" = "自動模式無法偵測到 Claude Code：~/.claude/settings.json 中缺少掛鉤。關閉後再重新開啟自動模式即可重新安裝。";
 "keep_awake.problem_listener" = "自動模式無法偵測到 Claude Code：本機監聽連接埠被其他 App 或另一個 Claude Usage 佔用。";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "從本機 muse CLI 讀取 Meta Muse Code 訂閱限額";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "透過本機 muse CLI 追蹤 Meta Muse Code 的 5 小時視窗與每週限額";
+"muse.connected" = "已偵測到 Muse Code CLI";
+"muse.not_connected" = "找不到 Muse Code CLI";
+"muse.source_cli" = "來源：本機 muse CLI（`muse usage --json`）";
+"muse.test_connection" = "測試連線";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "自動偵測本機 `muse` 執行檔";
+"muse.cli_detected" = "已找到 `muse` CLI";
+"muse.cli_version" = "版本 %@";
+"muse.live_read_note" = "直接讀取訂閱額度，不會啟動模型回合，也不會消耗 token。";
+"muse.cli_not_detected" = "在這台 Mac 上找不到 `muse`";
+"muse.cli_not_detected_hint" = "安裝 Muse Code（1.4.13 或更新版本）並以 `muse login` 登入，然後重新掃描。";
+"muse.rescan" = "重新掃描";
+"muse.test_success" = "已連線：%@";
+"setup.choose_provider.muse_hint" = "透過本機 muse CLI 追蹤 Meta Muse Code 用量";
+"setup.muse_detected.title" = "Muse Code CLI 已就緒";
+"setup.muse_detected.description" = "已在你的 Mac 上找到 `muse` CLI，可以直接讀取你的訂閱額度。";
+"setup.muse_not_detected.title" = "找不到 Muse Code CLI";
+"setup.muse_not_detected.description" = "安裝 Muse Code（1.4.13 或更新版本），在終端機執行 `muse login`，然後按一下「重新掃描」。";
+"error.muse_cli_not_found" = "找不到 Muse Code CLI（`muse`）";
+"error.muse_cli_not_found.suggestion" = "安裝 Muse Code，並確認 `muse` 位於 ~/.local/bin 或可透過 Homebrew 使用。";
+"error.muse_cli_outdated" = "Muse Code CLI 版本過舊，無法追蹤用量";
+"error.muse_cli_outdated.suggestion" = "請將 Muse Code 更新至 1.4.13 或更新版本。";
+"error.muse_auth_required" = "尚未登入 Muse Code";
+"error.muse_auth_required.suggestion" = "在終端機執行 `muse login`，然後重新整理用量。";
+"error.muse_api_key" = "Muse Code 正在使用 API key";
+"error.muse_api_key.suggestion" = "使用 Muse Code 訂閱登入（`muse login`）以追蹤視窗與每週限額。";
+"error.muse_no_allowance" = "未回報 Muse Code 訂閱額度";
+"error.muse_invalid_response" = "`muse usage --json` 傳回非預期的回應";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "新增 %@ 設定檔";
+"popover.provider_updated_ago" = "更新於 %@";
+"popover.provider_no_data" = "尚無使用資料";
+"multiprofile.primary_provider" = "主要供應商";
+"multiprofile.primary_provider_description" = "在單一模式下顯示於選單列，並由「下一個設定檔」快捷鍵切換。";
+"multiprofile.select_providers" = "要顯示的供應商：";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "此供應商的選單列外觀";
+"settings.tree.add_profile" = "新增設定檔";
+"settings.tree.add_provider" = "新增供應商";
+"settings.tree.active" = "此供應商的使用中設定檔";
+"settings.tree.set_active" = "設為使用中";
+"profiles.single_profile_provider" = "僅限一個設定檔";
+"section.app_all_profiles" = "App · 所有設定檔";
+"section.provider_all_profiles" = "%@ · 所有設定檔";
+"settings.scope.active" = "使用中";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrok 每週配額";
+"setup.choose_provider.grok_hint" = "來自 Grok CLI 的 SuperGrok 每週配額";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "來自已登入 Grok CLI 的每週訂閱配額";
+"grok.login_detected" = "已偵測到 CLI 登入檔案";
+"grok.login_needed" = "若要登入，請在終端機中執行下方的 grok login 指令，然後測試連線。App 不會讀取或儲存 CLI 權杖。";
+"grok.cli_missing" = "請安裝 Grok Build，然後在終端機中執行此指令，以登入此設定檔的 Grok 主目錄。";
+"grok.unavailable" = "無法取得每週配額。若有上次讀數，將保持不變。";
+"grok.ambiguous" = "此設定檔需要一個有效且未被其他 Grok 設定檔使用的 Grok 主目錄。";
+"grok.home_label" = "Grok 主目錄";
+"grok.home_hint" = "留空以使用預設值，或輸入以 / 或 ~/ 開頭的路徑。每個 Grok 設定檔都需要自己的目錄。設定後無法更改。";
+"grok.home_fixed" = "若要追蹤其他 Grok 主目錄，請建立新的設定檔。";
+"grok.home_invalid" = "請輸入有效的絕對路徑，或以 ~/ 開頭的路徑。";
+"grok.home_taken" = "其他 Grok 設定檔已在使用此目錄。請選擇其他目錄。";
+"grok.create_failed" = "無法建立設定檔。請確認 Grok 主目錄有效，且未被其他設定檔使用。";
+"grok.test_success" = "已連接 — %@，剩餘 %d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Gemini CLI 各模型每日配額";
+"setup.choose_provider.gemini_hint" = "透過 Gemini CLI 登入取得各模型的每日 Gemini 配額";
+"usage.window.daily" = "每日";
+"menubar.daily" = "每日";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "透過 Gemini CLI 的 Google 登入讀取各模型每日配額";
+"gemini.signed_in" = "已找到 Gemini CLI 登入資訊";
+"gemini.not_signed_in" = "此 Mac 上沒有 Gemini CLI 登入資訊";
+"gemini.test_connection" = "測試連線";
+"gemini.test_success" = "已連接：%d 個模型，最高使用 %d%%";
+"gemini.login_title" = "Gemini CLI 登入";
+"gemini.login_subtitle" = "App 使用你登入 Gemini CLI 時所用的 Google 帳戶";
+"gemini.login_hint" = "在終端機中執行此指令並選擇「Login with Google」，然後按一下「重新掃描」。";
+"gemini.install_hint" = "安裝 Gemini CLI，執行 gemini 並選擇「Login with Google」，然後按一下「重新掃描」。";
+"gemini.accounts_note" = "適用於 Gemini Code Assist Standard 與 Enterprise，以及 Google Workspace 帳號。若 Google 回報你的帳號無法透過 Gemini CLI 使用（個人、AI Pro 與 Ultra 帳號可能如此），請改為新增 Google Antigravity 設定檔：它同樣會回報 Gemini 模型的配額。";
+"gemini.privacy_note" = "App 讀取配額的方式與 CLI 的 /stats 相同：向 Google 發出兩個唯讀請求，不含提示詞，也不消耗 token。CLI 的登入檔案絕不會被修改，重新整理後的 token 只保存在記憶體中。";
+"gemini.rescan" = "重新掃描";
+"gemini.use_gemini" = "追蹤 Gemini";
+"error.gemini_not_signed_in" = "未登入 Gemini CLI";
+"error.gemini_not_signed_in.suggestion" = "在終端機執行 gemini 並選擇「Login with Google」。";
+"error.gemini_login_expired" = "Gemini CLI 登入已過期";
+"error.gemini_login_expired.suggestion" = "在終端機執行一次 gemini 以重新整理登入。";
+"error.gemini_unsupported_account" = "Google 已不再透過 Gemini CLI 為此帳戶提供服務";
+"error.gemini_unsupported_account.suggestion" = "個人、AI Pro 和 Ultra 帳戶可以使用 Google Antigravity 設定檔追蹤 Gemini 配額。";
+"error.gemini_unexpected_response" = "Gemini 配額服務傳回非預期的回應";

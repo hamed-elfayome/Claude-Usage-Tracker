@@ -32,11 +32,14 @@ enum ProviderRegistry {
                 autoStartSession: true,
                 overageChecks: true,
                 personalSpend: true,
-                credits: false
+                credits: false,
+                profileSwitching: .cliSwap
             ),
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
+            toolSections: [.claudeCode, .notchHUD],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly"
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.anthropic_hint"
         ),
         .codex: ProviderDescriptor(
             id: .codex,
@@ -52,11 +55,109 @@ enum ProviderRegistry {
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
-                credits: true
+                credits: true,
+                profileSwitching: .trackingOnly
             ),
             credentialSections: [.codexAccount],
+            toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly"
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.codex_hint"
+        ),
+        .antigravity: ProviderDescriptor(
+            id: .antigravity,
+            displayName: "Google Antigravity",
+            logoAssetName: "ProviderLogoAntigravity",
+            logoSystemSymbolFallback: "scope",
+            // Google publishes no Statuspage-compatible feed for Antigravity.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                profileSwitching: .trackingOnly
+            ),
+            credentialSections: [.antigravityAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.session",
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.antigravity_hint"
+        ),
+        .muse: ProviderDescriptor(
+            id: .muse,
+            displayName: "Muse Code",
+            logoAssetName: "ProviderLogoMuse",
+            logoSystemSymbolFallback: "terminal",
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                profileSwitching: .trackingOnly
+            ),
+            credentialSections: [.museAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.session",
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.muse_hint"
+        ),
+        .grok: ProviderDescriptor(
+            id: .grok,
+            displayName: "Grok",
+            logoAssetName: "ProviderLogoGrok",
+            logoSystemSymbolFallback: "sparkles",
+            // xAI publishes no Statuspage-compatible feed.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                profileSwitching: .trackingOnly
+            ),
+            credentialSections: [.grokAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.session",
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.grok_hint"
+        ),
+        .gemini: ProviderDescriptor(
+            id: .gemini,
+            displayName: "Gemini",
+            logoAssetName: "ProviderLogoGemini",
+            logoSystemSymbolFallback: "sparkle",
+            // Google publishes no Statuspage-compatible feed for the Gemini CLI.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                profileSwitching: .trackingOnly
+            ),
+            credentialSections: [.geminiAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.daily",
+            secondaryWindowLabelKey: "usage.window.weekly",
+            setupHintKey: "setup.choose_provider.gemini_hint"
         ),
     ]
 
@@ -75,6 +176,14 @@ enum ProviderRegistry {
             return AnthropicUsageProvider.shared
         case .codex:
             return CodexUsageProvider.shared
+        case .antigravity:
+            return AntigravityUsageProvider.shared
+        case .muse:
+            return MuseUsageProvider.shared
+        case .grok:
+            return GrokUsageProvider.shared
+        case .gemini:
+            return GeminiUsageProvider.shared
         }
     }
 }

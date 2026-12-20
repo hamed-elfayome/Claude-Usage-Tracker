@@ -77,6 +77,8 @@
 "menubar.resets_time" = "%@にリセット";
 "menubar.resets_in" = "%@後にリセット";
 "menubar.resets_both" = "%@でリセット (%@)";
+"menubar.pace_ahead" = "ペースより%@先行";
+"menubar.pace_under" = "ペースより%@余裕";
 "menubar.click_status" = "クリックしてstatus.claude.comを開く";
 
 /* ==================== */
@@ -258,6 +260,8 @@
 "error.session_key_not_found" = "セッションキーが見つかりません";
 "error.cli_login_expired" = "%@ の保存済み Claude Code ログインの有効期限が切れました";
 "error.cli_login_expired_suggestion" = "切り替えはキャンセルされ、現在のログインはそのまま残っているため、実行中の Claude Code セッションは引き続き動作します。%@ を再リンクするには、そのアカウントで Claude Code の /login を実行してから、もう一度 %@ に切り替えてください。";
+"error.cli_login_expired_switch_prompt" = "現在のログインはそのまま残るため、実行中の Claude Code セッションは引き続き動作します。%@ にそのまま切り替えて再リンクしますか？切り替え後に、Claude Code で %@ のアカウントで /login を実行してください。";
+"error.cli_login_expired_switch_anyway" = "そのまま切り替える";
 "error.session_key_not_found.suggestion" = "設定でClaudeセッションキーを構成してください";
 "error.session_key_invalid" = "無効なセッションキー";
 "error.session_key_invalid.suggestion" = "セッションキーの形式を確認してください。'sk-ant-'で始まる必要があります";
@@ -359,6 +363,8 @@
 "claudecode.preview_label" = "ライブプレビュー";
 "claudecode.preview_description" = "Claude CLIでのステータスラインの表示方法";
 "claudecode.component_model" = "モデル名";
+"claudecode.component_effort" = "推論の Effort";
+"claudecode.component_effort_description" = "モデル名の後にセッションの現在の Effort レベルを表示（例：Opus · high）";
 "claudecode.component_directory" = "ディレクトリ名";
 "claudecode.component_branch" = "Gitブランチ";
 "claudecode.component_context" = "コンテキストウィンドウ";
@@ -466,10 +472,12 @@
 "appearance.pace_coloring_title" = "ペース対応バーカラー";
 "appearance.pace_coloring_description" = "現在の使用レベルではなく予測ペースに基づいてプログレスバーを色分けします。期間終了までにリミットに達するかを予測します。";
 "appearance.exclude_weekends_title" = "週間ペースから週末を除外";
-"appearance.exclude_weekends_description" = "週間の経過時間マーカーとペースは平日のみ進み、週末は止まります。主に平日にClaudeを使う場合に便利です。";
+"appearance.exclude_weekends_description" = "週間の経過時間マーカーとペースは平日のみ進み、週末は止まります。主に平日に作業する場合に便利です。";
 "appearance.multiprofile_locked_title" = "外観設定がロックされています";
-"appearance.multiprofile_locked_description" = "マルチプロファイル表示がアクティブな間、これらの設定は無効になっています。マルチプロファイルモードでは各プロファイルが独自の外観を使用します。";
-"appearance.disable_multiprofile" = "マルチプロファイル表示をオフにする";
+"appearance.multiprofile_locked_description" = "マルチプロバイダ表示がアクティブな間、これらの設定は無効になっています。マルチプロバイダモードでは各プロバイダが独自の外観を使用します。";
+"appearance.disable_multiprofile" = "マルチプロバイダ表示をオフにする";
+"appearance.multiprovider_locked_where" = "複数のプロバイダがメニューバーを共有している間は、その外観は「プロファイル管理 → マルチプロバイダ表示」で設定します。プロバイダを1つだけ表示すると、これらの設定が再び適用されます。";
+"appearance.open_multiprovider_settings" = "マルチプロバイダ表示を編集";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -547,23 +555,47 @@
 "profiles.name_label" = "プロファイル名（オプション）";
 "profiles.name_placeholder" = "ランダムな名前の場合は空白のまま";
 "profiles.name_hint" = "空白のままにすると、楽しいランダムな名前が生成されます！";
+"profile_icon.title" = "プロファイルアイコン";
+"profile_icon.hint" = "メニューバーの円とポップオーバーに表示されます。";
+"profile_icon.choose" = "プロファイルアイコンを選択";
+"profile_icon.initial" = "頭文字";
+"profile_icon.logo" = "%@ ロゴ";
+"profile_icon.symbol.work" = "仕事";
+"profile_icon.symbol.home" = "自宅";
+"profile_icon.symbol.leisure" = "レジャー";
+"profile_icon.symbol.study" = "勉強";
+"profile_icon.symbol.school" = "学校";
+"profile_icon.symbol.sideProject" = "サイドプロジェクト";
+"profile_icon.symbol.personal" = "個人";
+"profile_icon.symbol.favourite" = "お気に入り";
+"profile_icon.symbol.fast" = "高速";
+"profile_icon.symbol.nature" = "自然";
+"profile_icon.symbol.travel" = "旅行";
+"profile_icon.symbol.team" = "チーム";
+"profile_icon.symbol.client" = "クライアント";
+"profile_icon.symbol.code" = "コード";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "マルチプロファイル表示";
-"multiprofile.subtitle" = "メニューバーに複数のプロファイルを表示";
-"multiprofile.enable_title" = "複数プロファイルを表示";
-"multiprofile.enable_description" = "選択したプロファイルをコンパクトなアイコンとして並べて表示";
+"multiprofile.title" = "マルチプロバイダ表示";
+"multiprofile.subtitle" = "メニューバーに複数のプロバイダを表示";
+"multiprofile.enable_title" = "複数プロバイダを表示";
+"multiprofile.enable_description" = "選択したプロバイダをコンパクトなアイコンとして並べて表示";
 "multiprofile.select_profiles" = "表示するプロファイルを選択：";
-"multiprofile.info" = "各プロファイルはセッション（内側のリング）と週間（外側のリング）をプロファイル名と共に表示";
+"multiprofile.info" = "各プロバイダはアクティブなプロファイルの使用量を、状態を示す色（緑/オレンジ/赤）で表示";
 "multiprofile.active_badge" = "アクティブ";
-"multiprofile.at_least_one" = "少なくとも1つのプロファイルを選択する必要があります";
+"multiprofile.at_least_one" = "少なくとも1つのプロバイダを選択する必要があります";
+"multiprofile.every_profile" = "選択したすべてのプロファイルを表示";
+"multiprofile.every_profile_description" = "プロバイダごとではなくプロファイルごとに1つ表示し、同じプロバイダの2つのアカウントを並べて表示します";
+"multiprofile.at_least_one_profile" = "少なくとも1つのプロファイルを選択する必要があります";
 "multiprofile.icon_style" = "アイコンスタイル";
 "multiprofile.style_circles" = "サークル";
 "multiprofile.style_bars" = "バー";
 "multiprofile.style_dots" = "ドット";
 "multiprofile.style_percent" = "パーセント";
+"multiprofile.show_session" = "セッション使用量を表示";
+"multiprofile.show_session_description" = "5時間セッションを表示（オフにすると週間使用量のみ表示）";
 "multiprofile.show_week" = "週間使用量を表示";
 "multiprofile.show_week_description" = "セッションに加えて週間使用量を表示";
 "multiprofile.show_label" = "プロファイル名を表示";
@@ -614,6 +646,8 @@
 /* ==================== */
 "metric.show_countdown" = "次のセッションまでの時間を表示";
 "metric.countdown_description" = "アイコンに残り時間（例：→2H）を表示";
+"metric.ring_value" = "リング内に数値を表示";
+"metric.ring_value_description" = "円の中にパーセンテージを表示（例：45）";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */
@@ -924,8 +958,8 @@
 /* ==================== */
 "section.popover_title" = "ポップオーバー";
 "section.popover_desc" = "ポップオーバーの表示をカスタマイズ";
-"section.app_settings_title" = "設定";
-"section.app_settings_desc" = "アプリの設定と起動";
+"section.app_settings_title" = "起動";
+"section.app_settings_desc" = "ログイン時にアプリを開く";
 "popover.title" = "ポップオーバー";
 "popover.subtitle" = "ポップオーバーでの使用状況の表示方法をカスタマイズ";
 "popover.display_section" = "表示";
@@ -935,6 +969,8 @@
 "popover.time_display_remaining" = "残り時間";
 "popover.time_display_both" = "両方";
 "popover.time_format" = "時刻形式";
+"popover.model_rows" = "モデル別の上限";
+"popover.model_rows_desc" = "ポップオーバーに表示するモデル別の週間上限を選択";
 "popover.time_format_desc" = "アプリ全体での時刻の表示形式を選択";
 "popover.time_format_system" = "システム";
 "popover.time_format_12h" = "12時間";
@@ -966,11 +1002,28 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "認証情報が期限切れです。設定で更新してください。";
 "popover.banner.refresh_failed" = "更新が%d回失敗しました";
+"popover.status_open_help" = "%@ を開く";
 "popover.banner.updated_ago" = "%d分前に更新";
 
 // MARK: - Overage Balance
 "popover.overage_balance" = "残高";
 "popover.no_limits_reported" = "このプランは使用量の上限を報告しないため、ここに表示できるものはありません。";
+
+"working_time.title" = "勤務時間";
+"working_time.description" = "勤務日と勤務時間に基づいて、使用ペースと上限到達予測を計算します。";
+"working_time.days" = "勤務日";
+"working_time.start" = "開始";
+"working_time.end" = "終了";
+"working_time.end_of_day" = "日の終わり";
+"appearance.exclude_weekends_superseded" = "勤務時間が有効な間は、週末除外の代わりに勤務時間が使用されます。";
+"metric.limiting_name" = "制限クォータ";
+"metric.limiting_description" = "作業を最も制限しやすいクォータと、その上限到達予測を表示します。";
+"popover.limiting.exhausted" = "上限に到達";
+"popover.limiting.predicted" = "上限到達予測";
+"popover.limiting.no_forecast" = "リセット前の上限到達予測はありません";
+"popover.limiting.reset_unavailable" = "リセット時刻が不明なため、上限到達を予測できません";
+"popover.limiting.pacing_unavailable" = "ペースデータが不足しているため、上限到達を予測できません";
+"popover.limiting.reset_pending" = "更新されたリセット情報を待っています";
 
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "今月";
@@ -1136,6 +1189,41 @@
 "error.codex_invalid_response" = "Codex使用状況APIから予期しない応答";
 "error.codex_server_error" = "Codex使用状況APIがエラーを返しました";
 
+/* Google Antigravity */
+"section.antigravity_account_title" = "Antigravityアカウント";
+"section.antigravity_account_desc" = "agy CLIでGoogle Antigravityのクォータを追跡";
+"setup.choose_provider.antigravity_hint" = "Google Antigravity CLIのクォータ";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "agy CLIでAntigravityのクォータを追跡";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "クォータは `agy /usage` を実行して読み取ります。トークンは消費しません";
+"antigravity.cli_found" = "agy CLIが見つかりました";
+"antigravity.cli_not_found" = "agy CLIが見つかりません";
+"antigravity.cli_not_found_hint" = "Antigravity CLIをインストールし、`agy` を一度実行してGoogleでサインインしてください。";
+"antigravity.one_account_note" = "agyのGoogleログインは1つだけなので、すべてのAntigravityプロファイルに同じアカウントが表示されます。`agy` でサインイン/サインアウトすると、すべてのプロファイルが追従します。";
+"antigravity.rescan" = "再スキャン";
+"antigravity.test_connection" = "接続テスト";
+"antigravity.test_success" = "接続OK";
+"antigravity.percent_left" = "残り%d%%";
+"antigravity.pool_title" = "メニューバーのクォータ";
+"antigravity.pool_subtitle" = "Antigravityのモデルはグループごとに制限を共有します。メニューバーに表示するグループを選んでください。ポップオーバーにはすべてのグループが表示されます。";
+"antigravity.pool.third_party" = "Claude & GPTモデル（5時間 + 週次）";
+"antigravity.pool.gemini" = "Geminiモデル（週次）";
+"setup.antigravity_detected.title" = "Antigravity CLIを検出しました";
+"setup.antigravity_detected.description" = "agy CLIが見つかりました。メニューバーに表示するクォータグループを選んでください。ポップオーバーにはすべてのグループが表示されます。";
+"setup.antigravity_not_detected.title" = "Antigravityを接続";
+"setup.antigravity_not_detected.description" = "agy CLIが見つかりません。インストールして `agy` を一度実行してサインインし、再スキャンしてください。";
+"error.antigravity_cli_not_found" = "Antigravity CLI（agy）が見つかりません";
+"error.antigravity_cli_not_found.suggestion" = "Antigravity CLIをインストールし、`agy` を一度実行してサインインしてください";
+"error.antigravity_auth_required" = "Antigravityへのサインインが必要です";
+"error.antigravity_auth_required.suggestion" = "ターミナルで `agy` を実行してGoogleでサインインしてください";
+"error.antigravity_timeout" = "Antigravity CLIが時間内に応答しませんでした";
+"error.antigravity_cli_failed" = "Antigravity CLIがエラーを報告しました";
+"error.antigravity_unexpected_output" = "Antigravity CLIから予期しない出力";
+"error.antigravity_pool_missing" = "Antigravityがこのクォータグループを報告しませんでした";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
+
 // MARK: - Terminal Launcher
 "launcher.title" = "ターミナルランチャー";
 "launcher.subtitle" = "任意のターミナルからこのプロファイルで Claude Code を起動";
@@ -1157,3 +1245,103 @@
 "keep_awake.consent_confirm" = "フックを追加してオンにする";
 "keep_awake.problem_hooks" = "自動モードが Claude Code を検出できません：~/.claude/settings.json にフックがありません。自動モードをオフにしてからオンにし直すと再インストールされます。";
 "keep_awake.problem_listener" = "自動モードが Claude Code を検出できません：ローカルリスナーのポートが別のアプリまたは別の Claude Usage で使用中です。";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "ローカルのmuse CLIからMeta Muse Codeのサブスクリプション制限を読み取ります";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "ローカルのmuse CLIでMeta Muse Codeの5時間ウィンドウと週次制限を追跡";
+"muse.connected" = "Muse Code CLIを検出しました";
+"muse.not_connected" = "Muse Code CLIが見つかりません";
+"muse.source_cli" = "ソース：ローカルのmuse CLI（`muse usage --json`）";
+"muse.test_connection" = "接続テスト";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "ローカルの `muse` バイナリを自動検出";
+"muse.cli_detected" = "`muse` CLIが見つかりました";
+"muse.cli_version" = "バージョン %@";
+"muse.live_read_note" = "モデルのターンを開始せず、トークンも消費せずに、サブスクリプションの利用枠を直接読み取ります。";
+"muse.cli_not_detected" = "このMacで `muse` が見つかりません";
+"muse.cli_not_detected_hint" = "Muse Code（1.4.13以降）をインストールし、`muse login` でサインインしてから再スキャンしてください。";
+"muse.rescan" = "再スキャン";
+"muse.test_success" = "接続済み：%@";
+"setup.choose_provider.muse_hint" = "ローカルのmuse CLIでMeta Muse Codeの使用状況を追跡";
+"setup.muse_detected.title" = "Muse Code CLIの準備完了";
+"setup.muse_detected.description" = "Macで `muse` CLIが見つかりました。サブスクリプションの利用枠を直接読み取れます。";
+"setup.muse_not_detected.title" = "Muse Code CLIが見つかりません";
+"setup.muse_not_detected.description" = "Muse Code（1.4.13以降）をインストールし、ターミナルで `muse login` を実行してから「再スキャン」をクリックしてください。";
+"error.muse_cli_not_found" = "Muse Code CLI（`muse`）が見つかりません";
+"error.muse_cli_not_found.suggestion" = "Muse Codeをインストールし、`muse` が ~/.local/bin またはHomebrewで利用できることを確認してください。";
+"error.muse_cli_outdated" = "Muse Code CLIが古すぎて使用状況を追跡できません";
+"error.muse_cli_outdated.suggestion" = "Muse Codeをバージョン1.4.13以降に更新してください。";
+"error.muse_auth_required" = "Muse Codeにサインインしていません";
+"error.muse_auth_required.suggestion" = "ターミナルで `muse login` を実行してから、使用状況を更新してください。";
+"error.muse_api_key" = "Muse CodeはAPI keyを使用しています";
+"error.muse_api_key.suggestion" = "ウィンドウと週次の制限を追跡するには、Muse Codeのサブスクリプション（`muse login`）でサインインしてください。";
+"error.muse_no_allowance" = "Muse Codeのサブスクリプション利用枠が報告されていません";
+"error.muse_invalid_response" = "`muse usage --json` から予期しない応答";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@ のプロファイルを追加";
+"popover.provider_updated_ago" = "%@ に更新";
+"popover.provider_no_data" = "まだ使用状況データがありません";
+"multiprofile.primary_provider" = "メインのプロバイダ";
+"multiprofile.primary_provider_description" = "シングルモードでメニューバーに表示され、次のプロファイルのショートカットで切り替わります。";
+"multiprofile.select_providers" = "表示するプロバイダ:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "このプロバイダのメニューバーの表示";
+"settings.tree.add_profile" = "プロファイルを追加";
+"settings.tree.add_provider" = "プロバイダを追加";
+"settings.tree.active" = "このプロバイダのアクティブなプロファイル";
+"settings.tree.set_active" = "アクティブにする";
+"profiles.single_profile_provider" = "プロファイルは1つのみ";
+"section.app_all_profiles" = "アプリ · すべてのプロファイル";
+"section.provider_all_profiles" = "%@ · すべてのプロファイル";
+"settings.scope.active" = "使用中";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrokの週間クォータ";
+"setup.choose_provider.grok_hint" = "Grok CLIから取得するSuperGrokの週間クォータ";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "サインイン済みのGrok CLIから取得するサブスクリプションの週間クォータ";
+"grok.login_detected" = "CLIのログインファイルを検出しました";
+"grok.login_needed" = "サインインするには、下の grok login コマンドをターミナルで実行してから接続をテストしてください。アプリはCLIのトークンを読み取ったり保存したりしません。";
+"grok.cli_missing" = "Grok Buildをインストールしてから、ターミナルでこのコマンドを実行し、このプロファイルのGrokホームディレクトリにサインインしてください。";
+"grok.unavailable" = "週間クォータを取得できません。前回の値がある場合は変更されません。";
+"grok.ambiguous" = "このプロファイルには、他のGrokプロファイルが使用していない有効なGrokホームディレクトリが必要です。";
+"grok.home_label" = "Grokホームディレクトリ";
+"grok.home_hint" = "空欄にするとデフォルトを使用します。または / か ~/ で始まるパスを入力してください。Grokプロファイルごとに専用のディレクトリが必要です。設定後は変更できません。";
+"grok.home_fixed" = "別のGrokホームディレクトリを追跡するには、新しいプロファイルを作成してください。";
+"grok.home_invalid" = "有効な絶対パス、または ~/ で始まるパスを入力してください。";
+"grok.home_taken" = "このディレクトリは別のGrokプロファイルで使用されています。別のディレクトリを選択してください。";
+"grok.create_failed" = "プロファイルを作成できませんでした。Grokホームディレクトリが有効で、他のプロファイルで使用されていないことを確認してください。";
+"grok.test_success" = "接続済み — %@、残り%d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Gemini CLIのモデルごとの1日のクォータ";
+"setup.choose_provider.gemini_hint" = "Gemini CLIのサインインを使った、モデルごとの1日のGeminiクォータ";
+"usage.window.daily" = "日次";
+"menubar.daily" = "日次";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Gemini CLIのGoogleサインインで読み取る、モデルごとの1日のクォータ";
+"gemini.signed_in" = "Gemini CLIのサインイン情報が見つかりました";
+"gemini.not_signed_in" = "このMacにGemini CLIのサインイン情報がありません";
+"gemini.test_connection" = "接続テスト";
+"gemini.test_success" = "接続済み：%dモデル、最大使用率%d%%";
+"gemini.login_title" = "Gemini CLIのサインイン";
+"gemini.login_subtitle" = "アプリは、Gemini CLIにサインインしたGoogleアカウントを使用します";
+"gemini.login_hint" = "ターミナルでこれを実行して「Login with Google」を選択し、「再スキャン」をクリックしてください。";
+"gemini.install_hint" = "Gemini CLIをインストールし、geminiを実行して「Login with Google」を選択してから、「再スキャン」をクリックしてください。";
+"gemini.accounts_note" = "Gemini Code Assist Standard／Enterprise および Google Workspace アカウントで使用できます。お使いのアカウントが Gemini CLI で提供されていないと Google が報告した場合（個人、AI Pro、Ultra アカウントで起こり得ます）は、代わりに Google Antigravity プロファイルを追加してください。Gemini モデルのクォータも表示されます。";
+"gemini.privacy_note" = "アプリはCLIの/statsと同じ方法でクォータを読み取ります：Googleへの読み取り専用リクエスト2回のみで、プロンプトもトークンも使用しません。CLIのサインインファイルは変更されず、更新されたトークンはメモリ内にのみ保持されます。";
+"gemini.rescan" = "再スキャン";
+"gemini.use_gemini" = "Geminiを追跡";
+"error.gemini_not_signed_in" = "Gemini CLIにサインインしていません";
+"error.gemini_not_signed_in.suggestion" = "ターミナルでgeminiを実行し、「Login with Google」を選択してください。";
+"error.gemini_login_expired" = "Gemini CLIのサインインの有効期限が切れています";
+"error.gemini_login_expired.suggestion" = "ターミナルでgeminiを一度実行してサインインを更新してください。";
+"error.gemini_unsupported_account" = "GoogleはGemini CLI経由でこのアカウントにサービスを提供していません";
+"error.gemini_unsupported_account.suggestion" = "個人、AI Pro、Ultraアカウントは、Google AntigravityプロファイルでGeminiのクォータを追跡できます。";
+"error.gemini_unexpected_response" = "Geminiクォータサービスから予期しない応答";

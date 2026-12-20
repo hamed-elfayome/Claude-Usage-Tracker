@@ -20,6 +20,12 @@ class ClaudeAPIService: APIServiceProtocol {
 
     // MARK: - Initialization
 
+    /// One instance for SwiftUI views. A view struct is re-created on every
+    /// parent update, so a `ClaudeAPIService()` stored in one is freed during
+    /// layout; on macOS 15 that main-actor deinit aborts in the Swift runtime's
+    /// back-deployed task-local cleanup. Views share this one and never free it.
+    static let forViews = ClaudeAPIService()
+
     init(sessionKeyPath: URL? = nil, sessionKeyValidator: SessionKeyValidator = SessionKeyValidator()) {
         // Default path: ~/.claude-session-key
         self.sessionKeyPath = sessionKeyPath ?? Constants.ClaudePaths.homeDirectory
@@ -33,7 +39,7 @@ class ClaudeAPIService: APIServiceProtocol {
     private func readSessionKey() throws -> String {
         do {
             // Load from active profile only
-            guard let activeProfile = ProfileManager.shared.activeProfile else {
+            guard let activeProfile = ProfileManager.shared.cliSwapProfile else {
                 LoggingService.shared.logError("ClaudeAPIService.readSessionKey: No active profile")
                 throw AppError.sessionKeyNotFound()
             }
@@ -74,7 +80,7 @@ class ClaudeAPIService: APIServiceProtocol {
     /// Priority: 1) claude.ai session → 2) saved CLI OAuth → 3) system Keychain CLI OAuth
     /// Note: Console API session is NOT used as fallback (it only provides billing data, not usage)
     private func getAuthentication() throws -> AuthenticationType {
-        guard let activeProfile = ProfileManager.shared.activeProfile else {
+        guard let activeProfile = ProfileManager.shared.cliSwapProfile else {
             LoggingService.shared.logError("ClaudeAPIService.getAuthentication: No active profile")
             throw AppError.sessionKeyNotFound()
         }
@@ -101,7 +107,14 @@ class ClaudeAPIService: APIServiceProtocol {
             }
         }
 
-        // Fall back to reading CLI credentials directly from system Keychain
+        // Fall back to reading CLI credentials directly from system Keychain — but only
+        // when the live login could be this profile's account. A profile whose saved login
+        // died (or that was activated with "Switch Anyway", #363) would otherwise show
+        // another account's usage under its own name (#362).
+        if ClaudeCodeSyncService.shared.systemLoginBelongsToAnotherAccount(than: activeProfile) {
+            LoggingService.shared.log("ClaudeAPIService: System Keychain CLI login belongs to another account — not using it for '\(activeProfile.name)'")
+            throw AppError.sessionKeyNotFound()
+        }
         do {
             if let systemCredentials = try ClaudeCodeSyncService.shared.readSystemCredentials() {
                 LoggingService.shared.log("ClaudeAPIService: Found CLI credentials in system Keychain")
@@ -231,7 +244,7 @@ class ClaudeAPIService: APIServiceProtocol {
             // Validate the key before saving
             let validatedKey = try sessionKeyValidator.validate(key)
 
-            guard let profileId = ProfileManager.shared.activeProfile?.id else {
+            guard let profileId = ProfileManager.shared.cliSwapProfile?.id else {
                 throw AppError(
                     code: .storageWriteFailed,
                     message: "No active profile found",
@@ -244,7 +257,7 @@ class ClaudeAPIService: APIServiceProtocol {
             // Check if key actually changed (for smart org clearing)
             var shouldClearOrg = true
             if preserveOrgIfUnchanged {
-                let existingKey = ProfileManager.shared.activeProfile?.claudeSessionKey
+                let existingKey = ProfileManager.shared.cliSwapProfile?.claudeSessionKey
                 shouldClearOrg = (existingKey != validatedKey)
             }
 
@@ -478,7 +491,7 @@ class ClaudeAPIService: APIServiceProtocol {
         let sessionKey = try sessionKey ?? self.readSessionKey()
 
         // Check for stored organization ID in active profile first
-        if let storedOrgId = ProfileManager.shared.activeProfile?.organizationId {
+        if let storedOrgId = ProfileManager.shared.cliSwapProfile?.organizationId {
             LoggingService.shared.logInfo("Using stored organization ID from profile: \(storedOrgId)")
             return storedOrgId
         }
@@ -498,7 +511,7 @@ class ClaudeAPIService: APIServiceProtocol {
         LoggingService.shared.logInfo("Auto-selected organization: \(selectedOrg.name) (ID: \(selectedOrg.uuid))")
 
         // Store the selected org ID in active profile
-        if let profileId = ProfileManager.shared.activeProfile?.id {
+        if let profileId = ProfileManager.shared.cliSwapProfile?.id {
             ProfileManager.shared.updateOrganizationId(selectedOrg.uuid, for: profileId)
         }
 
@@ -534,8 +547,7 @@ class ClaudeAPIService: APIServiceProtocol {
         }
 
         if let personal = await personalSpendTask {
-            claudeUsage.personalSpendUsed = personal.usedMinorUnits
-            claudeUsage.personalSpendCurrency = personal.currency
+            claudeUsage.applyPersonalSpendFallback(personal)
         }
 
         return claudeUsage
@@ -581,7 +593,7 @@ class ClaudeAPIService: APIServiceProtocol {
             async let usageDataTask = performRequest(endpoint: "/organizations/\(orgId)/usage", sessionKey: sessionKey)
 
             // Use active profile's checkOverageLimitEnabled setting
-            let checkOverage = ProfileManager.shared.activeProfile?.checkOverageLimitEnabled ?? true
+            let checkOverage = ProfileManager.shared.cliSwapProfile?.checkOverageLimitEnabled ?? true
             async let overageDataTask: Data? = checkOverage ? performRequest(endpoint: "/organizations/\(orgId)/overage_spend_limit", sessionKey: sessionKey) : nil
             async let creditGrantTask: Data? = checkOverage ? performRequest(endpoint: "/organizations/\(orgId)/overage_credit_grant", sessionKey: sessionKey) : nil
             async let personalSpendTask = fetchPersonalSpend(organizationId: orgId, sessionKey: sessionKey)
@@ -606,8 +618,7 @@ class ClaudeAPIService: APIServiceProtocol {
             }
 
             if let personal = await personalSpendTask {
-                claudeUsage.personalSpendUsed = personal.usedMinorUnits
-                claudeUsage.personalSpendCurrency = personal.currency
+                claudeUsage.applyPersonalSpendFallback(personal)
             }
 
             return claudeUsage
@@ -938,41 +949,48 @@ class ClaudeAPIService: APIServiceProtocol {
         // Parse Claude's actual API response structure
 
         if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
-            // One shared formatter for every resets_at field in this response —
-            // ISO8601DateFormatter construction is expensive.
-            let resetTimeFormatter = ISO8601DateFormatter()
-            resetTimeFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-
             // Extract session usage (five_hour)
             var sessionPercentage = 0.0
             var sessionResetTime = Date().addingTimeInterval(5 * 3600)
+            var sessionResetKnown = false
             let fiveHour = json["five_hour"] as? [String: Any]
             if let fiveHour {
                 if let utilization = fiveHour["utilization"] {
                     sessionPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = fiveHour["resets_at"] as? String {
-                    sessionResetTime = resetTimeFormatter.date(from: resetsAt) ?? sessionResetTime
+                    if let parsed = Date.fromISO8601(resetsAt) {
+                        sessionResetTime = parsed
+                        sessionResetKnown = true
+                    }
                 }
             }
 
             // Extract weekly usage (seven_day)
             var weeklyPercentage = 0.0
             var weeklyResetTime = Date().nextMonday1259pm()
+            var weeklyResetKnown = false
             if let sevenDay = json["seven_day"] as? [String: Any] {
                 if let utilization = sevenDay["utilization"] {
                     weeklyPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDay["resets_at"] as? String {
-                    weeklyResetTime = resetTimeFormatter.date(from: resetsAt) ?? weeklyResetTime
+                    if let parsed = Date.fromISO8601(resetsAt) {
+                        weeklyResetTime = parsed
+                        weeklyResetKnown = true
+                    }
                 }
             }
 
             // Extract Opus weekly usage (seven_day_opus)
             var opusPercentage = 0.0
+            var opusResetTime: Date? = nil
             if let sevenDayOpus = json["seven_day_opus"] as? [String: Any] {
                 if let utilization = sevenDayOpus["utilization"] {
                     opusPercentage = parseUtilization(utilization)
+                }
+                if let resetsAt = sevenDayOpus["resets_at"] as? String {
+                    opusResetTime = Date.fromISO8601(resetsAt)
                 }
             }
 
@@ -984,7 +1002,7 @@ class ClaudeAPIService: APIServiceProtocol {
                     sonnetPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDaySonnet["resets_at"] as? String {
-                    sonnetResetTime = resetTimeFormatter.date(from: resetsAt)
+                    sonnetResetTime = Date.fromISO8601(resetsAt)
                 }
             }
 
@@ -996,7 +1014,7 @@ class ClaudeAPIService: APIServiceProtocol {
                     designPercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDayDesign["resets_at"] as? String {
-                    designResetTime = resetTimeFormatter.date(from: resetsAt)
+                    designResetTime = Date.fromISO8601(resetsAt)
                 }
             }
 
@@ -1008,7 +1026,7 @@ class ClaudeAPIService: APIServiceProtocol {
                     fablePercentage = parseUtilization(utilization)
                 }
                 if let resetsAt = sevenDayFable["resets_at"] as? String {
-                    fableResetTime = resetTimeFormatter.date(from: resetsAt)
+                    fableResetTime = Date.fromISO8601(resetsAt)
                 }
             }
 
@@ -1033,7 +1051,7 @@ class ClaudeAPIService: APIServiceProtocol {
                           let model = scope["model"] as? [String: Any],
                           let percentValue = limit["percent"] else { continue }
                     let percent = parseUtilization(percentValue)
-                    let resetTime = (limit["resets_at"] as? String).flatMap { resetTimeFormatter.date(from: $0) }
+                    let resetTime = (limit["resets_at"] as? String).flatMap(Date.fromISO8601)
 
                     // Match on the stable model id when the API provides one;
                     // display_name is a rename-prone human label kept as fallback.
@@ -1045,15 +1063,16 @@ class ClaudeAPIService: APIServiceProtocol {
 
                     if matches("fable", "mythos") {
                         fablePercentage = percent
-                        fableResetTime = resetTime ?? fableResetTime
+                        fableResetTime = resetTime
                     } else if matches("opus") {
                         opusPercentage = percent
+                        opusResetTime = resetTime
                     } else if matches("sonnet") {
                         sonnetPercentage = percent
-                        sonnetResetTime = resetTime ?? sonnetResetTime
+                        sonnetResetTime = resetTime
                     } else if matches("design", "omelette") {
                         designPercentage = percent
-                        designResetTime = resetTime ?? designResetTime
+                        designResetTime = resetTime
                     }
                 }
             }
@@ -1064,13 +1083,13 @@ class ClaudeAPIService: APIServiceProtocol {
             // Calculate token counts from percentages (using weekly limit as reference)
             let sessionTokens = 0  // Can't calculate without knowing plan
             let sessionLimit = 0   // Unknown without plan
-            let weeklyTokens = Int(Double(weeklyLimit) * (weeklyPercentage / 100.0))
-            let opusTokens = Int(Double(weeklyLimit) * (opusPercentage / 100.0))
-            let sonnetTokens = Int(Double(weeklyLimit) * (sonnetPercentage / 100.0))
-            let designTokens = Int(Double(weeklyLimit) * (designPercentage / 100.0))
-            let fableTokens = Int(Double(weeklyLimit) * (fablePercentage / 100.0))
+            let weeklyTokens = try tokenCount(for: weeklyPercentage, limit: weeklyLimit)
+            let opusTokens = try tokenCount(for: opusPercentage, limit: weeklyLimit)
+            let sonnetTokens = try tokenCount(for: sonnetPercentage, limit: weeklyLimit)
+            let designTokens = try tokenCount(for: designPercentage, limit: weeklyLimit)
+            let fableTokens = try tokenCount(for: fablePercentage, limit: weeklyLimit)
 
-            let usage = ClaudeUsage(
+            var usage = ClaudeUsage(
                 sessionTokensUsed: sessionTokens,
                 sessionLimit: sessionLimit,
                 sessionPercentage: sessionPercentage,
@@ -1084,6 +1103,7 @@ class ClaudeAPIService: APIServiceProtocol {
                 weeklyResetTime: weeklyResetTime,
                 opusWeeklyTokensUsed: opusTokens,
                 opusWeeklyPercentage: opusPercentage,
+                opusWeeklyResetTime: opusResetTime,
                 sonnetWeeklyTokensUsed: sonnetTokens,
                 sonnetWeeklyPercentage: sonnetPercentage,
                 sonnetWeeklyResetTime: sonnetResetTime,
@@ -1099,6 +1119,22 @@ class ClaudeAPIService: APIServiceProtocol {
                 lastUpdated: Date(),
                 userTimezone: .current
             )
+
+            usage.sessionResetKnown = sessionResetKnown
+            usage.weeklyResetKnown = weeklyResetKnown
+
+            // Member's monthly spend limit set by the organization (Enterprise
+            // seats). The month-to-date spend comes with it; /usage/spend, when
+            // available, overwrites that figure later with the same number.
+            if let spend = json["spend"] as? [String: Any],
+               let limit = parseMinorUnitsAsCents(spend["limit"]), limit > 0 {
+                usage.personalSpendLimit = limit
+                if let used = parseMinorUnitsAsCents(spend["used"]) {
+                    usage.personalSpendUsed = used
+                    let currency = (spend["used"] as? [String: Any])?["currency"] as? String
+                    usage.personalSpendCurrency = currency?.uppercased() ?? "USD"
+                }
+            }
 
             return usage
         }
@@ -1117,6 +1153,17 @@ class ClaudeAPIService: APIServiceProtocol {
             isRecoverable: false,
             recoverySuggestion: "Please check the error log and report this issue"
         )
+    }
+
+    /// Converts a `{"amount_minor": 50000, "exponent": 2}` money object to cents.
+    private func parseMinorUnitsAsCents(_ value: Any?) -> Double? {
+        guard let money = value as? [String: Any],
+              let amount = (money["amount_minor"] as? NSNumber)?.doubleValue else {
+            return nil
+        }
+        let exponent = (money["exponent"] as? NSNumber)?.intValue ?? 2
+        let cents = amount * pow(10.0, Double(2 - exponent))
+        return cents.isFinite ? cents : nil
     }
 
     // MARK: - Rate Limit Header Parsing
@@ -1164,19 +1211,21 @@ class ClaudeAPIService: APIServiceProtocol {
 
         // Per-model breakdowns not available in rate limit headers
         let weeklyLimit = Constants.weeklyLimit
-        let weeklyTokens = Int(Double(weeklyLimit) * (weeklyPercentage / 100.0))
+        let weeklyTokens = try? tokenCount(for: weeklyPercentage, limit: weeklyLimit)
+        let hasWeeklyLimit = weeklyTokens != nil
 
         LoggingService.shared.log("ClaudeAPIService: Parsed usage from headers - session: \(String(format: "%.1f", sessionPercentage))%, weekly: \(String(format: "%.1f", weeklyPercentage))%")
 
-        return ClaudeUsage(
+        var usage = ClaudeUsage(
             sessionTokensUsed: 0,
             sessionLimit: 0,
             sessionPercentage: sessionPercentage,
             sessionResetTime: sessionResetTime,
             hasSessionLimit: hasSessionLimit,
-            weeklyTokensUsed: weeklyTokens,
+            hasWeeklyLimit: hasWeeklyLimit,
+            weeklyTokensUsed: weeklyTokens ?? 0,
             weeklyLimit: weeklyLimit,
-            weeklyPercentage: weeklyPercentage,
+            weeklyPercentage: hasWeeklyLimit ? weeklyPercentage : 0,
             weeklyResetTime: weeklyResetTime,
             opusWeeklyTokensUsed: 0,
             opusWeeklyPercentage: 0,
@@ -1197,9 +1246,31 @@ class ClaudeAPIService: APIServiceProtocol {
             lastUpdated: Date(),
             userTimezone: .current
         )
+        usage.sessionResetKnown = sessionResetTimestamp > 0
+        usage.weeklyResetKnown = weeklyResetTimestamp > 0
+        return usage
     }
 
     // MARK: - Parsing Helpers
+
+    private func tokenCount(for percentage: Double, limit: Int) throws -> Int {
+        guard percentage.isFinite else {
+            throw AppError(
+                code: .apiParsingFailed,
+                message: "Utilization is not finite",
+                isRecoverable: true
+            )
+        }
+        let product = Double(limit) * (percentage / 100.0)
+        guard product.isFinite, let tokens = Int(exactly: product.rounded(.towardZero)) else {
+            throw AppError(
+                code: .apiParsingFailed,
+                message: "Utilization is out of range",
+                isRecoverable: true
+            )
+        }
+        return tokens
+    }
 
     /// Robust utilization parser that handles Int, Double, or String types
     /// - Parameter value: The utilization value from API (can be Int, Double, or String)

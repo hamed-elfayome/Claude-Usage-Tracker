@@ -67,6 +67,18 @@ final class ProfileProviderTests: XCTestCase {
         XCTAssertTrue(json.contains("CODEX-SECRET"), "fallback path must preserve codex credentials")
     }
 
+    // MARK: - Provider tool pages
+
+    func testClaudeCodePagesBelongToAnthropic() {
+        XCTAssertEqual(Provider.anthropic.descriptor.toolSections, [.claudeCode, .notchHUD])
+        XCTAssertEqual(SettingsSection.claudeCode.toolOwners, [.anthropic])
+        XCTAssertEqual(SettingsSection.notchHUD.toolOwners, [.anthropic])
+        XCTAssertTrue(SettingsSection.keepAwake.toolOwners.isEmpty, "manual keep-awake works for everyone")
+        for provider in [Provider.codex] {
+            XCTAssertTrue(provider.descriptor.toolSections.isEmpty)
+        }
+    }
+
     // MARK: - ClaudeUsage new optional fields
 
     func testClaudeUsageLegacyJSONDecodesWithNilPlanAndCredits() throws {
@@ -152,5 +164,8 @@ final class ProfileProviderTests: XCTestCase {
         XCTAssertFalse(Provider.codex.descriptor.capabilities.cliAccountSync)
         XCTAssertFalse(Provider.codex.descriptor.capabilities.autoStartSession)
         XCTAssertTrue(Provider.codex.descriptor.capabilities.credits)
+        XCTAssertFalse(Provider.muse.descriptor.capabilities.tokenCounts)
+        XCTAssertFalse(Provider.muse.descriptor.capabilities.cliAccountSync)
+        XCTAssertFalse(Provider.muse.descriptor.capabilities.credits)
     }
 }

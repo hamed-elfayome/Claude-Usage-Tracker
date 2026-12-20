@@ -5,6 +5,76 @@ All notable changes to Claude Usage Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.5.0] - 2026-12-19
+
+### Added
+
+- **Google Antigravity provider** (#377, PR #378): track Antigravity quota beside Claude and Codex. The app runs the signed-in Antigravity CLI (`agy --print /usage`, which uses no tokens) and stores no Google credential. The popover lists every quota group; each profile picks the group its menu bar shows: Claude & GPT models (5-hour and weekly) or Gemini models (weekly). Every Antigravity profile shares one `agy` call per refresh — thanks @polosok-net
+- **Meta Muse Code provider** (PR #390): reads the 5-hour window, weekly allowance and plan from the local `muse usage --json` (Muse Code 1.4.13+), without starting a model turn — thanks @dp-p
+- **Gemini provider**: tracks the Gemini CLI's daily quota for each model, read with the CLI's own Google login in two read-only requests (no prompt, no tokens). The popover lists every model; the menu bar shows the most-used one. Works with Code Assist Standard/Enterprise and Workspace accounts; accounts Google reports as not served through the Gemini CLI are pointed to the Antigravity provider.
+- **SuperGrok provider** (PR #368): tracks the weekly SuperGrok quota of one or more Grok accounts, each profile with its own Grok CLI home. The app asks the signed-in Grok CLI for its billing data (no prompt, no tokens) and never reads or stores the CLI token. Failed refreshes keep the last reading — thanks @paderinandrey
+- **Russian localization** (PR #369): Russian (Русский) is now available as the 16th interface language, in the app and the desktop widgets — thanks @paderinandrey
+- **Profile icons** (#379, PR #381): each profile picks the glyph shown in its menu bar ring, compact dot and popover badge: its initial letter (the default, as before), the provider logo, or one of 14 symbols. Click the icon in Manage Profiles to change it. The Claude and OpenAI marks now ship in the app instead of SF Symbol stand-ins — thanks @polosok-net
+- **Monthly spend limit** (PR #372): on plans whose only limit is the organization's monthly spend limit, the popover and the menu bar show month-to-date spend against that limit instead of an empty weekly reading — thanks @omrilotan
+- **Working hours and the limiting quota** (#367, PR #383): optional working days and hours make pace count only working time, and a new Limiting Quota menu bar metric shows the quota that will actually stop you first (a quota at 100% is shown as exhausted; otherwise the one forecast to run out soonest within working time). Off by default — thanks @Jan-Pleva
+- **Hide model rows in the popover** (#247): Settings → Popover → Model limits can hide the Sonnet, Design and Fable rows.
+- **Distance from pace** (#306): with the pace marker on, each popover row says how far ahead of or under even pace you are, e.g. "1h 20m ahead of pace".
+- **Number inside the ring** (#184): the Icon with Bar style can show the percentage inside the circle.
+- **Reasoning effort in the statusline** (#376): an optional addition to the model segment shows the session's live effort level, e.g. `Opus 5.5 · high`. Off by default.
+- **Show weekly only in Multi-Profile Display** (#373): a new Show Session Usage switch; off, every profile shows its weekly value alone.
+
+### Fixed
+
+- **Reset times** (#391, PR #392): claude.ai now sends reset times without fractional seconds, which the app could not read, so the session reset always showed "now + 5h" and the weekly reset a made-up Monday — thanks @fratrik
+- **Settings crash on macOS 13 and 14** (#388): opening Settings crashed on systems older than macOS 15.
+- **Unknown reset times are no longer invented** (#391): when claude.ai reports no reset (or one the app can't read), the popover and menu bar show none instead of "now + 5h" or "next Monday", fake session resets are no longer logged in History, and the statusline takes the reset from Claude Code.
+- **Battery style shows the percentage and the time together** (#195), e.g. "45% 2H", instead of the time replacing the percentage.
+- **Muse could hang a refresh** when its CLI ignored SIGTERM or a child kept its output open; it now runs with a hard deadline. Muse and Antigravity no longer show made-up reset times, and Grok closes its pipes even when the CLI fails to start.
+- **Re-running the setup wizard** on an existing profile keeps that profile shown, instead of making another profile active.
+- **Multi-mode menu bar items keep their width** when a reading has no 5-hour window or the active profile changes (a width change crashes macOS 26).
+- **Possible crash on quit**: the menu bar icon renderer is kept for the app's lifetime.
+- **Memory growth on signed builds** (#366, PR #371): every refresh re-read unchanged keychain secrets, and each read left a small memory region behind (about 900 MB after six days) — thanks @thetoaster
+- **Leaked pipes** (#393, PR #394): the `security` and `zsh` calls never closed their pipes, which piled up to thousands after a few days — thanks @HipHoff. The new Antigravity and Muse runners close theirs too.
+- **Crash when switching profile from the popover on macOS 26** (PR #386) — thanks @ChristianWolfJohannsen
+- **Switching to a profile whose saved login has expired** (#363, #396, PR #364): instead of a dead end, a "Switch Anyway" option activates the profile without touching the live login, so you can run `/login` for it — thanks @thraizz
+- **A profile could show another account's usage** (#362): when its own login was missing or expired, a profile borrowed the live Claude Code login even when that login provably belonged to a different account.
+- **White popover on macOS 26** (#384): the popover background took the system's light/dark mode instead of the menu bar's, so with a dark menu bar on a light-mode Mac it drew white text on a white background.
+- **Blurry menu bar text with a non-Retina main display** (#374): menu bar images are drawn at the sharpest attached screen's resolution, not the main screen's.
+- **No way back in after the menu bar icon disappeared** (#346): opening the app again from Finder, Spotlight or Launchpad now opens Settings.
+- **Pace on the Sonnet, Design and Fable rows** (PR #370): these rows now get the same pace colouring and markers as All models — thanks @omrilotan
+- **Menu bar spacing with multiple profiles** (#316, PR #381): each profile's item is now as wide as a standard menu bar item instead of about 1.5 times as wide.
+- **Monthly Spend on Enterprise profiles** (#375): when claude.ai reports the member's spend next to the limit, that figure is shown rather than the separate spend report, which could read 0.00.
+- **Possible crash when Settings or the setup wizard rebuilt a Claude page on macOS 15**: each view made its own API service, and freeing one during layout could abort in the Swift runtime; the views now share one.
+- **Profiles can no longer be lost after an upgrade**: one unreadable profile no longer drops every other profile, unreadable data is never overwritten by a new default profile, and each new app version keeps a backup of the stored profiles (with passwords and keys removed).
+
+### Changed
+
+- **Upgrade note — menu bar appearance per service**: all profiles of a service now share one menu bar appearance in single mode. On upgrade each service takes the look of its active profile, so a second Claude profile with a different look takes the first one's. A copy of the old settings (without secrets) is kept as `profiles_v3_backup_<version>`.
+- **Downgrade note**: version 3.4.0 doesn't know the Gemini, Grok, Antigravity or Muse providers and treats such profiles as Claude ones. Remove them before downgrading.
+- **Providers without a status page show no status** in the popover header, instead of Anthropic's.
+- **Setup wizard provider hints come from the provider registry**, so each provider card shows its own hint.
+- **Settings sidebar fits any number of providers**: the window buttons and the bottom bar stay put while the rest scrolls; only the provider you are editing lists its profiles, the others fold to one row; the sponsor card moved to the bottom.
+- **Setup wizard shows providers in a two-column grid** of equal cards, so more providers fit the window instead of being cut off at its edges.
+- **Claude Code pages sit under Anthropic in Settings**: Claude CLI (statusline) and Dynamic Island are listed in the provider box as "Anthropic · All profiles" while you edit a Claude profile, and under "App" only when you have no Claude profile. The sponsor card is back between the provider box and the app settings.
+- **Usage levels no longer rely on colour alone**: popover bars at warning or critical level show a "!" circle or a triangle beside the percentage, and VoiceOver reads the level.
+- **⌘R refreshes and ⌘, opens Settings** while the popover has focus; the button tooltips show the shortcuts.
+- **The app-wide "Settings" page is now "Startup"**: it only holds Launch at Login, and its old name clashed with the profile's Settings group.
+- **Switching the popover between providers no longer animates one provider's bar into the other's.**
+- **Less noise in the Settings profile list**: "Active" and the green dot show only when a provider has more than one profile, and a profile named after its provider is no longer shown as "Codex › Codex".
+- **Popover header buttons have names**: Refresh and Settings show a tooltip and are read by VoiceOver; the keep-awake button reports its state to VoiceOver.
+- **History shows API Billing only for providers with a billing console**, and the weekend-pace hint no longer assumes you use Claude.
+- **Multi-provider display no longer opens Settings on a locked page**: picking a profile opens its account page instead of the locked Appearance page, whose banner now says where the menu bar look is set and links there; turning multi-provider display off is a secondary link.
+- **Settings show which profile you are editing**: every profile page starts with the provider and profile name. Picking a profile in the sidebar while an app-wide page is open now opens that profile's last viewed page instead of doing nothing visible; on app-wide pages the profile highlight turns grey, and their sidebar group is labelled "App · All profiles".
+- **Each provider's popover shows its own service status**: in multi mode the OpenAI popover shows OpenAI's status page, no longer the primary provider's.
+- **Each provider keeps its own active profile**: switching your Claude profile no longer changes your Codex profile, and the reverse. Auto-switch at 100% session usage and the next-profile shortcut now stay within one provider.
+- **Menu bar appearance belongs to the provider**: all profiles of a provider share one icon configuration.
+- **Menu bar and popover per provider**: Multi-Profile Display is now Multi-Provider Display, with one menu bar item per shown provider; its popover has a profile switcher for that provider only. In single mode the menu bar shows a primary provider of your choice, and the popover also shows the full usage of every other provider, each with its own switcher. Every provider's active profile refreshes at its own interval. The active-profile underline and its setting are gone, since every menu bar item now shows its provider's active profile.
+- **Side-by-side profiles stay available**: Manage Profiles → Show every selected profile keeps one menu bar item per profile, so two accounts of one provider can still sit side by side. Setups that showed two profiles of one provider keep this on after the update.
+- **Settings sidebar lists providers and their profiles**: picking a profile there edits it without switching to it; "Set as active" in its context menu switches. Manage Profiles is grouped by provider.
+- **Widgets know about providers**: a widget can follow the active profile of a chosen provider, and the overview widget lists every profile of each provider shown in the menu bar, grouped by provider.
+- **Claude Code integration follows the Claude profile**: the statusline and the claude.ai client use the active Claude profile even when another provider is primary.
+- **Status row follows the provider**: it opens the provider's own status page and is hidden for providers without one.
+
 ## [3.4.0] - 2026-11-13
 
 ### Added

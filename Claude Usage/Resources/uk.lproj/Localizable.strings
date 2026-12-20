@@ -83,6 +83,8 @@
 "menubar.resets_time" = "Скидається %@";
 "menubar.resets_in" = "Скидається через %@";
 "menubar.resets_both" = "Скидається через %@ (%@)";
+"menubar.pace_ahead" = "на %@ швидше за темп";
+"menubar.pace_under" = "на %@ повільніше за темп";
 "menubar.click_status" = "Натисніть, щоб відкрити status.claude.com";
 
 /* ==================== */
@@ -265,6 +267,8 @@
 "error.session_key_not_found" = "Ключ сесії не знайдено";
 "error.cli_login_expired" = "Збережений вхід Claude Code для %@ прострочено";
 "error.cli_login_expired_suggestion" = "Перемикання скасовано, а поточний вхід залишено без змін, тож запущені сесії Claude Code працюють далі. Щоб знову підключити %@, виконайте /login у Claude Code з цим обліковим записом, а потім знову перемкніться на %@.";
+"error.cli_login_expired_switch_prompt" = "Поточний вхід залишається без змін, тож запущені сесії Claude Code працюють далі. Усе одно перемкнутися на %@, щоб підключити його знову? Після перемикання виконайте /login у Claude Code з обліковим записом %@.";
+"error.cli_login_expired_switch_anyway" = "Усе одно перемкнутися";
 "error.session_key_not_found.suggestion" = "Будь ласка, налаштуйте ключ сесії Claude у Налаштуваннях";
 "error.session_key_invalid" = "Невірний ключ сесії";
 "error.session_key_invalid.suggestion" = "Будь ласка, перевірте формат ключа сесії. Він має починатися з «sk-ant-»";
@@ -366,6 +370,8 @@
 "claudecode.preview_label" = "Попередній перегляд";
 "claudecode.preview_description" = "Ось як виглядатиме ваш рядок статусу в Claude CLI";
 "claudecode.component_model" = "Назва моделі";
+"claudecode.component_effort" = "Рівень міркування";
+"claudecode.component_effort_description" = "Поточний рівень effort сесії після моделі (напр., Opus · high)";
 "claudecode.component_directory" = "Назва директорії";
 "claudecode.component_branch" = "Гілка Git";
 "claudecode.component_context" = "Контекстне вікно";
@@ -473,10 +479,12 @@
 "appearance.pace_coloring_title" = "Кольори смуг за темпом";
 "appearance.pace_coloring_description" = "Колір смуг прогресу залежить від прогнозованого темпу, а не від поточного рівня використання. Проєктує, чи досягнете ви лімітів до кінця циклу.";
 "appearance.exclude_weekends_title" = "Не враховувати вихідні в тижневому темпі";
-"appearance.exclude_weekends_description" = "Тижневий часовий маркер і темп рухаються лише в робочі дні та зупиняються на вихідних. Корисно, якщо ви користуєтеся Claude переважно протягом робочого тижня.";
+"appearance.exclude_weekends_description" = "Тижневий часовий маркер і темп рухаються лише в робочі дні та зупиняються на вихідних. Корисно, якщо ви працюєте переважно в робочі дні.";
 "appearance.multiprofile_locked_title" = "Налаштування зовнішнього вигляду заблоковано";
-"appearance.multiprofile_locked_description" = "Ці налаштування недоступні, поки активно відображення кількох профілів. Кожен профіль використовує власний зовнішній вигляд у режимі кількох профілів.";
-"appearance.disable_multiprofile" = "Вимкнути відображення кількох профілів";
+"appearance.multiprofile_locked_description" = "Ці налаштування недоступні, поки активне відображення кількох провайдерів. Кожен провайдер використовує власний зовнішній вигляд у режимі кількох провайдерів.";
+"appearance.disable_multiprofile" = "Вимкнути відображення кількох провайдерів";
+"appearance.multiprovider_locked_where" = "Поки кілька провайдерів спільно використовують рядок меню, його вигляд налаштовується в «Керування профілями → Показ кількох провайдерів». Ці налаштування знову діють, коли показано одного провайдера.";
+"appearance.open_multiprovider_settings" = "Змінити показ кількох провайдерів";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -525,23 +533,47 @@
 "profiles.name_label" = "Назва профілю (необов'язково)";
 "profiles.name_placeholder" = "Залиште порожнім для випадкової назви";
 "profiles.name_hint" = "Якщо залишити порожнім, буде згенеровано веселу випадкову назву!";
+"profile_icon.title" = "Іконка профілю";
+"profile_icon.hint" = "Показується в колі на панелі меню та у спливному вікні.";
+"profile_icon.choose" = "Вибрати іконку профілю";
+"profile_icon.initial" = "Перша літера";
+"profile_icon.logo" = "Логотип %@";
+"profile_icon.symbol.work" = "Робота";
+"profile_icon.symbol.home" = "Дім";
+"profile_icon.symbol.leisure" = "Дозвілля";
+"profile_icon.symbol.study" = "Навчання";
+"profile_icon.symbol.school" = "Школа";
+"profile_icon.symbol.sideProject" = "Сторонній проєкт";
+"profile_icon.symbol.personal" = "Особисте";
+"profile_icon.symbol.favourite" = "Улюблене";
+"profile_icon.symbol.fast" = "Швидко";
+"profile_icon.symbol.nature" = "Природа";
+"profile_icon.symbol.travel" = "Подорожі";
+"profile_icon.symbol.team" = "Команда";
+"profile_icon.symbol.client" = "Клієнт";
+"profile_icon.symbol.code" = "Код";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Відображення кількох профілів";
-"multiprofile.subtitle" = "Показувати кілька профілів у рядку меню";
-"multiprofile.enable_title" = "Показувати кілька профілів";
-"multiprofile.enable_description" = "Відображати вибрані профілі у вигляді компактних іконок поруч";
+"multiprofile.title" = "Відображення кількох провайдерів";
+"multiprofile.subtitle" = "Показувати кілька провайдерів у рядку меню";
+"multiprofile.enable_title" = "Показувати кілька провайдерів";
+"multiprofile.enable_description" = "Відображати вибраних провайдерів у вигляді компактних іконок поруч";
 "multiprofile.select_profiles" = "Виберіть профілі для відображення:";
-"multiprofile.info" = "Кожен профіль показує використання з кольором, що вказує на статус (зелений/помаранчевий/червоний)";
+"multiprofile.info" = "Кожен провайдер показує використання свого активного профілю з кольором, що вказує на статус (зелений/помаранчевий/червоний)";
 "multiprofile.active_badge" = "Активний";
-"multiprofile.at_least_one" = "Повинен бути вибраний принаймні один профіль";
+"multiprofile.at_least_one" = "Повинен бути вибраний принаймні один провайдер";
+"multiprofile.every_profile" = "Показувати кожен вибраний профіль";
+"multiprofile.every_profile_description" = "Окрема іконка для кожного профілю, а не провайдера: два облікові записи одного провайдера можна бачити поруч";
+"multiprofile.at_least_one_profile" = "Потрібно вибрати принаймні один профіль";
 "multiprofile.icon_style" = "Стиль іконки";
 "multiprofile.style_circles" = "Кола";
 "multiprofile.style_bars" = "Смуги";
 "multiprofile.style_dots" = "Крапки";
 "multiprofile.style_percent" = "Відсоток";
+"multiprofile.show_session" = "Показувати використання сесії";
+"multiprofile.show_session_description" = "Відображати 5-годинну сесію; вимкніть, щоб показувати лише тижневе використання";
 "multiprofile.show_week" = "Показувати тижневе використання";
 "multiprofile.show_week_description" = "Відображати тижневе використання на додачу до сесії";
 "multiprofile.show_label" = "Показувати мітку профілю";
@@ -594,6 +626,8 @@
 /* ==================== */
 "metric.show_countdown" = "Показувати час до наступної сесії";
 "metric.countdown_description" = "Відображати залишок часу (напр., →2Г) в іконці";
+"metric.ring_value" = "Показувати число в кільці";
+"metric.ring_value_description" = "Відсоток відображається всередині кола (напр., 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */
@@ -922,6 +956,8 @@
 "popover.time_display_reset" = "Час скидання";
 "popover.time_display_both" = "Обидва";
 "popover.time_format" = "Формат часу";
+"popover.model_rows" = "Ліміти моделей";
+"popover.model_rows_desc" = "Виберіть, які тижневі ліміти окремих моделей показувати у спливному вікні";
 "popover.time_format_desc" = "Виберіть, як відображати час у програмі";
 "popover.time_format_12h" = "12-годинний";
 "popover.time_format_24h" = "24-годинний";
@@ -929,11 +965,28 @@
 "popover.overage_balance" = "Баланс";
 "popover.no_limits_reported" = "Цей план не повідомляє лімітів використання, тому тут нічого відстежувати.";
 
+"working_time.title" = "Робочий час";
+"working_time.description" = "Обчислює темп використання та прогноз вичерпання за вашими робочими днями й годинами.";
+"working_time.days" = "Робочі дні";
+"working_time.start" = "Початок";
+"working_time.end" = "Кінець";
+"working_time.end_of_day" = "Кінець дня";
+"appearance.exclude_weekends_superseded" = "Увімкнений робочий час замінює виключення вихідних.";
+"metric.limiting_name" = "Обмежувальна квота";
+"metric.limiting_description" = "Показує квоту, яка найімовірніше обмежить вашу роботу, із прогнозом вичерпання.";
+"popover.limiting.exhausted" = "Квоту вичерпано";
+"popover.limiting.predicted" = "Прогнозоване вичерпання";
+"popover.limiting.no_forecast" = "Вичерпання до скидання не прогнозується";
+"popover.limiting.reset_unavailable" = "Час скидання недоступний; прогноз вичерпання неможливий";
+"popover.limiting.pacing_unavailable" = "Дані про темп недоступні; прогноз вичерпання неможливий";
+"popover.limiting.reset_pending" = "Очікування оновлених даних скидання";
+
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Цей місяць";
 
 "popover.banner.credentials_expired" = "Облікові дані застаріли. Оновіть у Налаштуваннях.";
 "popover.banner.refresh_failed" = "Оновлення не вдалося %d разів";
+"popover.status_open_help" = "Відкрити %@";
 "popover.banner.updated_ago" = "Оновлено %dхв тому";
 
 /* ==================== */
@@ -951,8 +1004,8 @@
 "section.mobile_app_desc" = "Мобільний додаток незабаром";
 "section.support_title" = "Підтримка";
 "section.support_desc" = "Підтримайте розробку проекту";
-"section.app_settings_title" = "Налаштування";
-"section.app_settings_desc" = "Налаштування програми та запуск";
+"section.app_settings_title" = "Запуск";
+"section.app_settings_desc" = "Відкривати програму під час входу";
 
 /* ==================== */
 /* MARK: - Setup CLI Detection */
@@ -1132,6 +1185,41 @@
 "error.codex_invalid_response" = "Неочікувана відповідь API використання Codex";
 "error.codex_server_error" = "API використання Codex повернув помилку";
 
+/* Google Antigravity */
+"section.antigravity_account_title" = "Обліковий запис Antigravity";
+"section.antigravity_account_desc" = "Відстежуйте квоту Google Antigravity через agy CLI";
+"setup.choose_provider.antigravity_hint" = "Квота Google Antigravity CLI";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "Відстежуйте свою квоту Antigravity через agy CLI";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "Квота зчитується командою `agy /usage`, яка не витрачає токени";
+"antigravity.cli_found" = "agy CLI знайдено";
+"antigravity.cli_not_found" = "agy CLI не знайдено";
+"antigravity.cli_not_found_hint" = "Встановіть Antigravity CLI і один раз виконайте `agy`, щоб увійти через Google.";
+"antigravity.one_account_note" = "agy має лише один вхід Google, тому кожен профіль Antigravity показує той самий обліковий запис. Увійдіть або вийдіть через `agy`, і всі профілі оновляться.";
+"antigravity.rescan" = "Сканувати знову";
+"antigravity.test_connection" = "Перевірити з'єднання";
+"antigravity.test_success" = "З'єднання ОК";
+"antigravity.percent_left" = "Залишилось %d%%";
+"antigravity.pool_title" = "Квота в рядку меню";
+"antigravity.pool_subtitle" = "Моделі Antigravity ділять ліміти за групами. Виберіть групу для рядка меню; у спливному вікні показано всі групи.";
+"antigravity.pool.third_party" = "Моделі Claude і GPT (5 годин + тиждень)";
+"antigravity.pool.gemini" = "Моделі Gemini (тиждень)";
+"setup.antigravity_detected.title" = "Antigravity CLI виявлено";
+"setup.antigravity_detected.description" = "agy CLI знайдено. Виберіть, яку групу квоти показувати в рядку меню; у спливному вікні показано всі групи.";
+"setup.antigravity_not_detected.title" = "Підключити Antigravity";
+"setup.antigravity_not_detected.description" = "agy CLI не знайдено. Встановіть його, один раз виконайте `agy`, щоб увійти, і проскануйте знову.";
+"error.antigravity_cli_not_found" = "Antigravity CLI (agy) не знайдено";
+"error.antigravity_cli_not_found.suggestion" = "Встановіть Antigravity CLI і один раз виконайте `agy`, щоб увійти";
+"error.antigravity_auth_required" = "Потрібно увійти в Antigravity";
+"error.antigravity_auth_required.suggestion" = "Виконайте `agy` у терміналі, щоб увійти через Google";
+"error.antigravity_timeout" = "Antigravity CLI не відповів вчасно";
+"error.antigravity_cli_failed" = "Antigravity CLI повідомив про помилку";
+"error.antigravity_unexpected_output" = "Неочікуваний вивід Antigravity CLI";
+"error.antigravity_pool_missing" = "Antigravity не повідомив дані для цієї групи квоти";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
+
 // MARK: - Terminal Launcher
 "launcher.title" = "Термінальний запускач";
 "launcher.subtitle" = "Запускайте Claude Code із цим профілем із будь-якого термінала";
@@ -1153,3 +1241,103 @@
 "keep_awake.consent_confirm" = "Додати хуки й увімкнути";
 "keep_awake.problem_hooks" = "Автоматичний режим не бачить Claude Code: його хуків немає в ~/.claude/settings.json. Вимкніть і знову ввімкніть автоматичний режим, щоб перевстановити їх.";
 "keep_awake.problem_listener" = "Автоматичний режим не бачить Claude Code: порт локального слухача зайнятий іншою програмою або іншою копією Claude Usage.";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "Зчитуйте ліміти підписки Meta Muse Code з локального muse CLI";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "Відстежуйте 5-годинне вікно й тижневі ліміти Meta Muse Code через локальний muse CLI";
+"muse.connected" = "Muse Code CLI виявлено";
+"muse.not_connected" = "Muse Code CLI не знайдено";
+"muse.source_cli" = "Джерело: локальний muse CLI (`muse usage --json`)";
+"muse.test_connection" = "Перевірити з'єднання";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "Автоматичне виявлення локального виконуваного файлу `muse`";
+"muse.cli_detected" = "`muse` CLI знайдено";
+"muse.cli_version" = "Версія %@";
+"muse.live_read_note" = "Зчитує доступний обсяг підписки напряму, не запускаючи хід моделі й не витрачаючи токени.";
+"muse.cli_not_detected" = "`muse` не знайдено на цьому Mac";
+"muse.cli_not_detected_hint" = "Встановіть Muse Code (1.4.13+), увійдіть через `muse login`, а потім проскануйте знову.";
+"muse.rescan" = "Сканувати знову";
+"muse.test_success" = "Підключено: %@";
+"setup.choose_provider.muse_hint" = "Відстежуйте використання Meta Muse Code через локальний muse CLI";
+"setup.muse_detected.title" = "Muse Code CLI готовий";
+"setup.muse_detected.description" = "Ми знайшли `muse` CLI на вашому Mac і можемо напряму зчитувати доступний обсяг підписки.";
+"setup.muse_not_detected.title" = "Muse Code CLI не знайдено";
+"setup.muse_not_detected.description" = "Встановіть Muse Code (1.4.13+), виконайте `muse login` у терміналі, а потім натисніть «Сканувати знову».";
+"error.muse_cli_not_found" = "Muse Code CLI (`muse`) не знайдено";
+"error.muse_cli_not_found.suggestion" = "Встановіть Muse Code і переконайтеся, що `muse` доступний у ~/.local/bin або через Homebrew.";
+"error.muse_cli_outdated" = "Muse Code CLI застарий для відстеження використання";
+"error.muse_cli_outdated.suggestion" = "Оновіть Muse Code до версії 1.4.13 або новішої.";
+"error.muse_auth_required" = "Вхід у Muse Code не виконано";
+"error.muse_auth_required.suggestion" = "Виконайте `muse login` у терміналі, а потім оновіть дані використання.";
+"error.muse_api_key" = "Muse Code використовує API key";
+"error.muse_api_key.suggestion" = "Увійдіть із підпискою Muse Code (`muse login`), щоб відстежувати ліміти вікна й тижневі ліміти.";
+"error.muse_no_allowance" = "Muse Code не повідомив доступний обсяг підписки";
+"error.muse_invalid_response" = "Неочікувана відповідь від `muse usage --json`";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Додати профіль %@";
+"popover.provider_updated_ago" = "Оновлено %@";
+"popover.provider_no_data" = "Даних про використання ще немає";
+"multiprofile.primary_provider" = "Основний провайдер";
+"multiprofile.primary_provider_description" = "Показується в рядку меню в одиночному режимі й перемикається комбінацією «Наступний профіль».";
+"multiprofile.select_providers" = "Які провайдери показувати:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Вигляд у рядку меню для цього провайдера";
+"settings.tree.add_profile" = "Додати профіль";
+"settings.tree.add_provider" = "Додати провайдера";
+"settings.tree.active" = "Активний профіль цього провайдера";
+"settings.tree.set_active" = "Зробити активним";
+"profiles.single_profile_provider" = "Лише один профіль";
+"section.app_all_profiles" = "ПРОГРАМА · УСІ ПРОФІЛІ";
+"section.provider_all_profiles" = "%@ · УСІ ПРОФІЛІ";
+"settings.scope.active" = "Активний";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "Тижнева квота SuperGrok";
+"setup.choose_provider.grok_hint" = "Тижнева квота SuperGrok з Grok CLI";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Тижнева квота підписки з Grok CLI, у якому виконано вхід";
+"grok.login_detected" = "Файл входу CLI виявлено";
+"grok.login_needed" = "Щоб увійти, виконайте команду grok login нижче в терміналі, а потім перевірте підключення. Програма не читає й не зберігає токен CLI.";
+"grok.cli_missing" = "Встановіть Grok Build, а потім виконайте цю команду в терміналі, щоб увійти в домашню директорію Grok цього профілю.";
+"grok.unavailable" = "Тижнева квота недоступна. Останнє значення, якщо воно є, не змінюється.";
+"grok.ambiguous" = "Цьому профілю потрібна дійсна домашня директорія Grok, яку не використовує жоден інший профіль Grok.";
+"grok.home_label" = "Домашня директорія Grok";
+"grok.home_hint" = "Залиште порожнім, щоб використати типову, або введіть шлях, що починається з / або ~/. Кожному профілю Grok потрібна власна директорія. Після налаштування її не можна змінити.";
+"grok.home_fixed" = "Щоб відстежувати іншу домашню директорію Grok, створіть новий профіль.";
+"grok.home_invalid" = "Введіть дійсний абсолютний шлях або шлях, що починається з ~/.";
+"grok.home_taken" = "Цю директорію вже використовує інший профіль Grok. Виберіть іншу.";
+"grok.create_failed" = "Не вдалося створити профіль. Перевірте, що домашня директорія Grok дійсна й не використовується іншим профілем.";
+"grok.test_success" = "Підключено — %@, залишилось %d%%";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Денна квота Gemini CLI за моделями";
+"setup.choose_provider.gemini_hint" = "Денна квота Gemini за моделями через вхід у Gemini CLI";
+"usage.window.daily" = "Денний";
+"menubar.daily" = "Денне";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Денна квота за моделями, зчитується через вхід Google у Gemini CLI";
+"gemini.signed_in" = "Вхід у Gemini CLI знайдено";
+"gemini.not_signed_in" = "На цьому Mac немає входу в Gemini CLI";
+"gemini.test_connection" = "Перевірити з'єднання";
+"gemini.test_success" = "Підключено: моделей — %d, найбільше використання %d%%";
+"gemini.login_title" = "Вхід у Gemini CLI";
+"gemini.login_subtitle" = "Програма використовує обліковий запис Google, з яким ви увійшли в Gemini CLI";
+"gemini.login_hint" = "Виконайте цю команду в Терміналі, виберіть «Login with Google», потім натисніть «Сканувати знову».";
+"gemini.install_hint" = "Встановіть Gemini CLI, виконайте gemini, виберіть «Login with Google», потім натисніть «Сканувати знову».";
+"gemini.accounts_note" = "Працює з Gemini Code Assist Standard і Enterprise та з обліковими записами Google Workspace. Якщо Google повідомляє, що ваш обліковий запис не обслуговується через Gemini CLI (так буває з особистими обліковими записами, AI Pro та Ultra), додайте натомість профіль Google Antigravity: він також показує квоту моделей Gemini.";
+"gemini.privacy_note" = "Програма зчитує квоту так само, як /stats у CLI: два запити лише для читання до Google, без промптів і без токенів. Файл входу CLI ніколи не змінюється, а оновлений токен зберігається лише в пам'яті.";
+"gemini.rescan" = "Сканувати знову";
+"gemini.use_gemini" = "Відстежувати Gemini";
+"error.gemini_not_signed_in" = "Вхід у Gemini CLI не виконано";
+"error.gemini_not_signed_in.suggestion" = "Виконайте gemini у Терміналі та виберіть «Login with Google».";
+"error.gemini_login_expired" = "Термін дії входу в Gemini CLI минув";
+"error.gemini_login_expired.suggestion" = "Виконайте gemini один раз у Терміналі, щоб оновити вхід.";
+"error.gemini_unsupported_account" = "Google більше не обслуговує цей обліковий запис через Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Особисті облікові записи, AI Pro та Ultra можуть відстежувати квоту Gemini за допомогою профілю Google Antigravity.";
+"error.gemini_unexpected_response" = "Неочікувана відповідь від служби квот Gemini";

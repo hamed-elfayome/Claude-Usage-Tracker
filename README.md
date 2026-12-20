@@ -5,9 +5,9 @@
 <br>
 
 <div align="center">
-  <a href="https://claudetracker.com/#fleet"><img src="https://claudetracker.com/map.svg" alt="Claude Usage Tracker — a native macOS menu bar app for real-time monitoring of Claude AI usage limits. Live worldwide distribution map." width="100%"></a>
+  <a href="https://claudetracker.com/#fleet"><img src="https://claudetracker.com/map.svg" alt="Claude Usage Tracker — a native macOS menu bar app for real-time monitoring of AI coding usage limits: Claude, OpenAI Codex, Google Gemini and xAI Grok. Live worldwide distribution map." width="100%"></a>
 
-  <a href="https://claudetracker.com"><img src="https://claudetracker.com/asset/languages.svg?list=English%2CEspa%C3%B1ol%2CFran%C3%A7ais%2CDeutsch%2CItaliano%2CPortugu%C3%AAs%2CPortugu%C3%AAs%20(BR)%2C%E6%97%A5%E6%9C%AC%E8%AA%9E%2C%ED%95%9C%EA%B5%AD%EC%96%B4%2C%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%2C%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%2CT%C3%BCrk%C3%A7e%2C%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0%2CTi%E1%BA%BFng%20Vi%E1%BB%87t%2C%D9%81%D8%A7%D8%B1%D8%B3%DB%8C" alt="Localized in 15 languages" width="100%"></a>
+  <a href="https://claudetracker.com"><img src="https://claudetracker.com/asset/languages.svg?list=English%2CEspa%C3%B1ol%2CFran%C3%A7ais%2CDeutsch%2CItaliano%2CPortugu%C3%AAs%2CPortugu%C3%AAs%20(BR)%2C%E6%97%A5%E6%9C%AC%E8%AA%9E%2C%ED%95%9C%EA%B5%AD%EC%96%B4%2C%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%2C%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%2CT%C3%BCrk%C3%A7e%2C%D0%A3%D0%BA%D1%80%D0%B0%D1%97%D0%BD%D1%81%D1%8C%D0%BA%D0%B0%2C%D0%A0%D1%83%D1%81%D1%81%D0%BA%D0%B8%D0%B9%2CTi%E1%BA%BFng%20Vi%E1%BB%87t%2C%D9%81%D8%A7%D8%B1%D8%B3%DB%8C" alt="Localized in 16 languages" width="100%"></a>
 
   <br>
 
@@ -24,13 +24,26 @@
 
 ---
 
-**Claude Usage Tracker** is a native macOS menu bar app that shows how much of your Claude limits you have used, and when they reset. It tracks the 5-hour session, the weekly limit, per-model limits and API spend, for as many accounts as you have, and it can do the same for OpenAI Codex.
+**Claude Usage Tracker** is a native macOS menu bar app that shows how much of your AI coding limits you have used, and when they reset. It started with Claude and now tracks **Claude, OpenAI Codex, Google Gemini and xAI Grok** (plus Google Antigravity and Meta Muse Code), for as many accounts as you have, side by side if you like.
 
 <div align="center">
   <img src=".github/settings.gif" alt="A walkthrough of the settings window" width="600">
   <img src=".github/icon.jpg" alt="Menu bar icon" height="180">
   <img src=".github/popover.png" alt="Usage popover" width="200">
 </div>
+
+## Supported services
+
+| Service | What it tracks | Where the app reads it |
+|---|---|---|
+| **Claude** (claude.ai, Claude Code) | 5-hour session, weekly limit, per-model weekly limits (Fable, Opus, Sonnet, Design), extra usage, Enterprise monthly spend and spend limit, API Console billing | Your Claude Code login, a claude.ai sign-in, or a session key |
+| **OpenAI Codex** | 5-hour and weekly windows, plan, credits (Codex Pro shows the week only) | The Codex CLI login (`~/.codex/auth.json`) |
+| **Google Gemini** | Daily quota for each Gemini model | The Gemini CLI's Google login; Code Assist Standard / Enterprise and Workspace accounts |
+| **xAI Grok** (SuperGrok) | Weekly quota, several accounts with one Grok home each | The signed-in Grok CLI |
+| **Google Antigravity** | Claude & GPT and Gemini model groups (5-hour and weekly) | The signed-in `agy` CLI |
+| **Meta Muse Code** | 5-hour window and weekly allowance | The signed-in `muse` CLI |
+
+None of these reads spends quota: the app never sends a prompt, and CLI logins are read, not copied. If Google doesn't serve your account through the Gemini CLI (this can be the case for personal, AI Pro and Ultra accounts), an Antigravity profile reports Gemini model quota too.
 
 ## Install
 
@@ -50,58 +63,64 @@ The app is signed and notarized, needs macOS 13 (Ventura) or later, and updates 
 
 ## Get started
 
-Pick whichever fits how you use Claude:
+On first launch the setup wizard asks which service to track. Pick one and follow the step it shows:
 
-| You have | Do this |
+| You use | Do this |
 |---|---|
-| [Claude Code](https://claude.com/claude-code), logged in | Launch the app. It finds the login on its own. |
-| A claude.ai account | Settings → Claude.ai → **Sign in to Claude.ai**, then pick your organization. |
-| A session key you'd rather paste | Settings → Claude.ai → **Advanced: Manual Session Key**. |
+| [Claude Code](https://claude.com/claude-code), logged in | Choose Anthropic. The app finds the login on its own. |
+| A claude.ai account | Settings → Claude.ai → **Sign in to Claude.ai**, then pick your organization (or paste a session key under **Advanced**). |
+| Codex CLI | Choose OpenAI Codex. It reads the Codex login. |
+| Gemini CLI | Run `gemini`, choose *Login with Google*, then choose Gemini. |
+| Grok CLI | Sign in with `grok login`, then choose Grok. |
+| Antigravity or Muse Code | Sign in to the CLI (`agy` / `muse login`), then choose it. |
 
-Click the menu bar icon to see your usage. The [setup guide](docs/setup.md) covers each path step by step, including API Console billing.
-
-The terminal statusline needs a claude.ai sign-in even if the app itself runs on your Claude Code login.
+Add more accounts or services any time in **Settings → Manage Profiles**. Click the menu bar icon to see your numbers. The [setup guide](docs/setup.md) and [profiles guide](docs/profiles.md) cover every path step by step.
 
 ## What it does
 
-**Tracks your limits**
-- The 5-hour session, the weekly limit, and per-model weekly limits (Fable, Opus, Sonnet, Design)
-- Extra usage and, on Enterprise plans, your own month-to-date spend
-- API Console spend, with a daily chart and a per-key breakdown
-- Plans without a 5-hour limit (Claude Ultra, Codex Pro) show the week as the main number
+**Tracks every limit**
+- Session, weekly, daily and per-model limits, with the reset time for each, and nothing invented: a reset the service doesn't report shows as unknown
+- Extra usage, Enterprise month-to-date spend against your organization's limit, and API Console spend with a daily chart and per-key breakdown
+- Plans with no 5-hour limit (Claude Ultra, Codex Pro, Grok) show their weekly number first
 - History charts for session, weekly and billing data
 
+**Tells you if you're on pace**
+- A time marker on every bar: how far through the window you are, coloured by projected pace
+- How far ahead of or under pace you are, in time ("1h 20m ahead of pace")
+- Optional working hours and days, so pace counts only the time you actually work, and weekends can be left out
+- A **Limiting Quota** metric that shows whichever limit will stop you first
+
 **Shows it where you look**
-- Menu bar icon in five styles, with separate icons per metric if you want them
-- A time marker on every bar: how far through the window you are, colored by projected pace
-- Popover with every limit, reset times and Claude's service status
-- Six desktop widgets, small to extra large, each with a profile picker
-- Used or remaining percentages, three color modes, 15 languages
+- Menu bar icon in five styles, one icon per metric or one per account, with the number inside the ring or the time beside the battery if you like
+- **Multi-Provider Display**: one item per service, or every selected profile side by side (two Claude accounts at once)
+- An icon per profile: its initial, the service's logo, or one of 14 symbols
+- Popover with every limit, a profile switcher per service, the service's status page, and model rows you can hide
+- Six desktop widgets, small to extra large, each following a profile or a service
+- Used or remaining percentages, three colour modes, sharp on Retina whatever display is main, 16 languages
 
 **Handles several accounts**
-- Unlimited profiles, each with its own credentials, appearance and notifications
-- Show every profile in the menu bar at once, or only the active one
-- OpenAI Codex profiles alongside Claude ones
-- Switching profile switches your Claude Code login with it
+- Unlimited profiles; each service keeps its own active profile, so switching Claude accounts leaves Codex alone
+- Switching a Claude profile switches your Claude Code login with it, and a profile whose saved login expired can still be switched to and re-linked
+- Auto-switch to the next profile of the same service when one runs out
 - `claude-<profile>` terminal commands that always open a given account
 
 **Works with Claude Code**
-- A terminal statusline: directory, branch, model, context, usage, pace, reset time, prompt-cache hit rate
+- A terminal statusline: directory, branch, model and live reasoning effort, context, usage, pace, reset time, prompt-cache hit rate, Fable and weekly usage
 - Dynamic Island (beta): what Claude Code is doing, at the notch
 - Keep Awake: stops the Mac sleeping while Claude Code works
 
 **Looks after itself**
 - Notifications at 75%, 90%, 95% and thresholds you add
 - Auto-start a new session when the last one resets
-- Auto-switch to the next profile when one hits its session limit
 - Global keyboard shortcuts, launch at login, headless Macs supported
+- Lost the menu bar icon? Open the app again from Finder or Spotlight and Settings opens
 
 ## Guides
 
 | Guide | What's in it |
 |---|---|
-| [Setup](docs/setup.md) | Signing in three ways, API Console billing, where settings live |
-| [Profiles](docs/profiles.md) | Multiple accounts, Codex profiles, terminal launchers |
+| [Setup](docs/setup.md) | Signing in to Claude three ways, API Console billing, where settings live |
+| [Profiles](docs/profiles.md) | Several accounts and services, Multi-Provider Display, profile icons, Codex, Gemini, Grok, Antigravity and Muse profiles, terminal launchers |
 | [Claude Code](docs/claude-code.md) | Statusline setup and components, Dynamic Island, Keep Awake |
 | [Widgets](docs/widgets.md) | The six desktop widgets and how to pick a profile |
 | [Troubleshooting](docs/troubleshooting.md) | Sign-in errors, missing icon, statusline problems |
@@ -109,17 +128,17 @@ The terminal statusline needs a claude.ai sign-in even if the app itself runs on
 
 ## What's new
 
-- **v3.4.0 (2026-11-13)**: **Desktop widgets** — six WidgetKit widgets in small to extra-large sizes with a per-widget profile picker; **Keep Awake** — keeps the Mac awake while Claude Code works; **macOS 13 (Ventura) support**; optional **Fable weekly** metric in the menu bar and statusline (#318, #323); **exclude weekends from weekly pace** (#326); **monthly spend for Enterprise members** (#287); prompt-cache hit rate in the statusline; plans without a 5-hour limit (Claude Ultra, Codex Pro) show weekly as the primary metric (#356); profile switching no longer logs Claude Code out on a dead saved login (#331) and pinned profiles keep their login to themselves (#355); usage history no longer grows without bound (#337); E3006 and 403 sign-in failures fixed (#319, #266); auto-start respects the weekly limit and backs off after failures (#334); macOS 26 material crash fixed (#333); statusline no longer blanks on an old cache (#322); popover percentages say "used" or "remaining" (#269); Persian localization — 15 languages total. Thanks to 15 community contributors.
+- **v3.5.0**: **Google Gemini** (daily quota per model, from the Gemini CLI login), **xAI Grok** (#368), **Google Antigravity** (#378) and **Meta Muse Code** (#390) providers; **one active profile per service** with Multi-Provider Display (#382), keeping side-by-side profiles for people who track two accounts; **working hours and the Limiting Quota metric** (#383); **profile icons** (#381); monthly spend limits (#372); live reasoning effort in the statusline (#376); pace distance in the popover (#306); hideable model rows (#247); Russian localization (#369) — 16 languages. Fixes: reset times after claude.ai's format change (#391), Settings crash on macOS 13/14 (#388), memory growth on signed builds (#366), leaked pipes (#393), white popover on macOS 26 (#384), blurry menu bar on mixed displays (#374), profile-switch crash and dead-login dead end (#386, #363). Thanks to 10 community contributors.
 
-- **v3.3.0 (2026-08-29)**: **Multi-provider architecture with OpenAI Codex support** (#229) — per-profile provider selection on a registry pattern (`docs/ADDING_A_PROVIDER.md`); **per-profile terminal launchers** — `claude-<profile>` commands with isolated `CLAUDE_CONFIG_DIR` logins and automatic usage tracking after one `/login`; keychain migration finally works on shipped Developer ID builds (#292); popover shows over full-screen apps (#298); Dynamic Island targets the built-in notch (#294); Cloudflare challenges no longer masquerade as expired credentials (#277); macOS 26 multi-profile crash fixes; transient E1000 on profile switch eliminated; obsolete peak-hours indicator removed (#308); Vietnamese localization — 14 languages total. Thanks to 8 community contributors.
+- **v3.4.0 (2026-11-13)**: desktop widgets, Keep Awake, macOS 13 support, Fable weekly metric, weekends out of weekly pace, Enterprise monthly spend, prompt-cache hit rate, and a long list of sign-in and stability fixes; Persian localization.
 
 Earlier releases are in the [changelog](CHANGELOG.md).
 
 ## Privacy and security
 
-- Credentials are stored in the macOS Keychain, never in plain files.
+- Credentials the app stores are kept in the macOS Keychain, never in plain files. CLI logins (Codex, Gemini, Grok, Antigravity, Muse) stay where the CLI keeps them; the app reads them and never rewrites them.
 - Usage data stays on your Mac. There is no account and no cloud sync.
-- The app talks to claude.ai and Anthropic's API for your usage, over HTTPS only.
+- The app only contacts the services you track, over HTTPS: claude.ai and Anthropic's API, OpenAI's Codex usage endpoint, Google's Code Assist quota endpoint (and Google's OAuth token endpoint to refresh an expired Gemini CLI token), and each tracked service's public status page. Grok, Antigravity and Muse are read through their own CLIs.
 - It sends one anonymous heartbeat a day containing the app version, and nothing else.
 - The sponsor placement in Settings reads a small JSON file from claudetracker.com, at most every 6 hours, with no cookies or identifiers.
 - Updates are delivered over HTTPS and verified by signature.
@@ -144,17 +163,27 @@ A huge thank you to everyone who contributed code, translations, bug reports, an
 <a href="https://github.com/trickart"><img src="https://github.com/trickart.png" width="40" height="40" alt="trickart" title="trickart"></a>
 <a href="https://github.com/Ali-Aldahmani"><img src="https://github.com/Ali-Aldahmani.png" width="40" height="40" alt="Ali-Aldahmani" title="Ali-Aldahmani"></a>
 <a href="https://github.com/cuvitx"><img src="https://github.com/cuvitx.png" width="40" height="40" alt="cuvitx" title="cuvitx"></a>
+<a href="https://github.com/fratrik"><img src="https://github.com/fratrik.png" width="40" height="40" alt="fratrik" title="fratrik"></a>
+<a href="https://github.com/HipHoff"><img src="https://github.com/HipHoff.png" width="40" height="40" alt="HipHoff" title="HipHoff"></a>
+<a href="https://github.com/thetoaster"><img src="https://github.com/thetoaster.png" width="40" height="40" alt="thetoaster" title="thetoaster"></a>
+<a href="https://github.com/ChristianWolfJohannsen"><img src="https://github.com/ChristianWolfJohannsen.png" width="40" height="40" alt="ChristianWolfJohannsen" title="ChristianWolfJohannsen"></a>
+<a href="https://github.com/thraizz"><img src="https://github.com/thraizz.png" width="40" height="40" alt="thraizz" title="thraizz"></a>
+<a href="https://github.com/omrilotan"><img src="https://github.com/omrilotan.png" width="40" height="40" alt="omrilotan" title="omrilotan"></a>
+<a href="https://github.com/paderinandrey"><img src="https://github.com/paderinandrey.png" width="40" height="40" alt="paderinandrey" title="paderinandrey"></a>
+<a href="https://github.com/polosok-net"><img src="https://github.com/polosok-net.png" width="40" height="40" alt="polosok-net" title="polosok-net"></a>
+<a href="https://github.com/dp-p"><img src="https://github.com/dp-p.png" width="40" height="40" alt="dp-p" title="dp-p"></a>
+<a href="https://github.com/Jan-Pleva"><img src="https://github.com/Jan-Pleva.png" width="40" height="40" alt="Jan-Pleva" title="Jan-Pleva"></a>
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
 
-This application is not affiliated with, endorsed by, or sponsored by Anthropic PBC. Claude is a trademark of Anthropic PBC. This is an independent third-party tool created for personal usage monitoring.
+This application is not affiliated with, endorsed by, or sponsored by Anthropic PBC, OpenAI, Google, xAI or Meta. Claude is a trademark of Anthropic PBC; Codex of OpenAI; Gemini and Antigravity of Google; Grok of xAI; Muse of Meta. The service logos shown in the app only identify the service. This is an independent third-party tool created for personal usage monitoring.
 
 This project is developed with AI-assisted workflows, primarily Claude Code.
 
 ---
 
 <div align="center">
-  <sub>Built for the Claude AI community</sub>
+  <sub>Built for people who code with AI</sub>
 </div>

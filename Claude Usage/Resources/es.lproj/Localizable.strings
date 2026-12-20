@@ -77,6 +77,8 @@
 "menubar.resets_time" = "Se reinicia %@";
 "menubar.resets_in" = "Se reinicia en %@";
 "menubar.resets_both" = "Se reinicia en %@ (%@)";
+"menubar.pace_ahead" = "%@ por encima del ritmo";
+"menubar.pace_under" = "%@ por debajo del ritmo";
 "menubar.click_status" = "Clic para abrir status.claude.com";
 
 /* ==================== */
@@ -179,6 +181,8 @@
 "error.session_key_not_found" = "No se encontró la clave de sesión";
 "error.cli_login_expired" = "El inicio de sesión de Claude Code guardado de %@ ha caducado";
 "error.cli_login_expired_suggestion" = "El cambio se canceló y tu inicio de sesión actual se mantiene, así que las sesiones de Claude Code en curso siguen funcionando. Para volver a vincular %@, ejecuta /login en Claude Code con esa cuenta y luego cambia de nuevo a %@.";
+"error.cli_login_expired_switch_prompt" = "Tu inicio de sesión actual se mantiene, así que las sesiones de Claude Code en curso siguen funcionando. ¿Cambiar a %@ de todos modos para volver a vincularlo? Tras el cambio, ejecuta /login en Claude Code con la cuenta de %@.";
+"error.cli_login_expired_switch_anyway" = "Cambiar de todos modos";
 "error.session_key_not_found.suggestion" = "Por favor configura tu clave de sesión de Claude en Ajustes";
 "error.session_key_invalid" = "Clave de sesión inválida";
 "error.session_key_invalid.suggestion" = "Por favor verifica el formato de tu clave de sesión. Debe comenzar con 'sk-ant-'";
@@ -344,6 +348,8 @@
 "claudecode.preview_label" = "Vista Previa en Vivo";
 "claudecode.preview_description" = "Así se verá tu línea de estado en Claude CLI";
 "claudecode.component_model" = "Nombre del modelo";
+"claudecode.component_effort" = "Nivel de razonamiento";
+"claudecode.component_effort_description" = "El nivel de esfuerzo actual de la sesión tras el modelo (p. ej., Opus · high)";
 "claudecode.component_directory" = "Nombre de directorio";
 "claudecode.component_branch" = "Rama Git";
 "claudecode.component_context" = "Ventana de contexto";
@@ -439,10 +445,12 @@
 "appearance.pace_coloring_title" = "Colores de barra por ritmo";
 "appearance.pace_coloring_description" = "Colorear barras de progreso según el ritmo proyectado en lugar del nivel de uso actual. Proyecta si alcanzarás los límites al final del período.";
 "appearance.exclude_weekends_title" = "Excluir fines de semana del ritmo semanal";
-"appearance.exclude_weekends_description" = "El marcador de tiempo y el ritmo semanales solo avanzan en días laborables y se detienen el fin de semana. Útil si usas Claude sobre todo durante la semana laboral.";
+"appearance.exclude_weekends_description" = "El marcador de tiempo y el ritmo semanales solo avanzan en días laborables y se detienen el fin de semana. Útil si trabajas sobre todo entre semana.";
 "appearance.multiprofile_locked_title" = "Ajustes de Apariencia Bloqueados";
-"appearance.multiprofile_locked_description" = "Estos ajustes están deshabilitados mientras la Visualización Multi-Perfil está activa. Cada perfil usa su propia apariencia en modo multi-perfil.";
-"appearance.disable_multiprofile" = "Desactivar Visualización Multi-Perfil";
+"appearance.multiprofile_locked_description" = "Estos ajustes están deshabilitados mientras la Visualización Multi-Proveedor está activa. Cada proveedor usa su propia apariencia en modo multi-proveedor.";
+"appearance.disable_multiprofile" = "Desactivar Visualización Multi-Proveedor";
+"appearance.multiprovider_locked_where" = "Mientras varios proveedores comparten la barra de menús, su aspecto se configura en Gestionar perfiles → Vista de varios proveedores. Estos ajustes vuelven a aplicarse cuando se muestra un solo proveedor.";
+"appearance.open_multiprovider_settings" = "Editar vista de varios proveedores";
 
 /* Setup Wizard */
 "setup.step_number_1" = "1";
@@ -528,23 +536,47 @@
 "profiles.name_label" = "Nombre del Perfil (opcional)";
 "profiles.name_placeholder" = "Dejar vacío para nombre aleatorio";
 "profiles.name_hint" = "Si se deja vacío, ¡se generará un nombre aleatorio divertido!";
+"profile_icon.title" = "Icono del perfil";
+"profile_icon.hint" = "Se muestra en el círculo de la barra de menús y en el popover.";
+"profile_icon.choose" = "Elegir icono del perfil";
+"profile_icon.initial" = "Inicial";
+"profile_icon.logo" = "Logo de %@";
+"profile_icon.symbol.work" = "Trabajo";
+"profile_icon.symbol.home" = "Casa";
+"profile_icon.symbol.leisure" = "Ocio";
+"profile_icon.symbol.study" = "Estudio";
+"profile_icon.symbol.school" = "Escuela";
+"profile_icon.symbol.sideProject" = "Proyecto personal";
+"profile_icon.symbol.personal" = "Personal";
+"profile_icon.symbol.favourite" = "Favorito";
+"profile_icon.symbol.fast" = "Rápido";
+"profile_icon.symbol.nature" = "Naturaleza";
+"profile_icon.symbol.travel" = "Viajes";
+"profile_icon.symbol.team" = "Equipo";
+"profile_icon.symbol.client" = "Cliente";
+"profile_icon.symbol.code" = "Código";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Visualización Multi-Perfil";
-"multiprofile.subtitle" = "Mostrar múltiples perfiles en la barra de menú";
-"multiprofile.enable_title" = "Mostrar Múltiples Perfiles";
-"multiprofile.enable_description" = "Mostrar perfiles seleccionados como iconos compactos lado a lado";
+"multiprofile.title" = "Visualización Multi-Proveedor";
+"multiprofile.subtitle" = "Mostrar varios proveedores en la barra de menú";
+"multiprofile.enable_title" = "Mostrar Varios Proveedores";
+"multiprofile.enable_description" = "Mostrar los proveedores seleccionados como iconos compactos lado a lado";
 "multiprofile.select_profiles" = "Seleccionar perfiles para mostrar:";
-"multiprofile.info" = "Cada perfil muestra sesión (anillo interior) y semana (anillo exterior) con nombre del perfil";
+"multiprofile.info" = "Cada proveedor muestra el uso de su perfil activo, con un color que indica el estado (verde/naranja/rojo)";
 "multiprofile.active_badge" = "Activo";
-"multiprofile.at_least_one" = "Al menos un perfil debe estar seleccionado";
+"multiprofile.at_least_one" = "Al menos un proveedor debe estar seleccionado";
+"multiprofile.every_profile" = "Mostrar cada perfil seleccionado";
+"multiprofile.every_profile_description" = "Un icono por perfil en lugar de por proveedor, para ver dos cuentas del mismo proveedor una junto a otra";
+"multiprofile.at_least_one_profile" = "Debe seleccionarse al menos un perfil";
 "multiprofile.icon_style" = "Estilo de Icono";
 "multiprofile.style_circles" = "Círculos";
 "multiprofile.style_bars" = "Barras";
 "multiprofile.style_dots" = "Puntos";
 "multiprofile.style_percent" = "Porcentaje";
+"multiprofile.show_session" = "Mostrar Uso de Sesión";
+"multiprofile.show_session_description" = "Mostrar la sesión de 5 horas; desactívalo para ver solo el uso semanal";
 "multiprofile.show_week" = "Mostrar Uso Semanal";
 "multiprofile.show_week_description" = "Mostrar uso semanal además de la sesión";
 "multiprofile.show_label" = "Mostrar Nombre del Perfil";
@@ -595,6 +627,8 @@
 /* ==================== */
 "metric.show_countdown" = "Mostrar tiempo hasta la próxima sesión";
 "metric.countdown_description" = "Mostrar tiempo restante (ej., →2H) en el ícono";
+"metric.ring_value" = "Mostrar el número en el anillo";
+"metric.ring_value_description" = "Muestra el porcentaje dentro del círculo (p. ej., 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */
@@ -905,8 +939,8 @@
 /* ==================== */
 "section.popover_title" = "Popover";
 "section.popover_desc" = "Personalizar la visualización del popover";
-"section.app_settings_title" = "Ajustes";
-"section.app_settings_desc" = "Ajustes de la aplicación e inicio";
+"section.app_settings_title" = "Inicio";
+"section.app_settings_desc" = "Abrir la app al iniciar sesión";
 "popover.title" = "Popover";
 "popover.subtitle" = "Personaliza cómo el popover muestra la información de uso";
 "popover.display_section" = "Visualización";
@@ -916,6 +950,8 @@
 "popover.time_display_remaining" = "Restante";
 "popover.time_display_both" = "Ambos";
 "popover.time_format" = "Formato de hora";
+"popover.model_rows" = "Límites por modelo";
+"popover.model_rows_desc" = "Elige qué límites semanales por modelo muestra el popover";
 "popover.time_format_desc" = "Elige cómo se muestran las horas en la aplicación";
 "popover.time_format_system" = "Sistema";
 "popover.time_format_12h" = "12 horas";
@@ -947,11 +983,28 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Credenciales expiradas. Actualizar en Ajustes.";
 "popover.banner.refresh_failed" = "Actualización fallida %d veces";
+"popover.status_open_help" = "Abrir %@";
 "popover.banner.updated_ago" = "Actualizado hace %dm";
 
 // MARK: - Overage Balance
 "popover.overage_balance" = "Saldo";
 "popover.no_limits_reported" = "Este plan no informa límites de uso, así que no hay nada que mostrar aquí.";
+
+"working_time.title" = "Horario laboral";
+"working_time.description" = "Calcula el ritmo y el agotamiento previsto según tus días y horas de trabajo.";
+"working_time.days" = "Días laborables";
+"working_time.start" = "Inicio";
+"working_time.end" = "Fin";
+"working_time.end_of_day" = "Fin del día";
+"appearance.exclude_weekends_superseded" = "El horario laboral sustituye a la exclusión de fines de semana cuando está activado.";
+"metric.limiting_name" = "Cuota limitante";
+"metric.limiting_description" = "Muestra la cuota que más probablemente limite tu trabajo, incluido su agotamiento previsto.";
+"popover.limiting.exhausted" = "Cuota agotada";
+"popover.limiting.predicted" = "Agotamiento previsto";
+"popover.limiting.no_forecast" = "No se prevé agotamiento antes del reinicio";
+"popover.limiting.reset_unavailable" = "Hora de reinicio no disponible; sin previsión de agotamiento";
+"popover.limiting.pacing_unavailable" = "Datos de ritmo no disponibles; sin previsión de agotamiento";
+"popover.limiting.reset_pending" = "Esperando datos de reinicio actualizados";
 
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Este mes";
@@ -1117,6 +1170,41 @@
 "error.codex_invalid_response" = "Respuesta inesperada de la API de uso de Codex";
 "error.codex_server_error" = "La API de uso de Codex devolvió un error";
 
+/* Google Antigravity */
+"section.antigravity_account_title" = "Cuenta de Antigravity";
+"section.antigravity_account_desc" = "Controla la cuota de Google Antigravity mediante la CLI agy";
+"setup.choose_provider.antigravity_hint" = "Cuota de la CLI de Google Antigravity";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "Controla tu cuota de Antigravity mediante la CLI agy";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "La cuota se lee ejecutando `agy /usage`, que no consume tokens";
+"antigravity.cli_found" = "CLI agy encontrada";
+"antigravity.cli_not_found" = "No se encontró la CLI agy";
+"antigravity.cli_not_found_hint" = "Instala la CLI de Antigravity y ejecuta `agy` una vez para iniciar sesión con Google.";
+"antigravity.one_account_note" = "agy tiene un único inicio de sesión de Google, así que todos los perfiles de Antigravity muestran la misma cuenta. Inicia o cierra sesión con `agy` y todos se actualizan.";
+"antigravity.rescan" = "Reescanear";
+"antigravity.test_connection" = "Probar conexión";
+"antigravity.test_success" = "Conexión correcta";
+"antigravity.percent_left" = "Queda un %d%%";
+"antigravity.pool_title" = "Cuota en la barra de menú";
+"antigravity.pool_subtitle" = "Los modelos de Antigravity comparten límites por grupo. Elige el grupo que muestra la barra de menú; el popover muestra todos los grupos.";
+"antigravity.pool.third_party" = "Modelos Claude y GPT (5 horas + semanal)";
+"antigravity.pool.gemini" = "Modelos Gemini (semanal)";
+"setup.antigravity_detected.title" = "CLI de Antigravity detectada";
+"setup.antigravity_detected.description" = "Se encontró la CLI agy. Elige qué grupo de cuota muestra la barra de menú; el popover muestra todos los grupos.";
+"setup.antigravity_not_detected.title" = "Conectar Antigravity";
+"setup.antigravity_not_detected.description" = "No se encontró la CLI agy. Instálala, ejecuta `agy` una vez para iniciar sesión y vuelve a escanear.";
+"error.antigravity_cli_not_found" = "No se encontró la CLI de Antigravity (agy)";
+"error.antigravity_cli_not_found.suggestion" = "Instala la CLI de Antigravity y ejecuta `agy` una vez para iniciar sesión";
+"error.antigravity_auth_required" = "Es necesario iniciar sesión en Antigravity";
+"error.antigravity_auth_required.suggestion" = "Ejecuta `agy` en tu terminal para iniciar sesión con Google";
+"error.antigravity_timeout" = "La CLI de Antigravity no respondió a tiempo";
+"error.antigravity_cli_failed" = "La CLI de Antigravity informó de un error";
+"error.antigravity_unexpected_output" = "Salida inesperada de la CLI de Antigravity";
+"error.antigravity_pool_missing" = "Antigravity no informó de este grupo de cuota";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
+
 // MARK: - Terminal Launcher
 "launcher.title" = "Lanzador de terminal";
 "launcher.subtitle" = "Ejecuta Claude Code con este perfil desde cualquier terminal";
@@ -1138,3 +1226,103 @@
 "keep_awake.consent_confirm" = "Añadir hooks y activar";
 "keep_awake.problem_hooks" = "El modo automático no puede ver Claude Code: faltan sus hooks en ~/.claude/settings.json. Desactiva y vuelve a activar el modo automático para reinstalarlos.";
 "keep_awake.problem_listener" = "El modo automático no puede ver Claude Code: el puerto del receptor local está en uso por otra app u otra copia de Claude Usage.";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "Lee los límites de suscripción de Meta Muse Code desde la CLI local muse";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "Controla tu ventana de 5 horas y tus límites semanales de Meta Muse Code mediante la CLI local muse";
+"muse.connected" = "CLI de Muse Code detectada";
+"muse.not_connected" = "No se encontró la CLI de Muse Code";
+"muse.source_cli" = "Fuente: CLI local muse (`muse usage --json`)";
+"muse.test_connection" = "Probar conexión";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "Detección automática del binario local `muse`";
+"muse.cli_detected" = "CLI `muse` encontrada";
+"muse.cli_version" = "Versión %@";
+"muse.live_read_note" = "Lee la asignación de la suscripción directamente, sin iniciar un turno del modelo ni consumir tokens.";
+"muse.cli_not_detected" = "No se encontró `muse` en este Mac";
+"muse.cli_not_detected_hint" = "Instala Muse Code (1.4.13 o posterior), inicia sesión con `muse login` y vuelve a escanear.";
+"muse.rescan" = "Reescanear";
+"muse.test_success" = "Conectado: %@";
+"setup.choose_provider.muse_hint" = "Controla el uso de Meta Muse Code mediante la CLI local muse";
+"setup.muse_detected.title" = "CLI de Muse Code lista";
+"setup.muse_detected.description" = "Encontramos la CLI `muse` en tu Mac y podemos leer directamente la asignación de tu suscripción.";
+"setup.muse_not_detected.title" = "No se encontró la CLI de Muse Code";
+"setup.muse_not_detected.description" = "Instala Muse Code (1.4.13 o posterior), ejecuta `muse login` en tu terminal y haz clic en «Reescanear».";
+"error.muse_cli_not_found" = "No se encontró la CLI de Muse Code (`muse`)";
+"error.muse_cli_not_found.suggestion" = "Instala Muse Code y asegúrate de que `muse` esté disponible en ~/.local/bin o en Homebrew.";
+"error.muse_cli_outdated" = "La CLI de Muse Code es demasiado antigua para el seguimiento de uso";
+"error.muse_cli_outdated.suggestion" = "Actualiza Muse Code a la versión 1.4.13 o posterior.";
+"error.muse_auth_required" = "No has iniciado sesión en Muse Code";
+"error.muse_auth_required.suggestion" = "Ejecuta `muse login` en tu terminal y actualiza el uso.";
+"error.muse_api_key" = "Muse Code está usando una API key";
+"error.muse_api_key.suggestion" = "Inicia sesión con una suscripción de Muse Code (`muse login`) para controlar los límites de ventana y semanales.";
+"error.muse_no_allowance" = "No se informó ninguna asignación de suscripción de Muse Code";
+"error.muse_invalid_response" = "Respuesta inesperada de `muse usage --json`";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "Añadir perfil de %@";
+"popover.provider_updated_ago" = "Actualizado %@";
+"popover.provider_no_data" = "Aún no hay datos de uso";
+"multiprofile.primary_provider" = "Proveedor principal";
+"multiprofile.primary_provider_description" = "Se muestra en la barra de menús en modo único y se cambia con el atajo de siguiente perfil.";
+"multiprofile.select_providers" = "Proveedores que mostrar:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Apariencia en la barra de menús para este proveedor";
+"settings.tree.add_profile" = "Añadir perfil";
+"settings.tree.add_provider" = "Añadir proveedor";
+"settings.tree.active" = "Perfil activo de este proveedor";
+"settings.tree.set_active" = "Activar";
+"profiles.single_profile_provider" = "Solo un perfil";
+"section.app_all_profiles" = "APLICACIÓN · TODOS LOS PERFILES";
+"section.provider_all_profiles" = "%@ · TODOS LOS PERFILES";
+"settings.scope.active" = "Activo";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "Cuota semanal de SuperGrok";
+"setup.choose_provider.grok_hint" = "Cuota semanal de SuperGrok desde la CLI de Grok";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Cuota semanal de la suscripción desde la CLI de Grok con sesión iniciada";
+"grok.login_detected" = "Archivo de inicio de sesión de la CLI detectado";
+"grok.login_needed" = "Para iniciar sesión, ejecuta el comando grok login de abajo en Terminal y luego prueba la conexión. La app no lee ni guarda el token de la CLI.";
+"grok.cli_missing" = "Instala Grok Build y luego ejecuta este comando en Terminal para iniciar sesión en el directorio home de Grok de este perfil.";
+"grok.unavailable" = "La cuota semanal no está disponible. La última lectura, si existe, no cambia.";
+"grok.ambiguous" = "Este perfil necesita un directorio home de Grok válido que no use ningún otro perfil de Grok.";
+"grok.home_label" = "Directorio home de Grok";
+"grok.home_hint" = "Déjalo en blanco para usar el predeterminado o introduce una ruta que empiece por / o ~/. Cada perfil de Grok necesita su propio directorio. No se puede cambiar después de la configuración.";
+"grok.home_fixed" = "Para seguir otro directorio home de Grok, crea un perfil nuevo.";
+"grok.home_invalid" = "Introduce una ruta absoluta válida o una ruta que empiece por ~/.";
+"grok.home_taken" = "Otro perfil de Grok ya usa este directorio. Elige otro.";
+"grok.create_failed" = "No se pudo crear el perfil. Comprueba que el directorio home de Grok sea válido y que no lo use otro perfil.";
+"grok.test_success" = "Conectado — %@, %d%% restante";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Cuota diaria de la Gemini CLI por modelo";
+"setup.choose_provider.gemini_hint" = "Cuota diaria de Gemini por modelo, desde el inicio de sesión de la Gemini CLI";
+"usage.window.daily" = "Diario";
+"menubar.daily" = "Diario";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Cuota diaria por modelo, leída con el inicio de sesión de Google de la Gemini CLI";
+"gemini.signed_in" = "Se encontró el inicio de sesión de la Gemini CLI";
+"gemini.not_signed_in" = "No hay inicio de sesión de la Gemini CLI en este Mac";
+"gemini.test_connection" = "Probar conexión";
+"gemini.test_success" = "Conectado: %d modelos, el más usado al %d%%";
+"gemini.login_title" = "Inicio de sesión de la Gemini CLI";
+"gemini.login_subtitle" = "La app usa la cuenta de Google con la que iniciaste sesión en la Gemini CLI";
+"gemini.login_hint" = "Ejecuta esto en Terminal, elige \"Login with Google\" y luego haz clic en Reescanear.";
+"gemini.install_hint" = "Instala la Gemini CLI, ejecuta gemini, elige \"Login with Google\" y luego haz clic en Reescanear.";
+"gemini.accounts_note" = "Funciona con Gemini Code Assist Standard y Enterprise y con cuentas de Google Workspace. Si Google indica que tu cuenta no se atiende a través de la Gemini CLI, algo que puede ocurrir con cuentas personales, AI Pro y Ultra, añade en su lugar un perfil de Google Antigravity: también muestra la cuota de los modelos Gemini.";
+"gemini.privacy_note" = "La app lee la cuota igual que /stats de la CLI: dos solicitudes de solo lectura a Google, sin prompt y sin tokens. El archivo de inicio de sesión de la CLI nunca se modifica, y un token renovado solo se guarda en memoria.";
+"gemini.rescan" = "Reescanear";
+"gemini.use_gemini" = "Controlar Gemini";
+"error.gemini_not_signed_in" = "No has iniciado sesión en la Gemini CLI";
+"error.gemini_not_signed_in.suggestion" = "Ejecuta gemini en Terminal y elige \"Login with Google\".";
+"error.gemini_login_expired" = "El inicio de sesión de la Gemini CLI ha caducado";
+"error.gemini_login_expired.suggestion" = "Ejecuta gemini una vez en Terminal para renovar el inicio de sesión.";
+"error.gemini_unsupported_account" = "Google ya no atiende esta cuenta a través de la Gemini CLI";
+"error.gemini_unsupported_account.suggestion" = "Las cuentas personales, AI Pro y Ultra pueden controlar la cuota de Gemini con un perfil de Google Antigravity.";
+"error.gemini_unexpected_response" = "Respuesta inesperada del servicio de cuota de Gemini";

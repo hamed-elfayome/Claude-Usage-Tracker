@@ -10,6 +10,9 @@ import SwiftUI
 struct PopoverSettingsView: View {
     @State private var timeDisplay: PopoverTimeDisplay = SharedDataStore.shared.loadPopoverTimeDisplay()
     @State private var timeFormat: TimeFormatPreference = SharedDataStore.shared.loadTimeFormatPreference()
+    @State private var showSonnet = SharedDataStore.shared.isPopoverModelRowShown(.sonnet)
+    @State private var showDesign = SharedDataStore.shared.isPopoverModelRowShown(.design)
+    @State private var showFable = SharedDataStore.shared.isPopoverModelRowShown(.fable)
 
     var body: some View {
         ScrollView {
@@ -38,6 +41,13 @@ struct PopoverSettingsView: View {
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 }
+
+                // #247: hide model-specific rows the user doesn't use
+                SettingsSectionCard(title: "popover.model_rows".localized, subtitle: "popover.model_rows_desc".localized) {
+                    SettingToggle(title: "menubar.sonnet_usage".localized, isOn: $showSonnet)
+                    SettingToggle(title: "menubar.design_usage".localized, isOn: $showDesign)
+                    SettingToggle(title: "menubar.fable_usage".localized, isOn: $showFable)
+                }
             }
             .padding()
         }
@@ -47,5 +57,8 @@ struct PopoverSettingsView: View {
         .onChangeCompat(of: timeFormat) { newValue in
             SharedDataStore.shared.saveTimeFormatPreference(newValue)
         }
+        .onChangeCompat(of: showSonnet) { SharedDataStore.shared.setPopoverModelRow(.sonnet, shown: $0) }
+        .onChangeCompat(of: showDesign) { SharedDataStore.shared.setPopoverModelRow(.design, shown: $0) }
+        .onChangeCompat(of: showFable) { SharedDataStore.shared.setPopoverModelRow(.fable, shown: $0) }
     }
 }

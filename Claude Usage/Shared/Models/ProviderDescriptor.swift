@@ -31,9 +31,19 @@ struct ProviderDescriptor {
     /// Credential settings sections this provider exposes in the sidebar.
     let credentialSections: [SettingsSection]
 
+    /// App-wide pages for this provider's own tools (Claude Code's statusline,
+    /// its notch display). The sidebar lists them under the provider while one
+    /// of its profiles is being edited, and under "App" only when no profile
+    /// uses the provider.
+    let toolSections: [SettingsSection]
+
     /// Localization keys for the two usage-window section labels.
     let primaryWindowLabelKey: String
     let secondaryWindowLabelKey: String
+
+    /// Localization key for the one-line hint on the provider's card in the
+    /// setup wizard's provider choice.
+    let setupHintKey: String
 }
 
 /// Capability flags that gate provider-specific features. Every gate in the
@@ -70,4 +80,23 @@ struct ProviderCapabilities {
 
     /// Provider reports a prepaid credits balance.
     let credits: Bool
+
+    /// How the provider handles several profiles (accounts). Gates the
+    /// per-provider profile switcher, "Add profile", and auto-switch.
+    let profileSwitching: ProfileSwitching
+}
+
+/// How a provider handles more than one profile.
+enum ProfileSwitching: String, Equatable {
+    /// One profile only: no switcher, a second profile is refused.
+    case none
+    /// Several profiles can be tracked and picked; switching only changes
+    /// which account's usage is shown and never writes CLI login files.
+    case trackingOnly
+    /// Switching rewrites the provider CLI's live login (keychain item,
+    /// credentials file), so the CLI follows the active profile.
+    case cliSwap
+
+    var allowsMultipleProfiles: Bool { self != .none }
+    var swapsCLI: Bool { self == .cliSwap }
 }

@@ -83,6 +83,8 @@
 "menubar.resets_time" = "%@ sıfırlanır";
 "menubar.resets_in" = "%@ sonra sıfırlanır";
 "menubar.resets_both" = "%@ sonra sıfırlanır (%@)";
+"menubar.pace_ahead" = "tempodan %@ önde";
+"menubar.pace_under" = "tempodan %@ geride";
 "menubar.click_status" = "status.claude.com adresini açmak için tıklayın";
 
 /* ==================== */
@@ -265,6 +267,8 @@
 "error.session_key_not_found" = "Oturum anahtarı bulunamadı";
 "error.cli_login_expired" = "%@ için kayıtlı Claude Code oturumunun süresi doldu";
 "error.cli_login_expired_suggestion" = "Geçiş iptal edildi ve mevcut oturumunuz olduğu gibi bırakıldı, bu nedenle çalışan Claude Code oturumları çalışmaya devam ediyor. %@ hesabını yeniden bağlamak için Claude Code'da o hesapla /login komutunu çalıştırın, ardından tekrar %@ profiline geçin.";
+"error.cli_login_expired_switch_prompt" = "Mevcut oturumunuz olduğu gibi bırakılır, bu nedenle çalışan Claude Code oturumları çalışmaya devam eder. Yeniden bağlamak için yine de %@ profilini seçmek ister misiniz? Geçişten sonra Claude Code'da %@ hesabıyla /login komutunu çalıştırın.";
+"error.cli_login_expired_switch_anyway" = "Yine de geç";
 "error.session_key_not_found.suggestion" = "Lütfen Ayarlar'dan Claude oturum anahtarınızı yapılandırın";
 "error.session_key_invalid" = "Geçersiz oturum anahtarı";
 "error.session_key_invalid.suggestion" = "Lütfen oturum anahtarınızın biçimini kontrol edin. 'sk-ant-' ile başlamalıdır";
@@ -366,6 +370,8 @@
 "claudecode.preview_label" = "Canlı Önizleme";
 "claudecode.preview_description" = "Durum satırınız Claude CLI'da böyle görünecek";
 "claudecode.component_model" = "Model adı";
+"claudecode.component_effort" = "Akıl yürütme düzeyi";
+"claudecode.component_effort_description" = "Oturumun güncel effort düzeyi, modelden sonra (ör. Opus · high)";
 "claudecode.component_directory" = "Dizin adı";
 "claudecode.component_branch" = "Git dalı";
 "claudecode.component_context" = "Bağlam penceresi";
@@ -473,10 +479,12 @@
 "appearance.show_pace_marker_title" = "İşaretçiyi Tempoya Göre Renklendir";
 "appearance.show_pace_marker_description" = "Zaman işaretçisini tahmini kullanım temposuna göre renklendir (yeşil → mor). Oturum ve haftalık metriklere uygulanır.";
 "appearance.exclude_weekends_title" = "Haftalık Tempodan Hafta Sonlarını Hariç Tut";
-"appearance.exclude_weekends_description" = "Haftalık zaman işaretçisi ve tempo yalnızca hafta içi ilerler, hafta sonu durur. Claude'u çoğunlukla iş haftası boyunca kullanıyorsanız kullanışlıdır.";
+"appearance.exclude_weekends_description" = "Haftalık zaman işaretçisi ve tempo yalnızca hafta içi ilerler, hafta sonu durur. Çoğunlukla hafta içi çalışıyorsanız kullanışlıdır.";
 "appearance.multiprofile_locked_title" = "Görünüm Ayarları Kilitli";
-"appearance.multiprofile_locked_description" = "Çoklu Profil Görünümü etkinken bu ayarlar devre dışıdır. Çoklu profil modunda her profil kendi görünümünü kullanır.";
-"appearance.disable_multiprofile" = "Çoklu Profil Görünümünü Kapat";
+"appearance.multiprofile_locked_description" = "Çoklu Sağlayıcı Görünümü etkinken bu ayarlar devre dışıdır. Çoklu sağlayıcı modunda her sağlayıcı kendi görünümünü kullanır.";
+"appearance.disable_multiprofile" = "Çoklu Sağlayıcı Görünümünü Kapat";
+"appearance.multiprovider_locked_where" = "Birden fazla sağlayıcı menü çubuğunu paylaşırken görünümü Profilleri Yönet → Çoklu Sağlayıcı Görünümü bölümünden ayarlanır. Tek sağlayıcı gösterildiğinde bu ayarlar yeniden geçerli olur.";
+"appearance.open_multiprovider_settings" = "Çoklu Sağlayıcı Görünümünü Düzenle";
 
 /* ==================== */
 /* MARK: - Setup Wizard (Additional) */
@@ -525,23 +533,47 @@
 "profiles.name_label" = "Profil Adı (isteğe bağlı)";
 "profiles.name_placeholder" = "Rastgele ad için boş bırakın";
 "profiles.name_hint" = "Boş bırakılırsa eğlenceli rastgele bir ad oluşturulur!";
+"profile_icon.title" = "Profil simgesi";
+"profile_icon.hint" = "Menü çubuğu dairesinde ve açılır pencerede gösterilir.";
+"profile_icon.choose" = "Profil simgesini seç";
+"profile_icon.initial" = "Baş harf";
+"profile_icon.logo" = "%@ logosu";
+"profile_icon.symbol.work" = "İş";
+"profile_icon.symbol.home" = "Ev";
+"profile_icon.symbol.leisure" = "Eğlence";
+"profile_icon.symbol.study" = "Ders";
+"profile_icon.symbol.school" = "Okul";
+"profile_icon.symbol.sideProject" = "Yan proje";
+"profile_icon.symbol.personal" = "Kişisel";
+"profile_icon.symbol.favourite" = "Favori";
+"profile_icon.symbol.fast" = "Hızlı";
+"profile_icon.symbol.nature" = "Doğa";
+"profile_icon.symbol.travel" = "Seyahat";
+"profile_icon.symbol.team" = "Ekip";
+"profile_icon.symbol.client" = "Müşteri";
+"profile_icon.symbol.code" = "Kod";
 
 /* ==================== */
-/* MARK: - Multi-Profile Display */
+/* MARK: - Multi-Provider Display */
 /* ==================== */
-"multiprofile.title" = "Çoklu Profil Görünümü";
-"multiprofile.subtitle" = "Menü çubuğunda birden fazla profil göster";
-"multiprofile.enable_title" = "Birden Fazla Profil Göster";
-"multiprofile.enable_description" = "Seçili profilleri yan yana kompakt simgeler olarak göster";
+"multiprofile.title" = "Çoklu Sağlayıcı Görünümü";
+"multiprofile.subtitle" = "Menü çubuğunda birden fazla sağlayıcı göster";
+"multiprofile.enable_title" = "Birden Fazla Sağlayıcı Göster";
+"multiprofile.enable_description" = "Seçili sağlayıcıları yan yana kompakt simgeler olarak göster";
 "multiprofile.select_profiles" = "Gösterilecek profilleri seçin:";
-"multiprofile.info" = "Her profil durumu gösteren renkle (yeşil/turuncu/kırmızı) kullanımı gösterir";
+"multiprofile.info" = "Her sağlayıcı, etkin profilinin kullanımını durumu gösteren renkle (yeşil/turuncu/kırmızı) gösterir";
 "multiprofile.active_badge" = "Etkin";
-"multiprofile.at_least_one" = "En az bir profil seçilmelidir";
+"multiprofile.at_least_one" = "En az bir sağlayıcı seçilmelidir";
+"multiprofile.every_profile" = "Seçilen her profili göster";
+"multiprofile.every_profile_description" = "Sağlayıcı başına değil profil başına bir simge; aynı sağlayıcının iki hesabı yan yana görünebilir";
+"multiprofile.at_least_one_profile" = "En az bir profil seçilmelidir";
 "multiprofile.icon_style" = "Simge Stili";
 "multiprofile.style_circles" = "Daireler";
 "multiprofile.style_bars" = "Çubuklar";
 "multiprofile.style_dots" = "Noktalar";
 "multiprofile.style_percent" = "Yüzde";
+"multiprofile.show_session" = "Oturum Kullanımını Göster";
+"multiprofile.show_session_description" = "5 saatlik oturumu göster; yalnızca haftalık kullanımı göstermek için kapatın";
 "multiprofile.show_week" = "Haftalık Kullanımı Göster";
 "multiprofile.show_week_description" = "Oturuma ek olarak haftalık kullanımı da göster";
 "multiprofile.show_label" = "Profil Etiketini Göster";
@@ -594,6 +626,8 @@
 /* ==================== */
 "metric.show_countdown" = "Sonraki oturuma kalan süreyi göster";
 "metric.countdown_description" = "Simgede kalan süreyi göster (ör. →2S)";
+"metric.ring_value" = "Sayıyı halkanın içinde göster";
+"metric.ring_value_description" = "Yüzdeyi dairenin içinde gösterir (ör. 45)";
 
 /* ==================== */
 /* MARK: - Personal Usage (Additional) */
@@ -928,8 +962,8 @@
 /* ==================== */
 "section.popover_title" = "Açılır Pencere";
 "section.popover_desc" = "Açılır pencere görünümünü özelleştir";
-"section.app_settings_title" = "Ayarlar";
-"section.app_settings_desc" = "Uygulama ayarları ve başlangıç";
+"section.app_settings_title" = "Başlangıç";
+"section.app_settings_desc" = "Oturum açınca uygulamayı aç";
 "popover.title" = "Açılır Pencere";
 "popover.subtitle" = "Açılır pencerenin kullanım bilgilerini nasıl gösterdiğini özelleştirin";
 "popover.display_section" = "Görüntüleme";
@@ -939,6 +973,8 @@
 "popover.time_display_remaining" = "Kalan";
 "popover.time_display_both" = "Her İkisi";
 "popover.time_format" = "Zaman biçimi";
+"popover.model_rows" = "Model sınırları";
+"popover.model_rows_desc" = "Açılır pencerenin gösterdiği modele özel haftalık sınırları seçin";
 "popover.time_format_desc" = "Uygulama genelinde zamanların nasıl gösterileceğini seçin";
 "popover.time_format_system" = "Sistem";
 "popover.time_format_12h" = "12 saat";
@@ -970,11 +1006,28 @@
 // MARK: - Status Banners
 "popover.banner.credentials_expired" = "Kimlik bilgileri süresi doldu. Ayarlar'dan güncelleyin.";
 "popover.banner.refresh_failed" = "Yenileme %d kez başarısız oldu";
+"popover.status_open_help" = "%@ adresini aç";
 "popover.banner.updated_ago" = "%d dk önce güncellendi";
 
 // MARK: - Overage Balance
 "popover.overage_balance" = "Bakiye";
 "popover.no_limits_reported" = "Bu plan kullanım sınırı bildirmiyor; bu yüzden burada izlenecek bir şey yok.";
+
+"working_time.title" = "Çalışma saatleri";
+"working_time.description" = "Kullanım hızını ve tahmini kota tükenmesini çalışma günlerinize ve saatlerinize göre hesaplar.";
+"working_time.days" = "Çalışma günleri";
+"working_time.start" = "Başlangıç";
+"working_time.end" = "Bitiş";
+"working_time.end_of_day" = "Gün sonu";
+"appearance.exclude_weekends_superseded" = "Çalışma saatleri etkinken hafta sonu hariç tutma yerine bu zamanlama kullanılır.";
+"metric.limiting_name" = "Sınırlayıcı kota";
+"metric.limiting_description" = "Çalışmanızı en olası şekilde sınırlayacak kotayı ve tahmini tükenme zamanını gösterir.";
+"popover.limiting.exhausted" = "Kota tükendi";
+"popover.limiting.predicted" = "Tahmini kota tükenmesi";
+"popover.limiting.no_forecast" = "Sıfırlamadan önce kota tükenmesi öngörülmüyor";
+"popover.limiting.reset_unavailable" = "Sıfırlama zamanı yok; tükenme tahmini yapılamıyor";
+"popover.limiting.pacing_unavailable" = "Kullanım hızı verisi yok; tükenme tahmini yapılamıyor";
+"popover.limiting.reset_pending" = "Güncel sıfırlama verileri bekleniyor";
 
 // MARK: - Monthly Spend
 "popover.monthly_spend_period" = "Bu ay";
@@ -1128,6 +1181,41 @@
 "error.codex_invalid_response" = "Codex kullanım API'sinden beklenmeyen yanıt";
 "error.codex_server_error" = "Codex kullanım API'si hata döndürdü";
 
+/* Google Antigravity */
+"section.antigravity_account_title" = "Antigravity Hesabı";
+"section.antigravity_account_desc" = "Google Antigravity kotasını agy CLI ile izleyin";
+"setup.choose_provider.antigravity_hint" = "Google Antigravity CLI kotası";
+"antigravity.title" = "Google Antigravity";
+"antigravity.subtitle" = "Antigravity kotanızı agy CLI üzerinden izleyin";
+"antigravity.cli_title" = "Antigravity CLI";
+"antigravity.cli_subtitle" = "Kota, token harcamayan `agy /usage` komutu çalıştırılarak okunur";
+"antigravity.cli_found" = "agy CLI bulundu";
+"antigravity.cli_not_found" = "agy CLI bulunamadı";
+"antigravity.cli_not_found_hint" = "Antigravity CLI'ı kurun ve Google ile oturum açmak için `agy` komutunu bir kez çalıştırın.";
+"antigravity.one_account_note" = "agy'de tek bir Google oturumu bulunur, bu yüzden tüm Antigravity profilleri aynı hesabı gösterir. `agy` ile oturum açın veya kapatın, hepsi buna uyar.";
+"antigravity.rescan" = "Yeniden Tara";
+"antigravity.test_connection" = "Bağlantıyı Test Et";
+"antigravity.test_success" = "Bağlantı Tamam";
+"antigravity.percent_left" = "%%%d kaldı";
+"antigravity.pool_title" = "Menü Çubuğu Kotası";
+"antigravity.pool_subtitle" = "Antigravity modelleri limitleri grup bazında paylaşır. Menü çubuğunda gösterilecek grubu seçin; açılır pencere tüm grupları listeler.";
+"antigravity.pool.third_party" = "Claude ve GPT modelleri (5 saatlik + haftalık)";
+"antigravity.pool.gemini" = "Gemini modelleri (haftalık)";
+"setup.antigravity_detected.title" = "Antigravity CLI Algılandı";
+"setup.antigravity_detected.description" = "agy CLI bulundu. Menü çubuğunda hangi kota grubunun gösterileceğini seçin; açılır pencere tüm grupları listeler.";
+"setup.antigravity_not_detected.title" = "Antigravity'yi Bağla";
+"setup.antigravity_not_detected.description" = "agy CLI bulunamadı. Kurun, oturum açmak için `agy` komutunu bir kez çalıştırın ve ardından yeniden tarayın.";
+"error.antigravity_cli_not_found" = "Antigravity CLI (agy) bulunamadı";
+"error.antigravity_cli_not_found.suggestion" = "Antigravity CLI'ı kurun ve oturum açmak için `agy` komutunu bir kez çalıştırın";
+"error.antigravity_auth_required" = "Antigravity oturumu açılması gerekiyor";
+"error.antigravity_auth_required.suggestion" = "Google ile oturum açmak için terminalde `agy` çalıştırın";
+"error.antigravity_timeout" = "Antigravity CLI zamanında yanıt vermedi";
+"error.antigravity_cli_failed" = "Antigravity CLI bir hata bildirdi";
+"error.antigravity_unexpected_output" = "Antigravity CLI'dan beklenmeyen çıktı";
+"error.antigravity_pool_missing" = "Antigravity bu kota grubunu bildirmedi";
+"antigravity.quota.third_party" = "Claude & GPT";
+"antigravity.quota.gemini" = "Gemini";
+
 // MARK: - Terminal Launcher
 "launcher.title" = "Terminal Başlatıcı";
 "launcher.subtitle" = "Claude Code'u bu profille herhangi bir terminalden çalıştırın";
@@ -1149,3 +1237,103 @@
 "keep_awake.consent_confirm" = "Kancaları ekle ve aç";
 "keep_awake.problem_hooks" = "Otomatik mod Claude Code'u göremiyor: kancalar ~/.claude/settings.json dosyasında eksik. Yeniden kurmak için otomatik modu kapatıp tekrar açın.";
 "keep_awake.problem_listener" = "Otomatik mod Claude Code'u göremiyor: yerel dinleyicinin portu başka bir uygulama veya başka bir Claude Usage kopyası tarafından kullanılıyor.";
+
+// MARK: - Muse Code
+"section.muse_account_title" = "Muse Code CLI";
+"section.muse_account_desc" = "Meta Muse Code abonelik limitlerini yerel muse CLI'dan okuyun";
+"muse.title" = "Muse Code";
+"muse.subtitle" = "Meta Muse Code 5 saatlik pencere ve haftalık limitlerinizi yerel muse CLI ile izleyin";
+"muse.connected" = "Muse Code CLI Algılandı";
+"muse.not_connected" = "Muse Code CLI Bulunamadı";
+"muse.source_cli" = "Kaynak: yerel muse CLI (`muse usage --json`)";
+"muse.test_connection" = "Bağlantıyı Test Et";
+"muse.cli_detection_title" = "Muse Code CLI";
+"muse.cli_detection_subtitle" = "Yerel `muse` ikili dosyasının otomatik algılanması";
+"muse.cli_detected" = "`muse` CLI bulundu";
+"muse.cli_version" = "Sürüm %@";
+"muse.live_read_note" = "Bir model turu başlatmadan veya token harcamadan abonelik kotasını doğrudan okur.";
+"muse.cli_not_detected" = "Bu Mac'te `muse` bulunamadı";
+"muse.cli_not_detected_hint" = "Muse Code'u (1.4.13+) kurun, `muse login` ile oturum açın ve ardından yeniden tarayın.";
+"muse.rescan" = "Yeniden Tara";
+"muse.test_success" = "Bağlandı: %@";
+"setup.choose_provider.muse_hint" = "Meta Muse Code kullanımını yerel muse CLI ile izleyin";
+"setup.muse_detected.title" = "Muse Code CLI Hazır";
+"setup.muse_detected.description" = "Mac'inizde `muse` CLI bulundu; abonelik kotanız doğrudan okunabilir.";
+"setup.muse_not_detected.title" = "Muse Code CLI Bulunamadı";
+"setup.muse_not_detected.description" = "Muse Code'u (1.4.13+) kurun, terminalde `muse login` çalıştırın ve ardından Yeniden Tara'ya tıklayın.";
+"error.muse_cli_not_found" = "Muse Code CLI (`muse`) bulunamadı";
+"error.muse_cli_not_found.suggestion" = "Muse Code'u kurun ve `muse` komutunun ~/.local/bin veya Homebrew içinde bulunduğundan emin olun.";
+"error.muse_cli_outdated" = "Muse Code CLI, kullanım takibi için çok eski";
+"error.muse_cli_outdated.suggestion" = "Muse Code'u 1.4.13 veya daha yeni bir sürüme güncelleyin.";
+"error.muse_auth_required" = "Muse Code'da oturum açılmamış";
+"error.muse_auth_required.suggestion" = "Terminalde `muse login` çalıştırın, ardından kullanımı yenileyin.";
+"error.muse_api_key" = "Muse Code bir API key kullanıyor";
+"error.muse_api_key.suggestion" = "Pencere ve haftalık limitleri izlemek için bir Muse Code aboneliğiyle (`muse login`) oturum açın.";
+"error.muse_no_allowance" = "Muse Code abonelik kotası bildirilmedi";
+"error.muse_invalid_response" = "`muse usage --json` komutundan beklenmeyen yanıt";
+
+/* Provider profiles: menu bar and popover */
+"popover.add_provider_profile" = "%@ profili ekle";
+"popover.provider_updated_ago" = "%@ güncellendi";
+"popover.provider_no_data" = "Henüz kullanım verisi yok";
+"multiprofile.primary_provider" = "Ana sağlayıcı";
+"multiprofile.primary_provider_description" = "Tekli modda menü çubuğunda gösterilir ve sonraki profil kısayoluyla değiştirilir.";
+"multiprofile.select_providers" = "Gösterilecek sağlayıcılar:";
+
+/* Provider profiles: settings tree */
+"settings.tree.provider_help" = "Bu sağlayıcının menü çubuğu görünümü";
+"settings.tree.add_profile" = "Profil ekle";
+"settings.tree.add_provider" = "Sağlayıcı ekle";
+"settings.tree.active" = "Bu sağlayıcının etkin profili";
+"settings.tree.set_active" = "Etkin yap";
+"profiles.single_profile_provider" = "Yalnızca bir profil";
+"section.app_all_profiles" = "UYGULAMA · TÜM PROFİLLER";
+"section.provider_all_profiles" = "%@ · TÜM PROFİLLER";
+"settings.scope.active" = "Etkin";
+
+/* Grok */
+"section.grok_account_title" = "Grok";
+"section.grok_account_desc" = "SuperGrok haftalık kotası";
+"setup.choose_provider.grok_hint" = "Grok CLI'dan SuperGrok haftalık kotası";
+"grok.title" = "SuperGrok";
+"grok.subtitle" = "Oturum açılmış Grok CLI'dan haftalık abonelik kotası";
+"grok.login_detected" = "CLI oturum dosyası algılandı";
+"grok.login_needed" = "Oturum açmak için aşağıdaki grok login komutunu Terminal'de çalıştırın, ardından bağlantıyı test edin. Uygulama CLI token'ını okumaz veya saklamaz.";
+"grok.cli_missing" = "Grok Build'i kurun, ardından bu profilin Grok ana dizininde oturum açmak için bu komutu Terminal'de çalıştırın.";
+"grok.unavailable" = "Haftalık kota kullanılamıyor. Varsa son okuma değişmeden kalır.";
+"grok.ambiguous" = "Bu profil, başka hiçbir Grok profilinin kullanmadığı geçerli bir Grok ana dizinine ihtiyaç duyar.";
+"grok.home_label" = "Grok ana dizini";
+"grok.home_hint" = "Varsayılanı kullanmak için boş bırakın veya / ya da ~/ ile başlayan bir yol girin. Her Grok profilinin kendi dizini olmalıdır. Kurulumdan sonra değiştirilemez.";
+"grok.home_fixed" = "Farklı bir Grok ana dizinini izlemek için yeni bir profil oluşturun.";
+"grok.home_invalid" = "Geçerli bir mutlak yol veya ~/ ile başlayan bir yol girin.";
+"grok.home_taken" = "Bu dizini başka bir Grok profili zaten kullanıyor. Farklı bir dizin seçin.";
+"grok.create_failed" = "Profil oluşturulamadı. Grok ana dizininin geçerli olduğunu ve başka bir profil tarafından kullanılmadığını kontrol edin.";
+"grok.test_success" = "Bağlandı — %@, %%%d kaldı";
+
+/* Gemini */
+"section.gemini_account_title" = "Gemini";
+"section.gemini_account_desc" = "Model başına Gemini CLI günlük kotası";
+"setup.choose_provider.gemini_hint" = "Gemini CLI oturumundan, model başına günlük Gemini kotası";
+"usage.window.daily" = "Günlük";
+"menubar.daily" = "Günlük";
+"gemini.title" = "Gemini";
+"gemini.subtitle" = "Gemini CLI'ın Google oturumuyla okunan, model başına günlük kota";
+"gemini.signed_in" = "Gemini CLI oturumu bulundu";
+"gemini.not_signed_in" = "Bu Mac'te Gemini CLI oturumu yok";
+"gemini.test_connection" = "Bağlantıyı Test Et";
+"gemini.test_success" = "Bağlandı: %d model, en çok kullanılan %%%d";
+"gemini.login_title" = "Gemini CLI oturumu";
+"gemini.login_subtitle" = "Uygulama, Gemini CLI'da oturum açtığınız Google hesabını kullanır";
+"gemini.login_hint" = "Bunu Terminal'de çalıştırıp \"Login with Google\" seçeneğini seçin, ardından Yeniden Tara'ya tıklayın.";
+"gemini.install_hint" = "Gemini CLI'ı kurun, gemini komutunu çalıştırıp \"Login with Google\" seçeneğini seçin, ardından Yeniden Tara'ya tıklayın.";
+"gemini.accounts_note" = "Gemini Code Assist Standard ve Enterprise ile Google Workspace hesaplarıyla çalışır. Google, hesabınızın Gemini CLI üzerinden hizmet almadığını bildirirse (kişisel, AI Pro ve Ultra hesaplarda bu durum olabilir), bunun yerine bir Google Antigravity profili ekleyin: Gemini modellerinin kotasını da gösterir.";
+"gemini.privacy_note" = "Uygulama kotayı CLI'ın /stats komutuyla aynı şekilde okur: Google'a iki salt okunur istek; istem yok, token yok. CLI'ın oturum dosyası asla değiştirilmez ve yenilenen token yalnızca bellekte tutulur.";
+"gemini.rescan" = "Yeniden Tara";
+"gemini.use_gemini" = "Gemini'yi İzle";
+"error.gemini_not_signed_in" = "Gemini CLI'da oturum açılmamış";
+"error.gemini_not_signed_in.suggestion" = "Terminal'de gemini çalıştırın ve \"Login with Google\" seçeneğini seçin.";
+"error.gemini_login_expired" = "Gemini CLI oturumunun süresi doldu";
+"error.gemini_login_expired.suggestion" = "Oturumu yenilemek için Terminal'de gemini komutunu bir kez çalıştırın.";
+"error.gemini_unsupported_account" = "Google artık bu hesaba Gemini CLI üzerinden hizmet vermiyor";
+"error.gemini_unsupported_account.suggestion" = "Kişisel, AI Pro ve Ultra hesaplar Gemini kotasını bir Google Antigravity profiliyle izleyebilir.";
+"error.gemini_unexpected_response" = "Gemini kota hizmetinden beklenmeyen yanıt";

@@ -9,6 +9,10 @@ enum SetupMode {
     case cliDetected(credentials: String)
     case manualSetup
     case codexSetup
+    case antigravitySetup
+    case museSetup
+    case grokSetup(profileID: UUID, initialHomePath: String)
+    case geminiSetup
 }
 
 // MARK: - Wizard State Machine
@@ -42,7 +46,7 @@ struct SetupWizardView: View {
     @State private var isMigrating = false
     @State private var migrationMessage: String?
     @State private var setupMode: SetupMode = .chooseProvider
-    private let apiService = ClaudeAPIService()
+    private let apiService = ClaudeAPIService.forViews
 
     var body: some View {
         switch setupMode {
@@ -55,12 +59,24 @@ struct SetupWizardView: View {
                 onSelect: { provider in
                     switch provider {
                     case .anthropic:
-                        // Anthropic is the default; make it explicit in case a
-                        // previous codex setup was completed and re-entered.
-                        applyProvider(.anthropic)
+                        // The profile becomes Anthropic once setup completes
+                        // (startTrackingWithCLI / the manual flow), not on Back.
                         setupMode = .loading
                     case .codex:
                         setupMode = .codexSetup
+                    case .antigravity:
+                        setupMode = .antigravitySetup
+                    case .muse:
+                        setupMode = .museSetup
+                    case .gemini:
+                        setupMode = .geminiSetup
+                    case .grok:
+                        if let profile = ProfileManager.shared.activeProfile {
+                            let path = profile.provider == .grok
+                                ? (profile.grokHomePath ?? "")
+                                : GrokHome.suggestedPath(in: ProfileManager.shared.profiles, excluding: profile.id)
+                            setupMode = .grokSetup(profileID: profile.id, initialHomePath: path)
+                        }
                     }
                 },
                 onSkip: { dismiss() }
@@ -96,16 +112,69 @@ struct SetupWizardView: View {
                 },
                 onBack: { setupMode = .chooseProvider }
             )
+
+        case .antigravitySetup:
+            AntigravitySetupView(
+                onDone: { pool in
+                    // Provider flips to antigravity only now — setup completed.
+                    applyProvider(.antigravity)
+                    ProfileManager.shared.setActiveAntigravityPool(pool)
+                    dismiss()
+                },
+                onBack: { setupMode = .chooseProvider }
+            )
+
+        case .museSetup:
+            MuseSetupView(
+                onDone: {
+                    applyProvider(.muse)
+                    NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                    dismiss()
+                },
+                onBack: { setupMode = .chooseProvider }
+            )
+
+        case .geminiSetup:
+            GeminiAccountView(onDone: {
+                applyProvider(.gemini)
+                NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                dismiss()
+            }, onBack: { setupMode = .chooseProvider })
+            .frame(width: 580, height: 680)
+
+        case .grokSetup(let profileID, let initialHomePath):
+            GrokAccountView(setupProfileID: profileID, initialHomePath: initialHomePath, onDone: { homePath in
+                let manager = ProfileManager.shared
+                guard let configured = GrokUsageProvider.setupProfile(
+                    for: profileID, activeID: manager.activeProfile?.id,
+                    profiles: manager.profiles, homePath: homePath
+                ), var profile = manager.profiles.first(where: { $0.id == profileID }) else {
+                    setupMode = .chooseProvider
+                    return
+                }
+                // Store the CLI directory first, then flip the provider through
+                // changeProvider so per-provider state moves with it.
+                profile.grokHomePath = configured.grokHomePath
+                if profile.provider != .grok {
+                    profile.claudeUsage = nil
+                    profile.apiUsage = nil
+                }
+                manager.updateProfile(profile)
+                applyProvider(.grok)
+                NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                dismiss()
+            }, onBack: { setupMode = .chooseProvider })
+            .frame(width: 580, height: 680)
         }
     }
 
     /// Sets the chosen provider on the active profile (the wizard always
     /// configures the active profile).
     private func applyProvider(_ provider: Provider) {
-        guard var profile = ProfileManager.shared.activeProfile,
+        guard let profile = ProfileManager.shared.activeProfile,
               profile.provider != provider else { return }
-        profile.provider = provider
-        ProfileManager.shared.updateProfile(profile)
+        // Carries the per-provider active profile, primary and menu bar state along
+        ProfileManager.shared.changeProvider(of: profile.id, to: provider)
     }
 
     /// Detects CLI credentials and sets the appropriate setup mode
@@ -138,6 +207,7 @@ struct SetupWizardView: View {
 
         do {
             try ClaudeCodeSyncService.shared.syncToProfile(profileId)
+            applyProvider(.anthropic)
             NotificationCenter.default.post(name: .credentialsChanged, object: nil)
             dismiss()
         } catch {
@@ -794,6 +864,11 @@ struct ConfirmStepSetup: View {
 
                 // Also update the Profile model with the new credentials
                 if var profile = ProfileManager.shared.activeProfile {
+                    if profile.provider != .anthropic {
+                        let id = profile.id
+                        ProfileManager.shared.changeProvider(of: id, to: .anthropic)
+                        profile = ProfileManager.shared.profiles.first(where: { $0.id == id }) ?? profile
+                    }
                     profile.claudeSessionKey = wizardState.sessionKey
                     profile.organizationId = wizardState.selectedOrgId
                     profile.autoStartSessionEnabled = wizardState.autoStartSessionEnabled
@@ -1038,6 +1113,13 @@ struct ProviderChoiceSetupView: View {
     let onSelect: (Provider) -> Void
     let onSkip: () -> Void
 
+    /// Two equal columns of equal-height cards: any number of providers fits
+    /// the 580 pt wizard (a single row clips once there are more than three).
+    private static let columns = [
+        GridItem(.fixed(232), spacing: 12),
+        GridItem(.fixed(232), spacing: 12)
+    ]
+
     var body: some View {
         VStack(spacing: 0) {
             Spacer()
@@ -1059,37 +1141,9 @@ struct ProviderChoiceSetupView: View {
                     }
                 }
 
-                HStack(spacing: 16) {
+                LazyVGrid(columns: Self.columns, spacing: 12) {
                     ForEach(Provider.allCases, id: \.self) { provider in
-                        Button {
-                            onSelect(provider)
-                        } label: {
-                            VStack(spacing: 12) {
-                                ProviderLogoView(provider: provider, size: 32)
-                                Text(provider.descriptor.displayName)
-                                    .font(.system(size: 14, weight: .semibold))
-                                Text(provider == .anthropic
-                                     ? "setup.choose_provider.anthropic_hint".localized
-                                     : "setup.choose_provider.codex_hint".localized)
-                                    .font(.system(size: 11))
-                                    .foregroundColor(.secondary)
-                                    .multilineTextAlignment(.center)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(width: 180)
-                            .padding(.vertical, 24)
-                            .padding(.horizontal, 12)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(Color.primary.opacity(0.04))
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .strokeBorder(Color.primary.opacity(0.1), lineWidth: 1)
-                            )
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                        WizardProviderCard(provider: provider) { onSelect(provider) }
                     }
                 }
 
@@ -1104,6 +1158,177 @@ struct ProviderChoiceSetupView: View {
             Spacer()
         }
         .frame(width: 580, height: 680)
+    }
+}
+
+/// One provider in the wizard's choice grid: logo, name, and what it tracks.
+private struct WizardProviderCard: View {
+    let provider: Provider
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                ProviderLogoView(provider: provider, size: 28)
+                    .frame(width: 32)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(provider.descriptor.displayName)
+                        .font(.system(size: 13, weight: .semibold))
+                        .lineLimit(1)
+                    Text(provider.descriptor.setupHintKey.localized)
+                        .font(.system(size: 11))
+                        .foregroundColor(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .frame(width: 232, height: 76)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(Color.primary.opacity(isHovered ? 0.08 : 0.04))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                    .strokeBorder(Color.primary.opacity(isHovered ? 0.18 : 0.1), lineWidth: 1)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 10))
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+    }
+}
+
+// MARK: - Muse Code Setup
+
+/// Wizard step for Meta Muse Code profiles: detects the local `muse` CLI
+/// and optionally tests `muse usage --json` before activating the profile.
+struct MuseSetupView: View {
+    let onDone: () -> Void
+    let onBack: () -> Void
+
+    @State private var detectedPath: String?
+    @State private var detectedVersion: MuseCLIVersion?
+    @State private var isTesting = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer()
+
+            VStack(spacing: 24) {
+                ZStack {
+                    Circle()
+                        .fill((detectedPath != nil ? Color.green : Color.orange).opacity(0.12))
+                        .frame(width: 80, height: 80)
+
+                    ProviderLogoView(provider: .muse, size: 36)
+                        .foregroundColor(detectedPath != nil ? .green : .orange)
+                }
+
+                if let path = detectedPath {
+                    Text("setup.muse_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    VStack(spacing: 6) {
+                        Text("setup.muse_detected.description".localized)
+                            .font(.system(size: 14))
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 60)
+
+                        Text(detectedVersion.map { "\(path) (v\($0.formatted))" } ?? path)
+                            .font(.system(size: 11, design: .monospaced))
+                            .foregroundColor(.secondary)
+                    }
+
+                    if let errorMessage {
+                        Text(errorMessage)
+                            .font(.system(size: 12))
+                            .foregroundColor(.red)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 48)
+                    }
+
+                    Button(action: testAndStart) {
+                        HStack(spacing: 8) {
+                            if isTesting {
+                                ProgressView()
+                                    .controlSize(.small)
+                            } else {
+                                Image(systemName: "chart.bar.fill")
+                            }
+                            Text("setup.cli_detected.start".localized)
+                        }
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.horizontal, 28)
+                        .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(isTesting)
+                } else {
+                    Text("setup.muse_not_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    Text("setup.muse_not_detected.description".localized)
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 60)
+
+                    Button("muse.rescan".localized) {
+                        detect()
+                    }
+                    .buttonStyle(.bordered)
+                }
+
+                Button(action: onBack) {
+                    Text("common.back".localized)
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Spacer()
+        }
+        .frame(width: 580, height: 680)
+        .onAppear { detect() }
+    }
+
+    private func detect() {
+        errorMessage = nil
+        detectedPath = MuseCLIService.shared.resolveExecutablePath()
+        Task {
+            let detected = await MuseCLIService.shared.detectCLI()
+            await MainActor.run {
+                detectedPath = detected?.path
+                detectedVersion = detected?.version
+            }
+        }
+    }
+
+    private func testAndStart() {
+        isTesting = true
+        errorMessage = nil
+        Task {
+            do {
+                _ = try await MuseCLIService.shared.fetchUsage()
+                await MainActor.run {
+                    isTesting = false
+                    onDone()
+                }
+            } catch {
+                let message = (error as? AppError)?.message ?? error.localizedDescription
+                await MainActor.run {
+                    isTesting = false
+                    errorMessage = message
+                }
+            }
+        }
     }
 }
 

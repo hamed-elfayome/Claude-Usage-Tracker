@@ -10,6 +10,11 @@ import Cocoa
 /// Handles rendering of individual metric icons for the menu bar
 final class MenuBarIconRenderer {
 
+    /// One stateless renderer for the app's lifetime. Deallocating an instance aborts
+    /// inside the Swift runtime's main-actor deinit back-deploy shim (seen in the test
+    /// host), so the app never lets one go, including at quit.
+    static let shared = MenuBarIconRenderer()
+
     // MARK: - Public Methods
 
     /// Creates an image for a specific metric
@@ -18,23 +23,42 @@ final class MenuBarIconRenderer {
         config: MetricIconConfig,
         globalConfig: MenuBarIconConfiguration,
         usage: ClaudeUsage,
+        actualUsage: ClaudeUsage?,
         apiUsage: APIUsage?,
         isDarkMode: Bool,
         colorMode: MenuBarColorMode,
         singleColorHex: String,
         showIconName: Bool,
-        showNextSessionTime: Bool
-    ) -> NSImage {
+        showNextSessionTime: Bool,
+        monthlySpendTargetCents: Double? = nil
+    ) -> NSImage? {
+        // On plans whose only limit is the organization's monthly spend limit,
+        // the week slot shows month-to-date spend against that limit instead.
+        let monthlySpendPercentage = metricType == .week
+            ? usage.reportedMonthlySpendPercentage(targetCents: monthlySpendTargetCents)
+            : nil
+        let limitingAssessment: QuotaAssessment? = metricType == .limiting
+            ? LimitingQuotaEvaluator.select(
+                usage: actualUsage,
+                workingTimeSchedule: globalConfig.workingTimeSchedule,
+                excludeWeekends: globalConfig.excludeWeekendsFromWeeklyPace
+            )
+            : nil
+        guard metricType != .limiting || limitingAssessment != nil else { return nil }
+
         // Get the metric value and percentage
-        let metricData = getMetricData(
+        guard let metricData = getMetricData(
             metricType: metricType,
             config: config,
             usage: usage,
             apiUsage: apiUsage,
             showRemaining: globalConfig.showRemainingPercentage,
             usePaceColoring: globalConfig.usePaceColoring,
-            excludeWeekends: globalConfig.excludeWeekendsFromWeeklyPace
-        )
+            excludeWeekends: globalConfig.excludeWeekendsFromWeeklyPace,
+            workingTimeSchedule: globalConfig.workingTimeSchedule,
+            limitingAssessment: limitingAssessment,
+            monthlySpendPercentage: monthlySpendPercentage
+        ) else { return nil }
 
         // Calculate time marker fraction for session/week metrics
         let timeMarkerFraction: CGFloat? = globalConfig.showTimeMarker
@@ -42,7 +66,10 @@ final class MenuBarIconRenderer {
                 metricType: metricType,
                 usage: usage,
                 showRemaining: globalConfig.showRemainingPercentage,
-                excludeWeekends: globalConfig.excludeWeekendsFromWeeklyPace
+                excludeWeekends: globalConfig.excludeWeekendsFromWeeklyPace,
+                workingTimeSchedule: globalConfig.workingTimeSchedule,
+                limitingAssessment: limitingAssessment,
+                isMonthlySpend: monthlySpendPercentage != nil
             )
             : nil
 
@@ -52,12 +79,19 @@ final class MenuBarIconRenderer {
             // Get raw elapsed fraction (always non-inverted)
             guard let rawElapsed = calculateTimeMarkerFraction(
                 metricType: metricType, usage: usage, showRemaining: false,
-                excludeWeekends: globalConfig.excludeWeekendsFromWeeklyPace
+                excludeWeekends: globalConfig.excludeWeekendsFromWeeklyPace,
+                workingTimeSchedule: globalConfig.workingTimeSchedule,
+                limitingAssessment: limitingAssessment,
+                isMonthlySpend: monthlySpendPercentage != nil
             ) else { return nil }
             // Get raw used percentage
-            let rawUsed: Double = metricType == .session
-                ? usage.sessionPercentage
-                : usage.weeklyPercentage
+            let rawUsed: Double = limitingAssessment?.candidate.usedPercentage ?? {
+                switch metricType {
+                case .session: return usage.sessionPercentage
+                case .fable: return usage.fableWeeklyPercentage
+                default: return monthlySpendPercentage ?? usage.weeklyPercentage
+                }
+            }()
             return PaceStatus.calculate(
                 usedPercentage: rawUsed,
                 elapsedFraction: Double(rawElapsed)
@@ -125,6 +159,7 @@ final class MenuBarIconRenderer {
                 colorMode: colorMode,
                 singleColorHex: singleColorHex,
                 showIconName: showIconName,
+                showValueInRing: config.showValueInRing == true,
                 timeMarkerFraction: timeMarkerFraction,
                 paceStatus: paceStatus,
                 showPaceMarker: showPaceMarker
@@ -150,6 +185,13 @@ final class MenuBarIconRenderer {
         let displayText: String
         let statusLevel: UsageStatusLevel
         let sessionResetTime: Date?  // Only populated for session metric
+        let quotaKind: LimitingQuotaCandidate.Kind?
+        /// The week slot is showing monthly spend against the spend limit (#372).
+        var isMonthlySpend = false
+
+        var graphicalPercentage: Double {
+            quotaKind == nil ? percentage : min(max(percentage, 0), 100)
+        }
     }
 
     private func getMetricData(
@@ -159,8 +201,38 @@ final class MenuBarIconRenderer {
         apiUsage: APIUsage?,
         showRemaining: Bool,
         usePaceColoring: Bool = true,
-        excludeWeekends: Bool = false
-    ) -> MetricData {
+        excludeWeekends: Bool = false,
+        workingTimeSchedule: WorkingTimeSchedule? = nil,
+        limitingAssessment: QuotaAssessment? = nil,
+        monthlySpendPercentage: Double? = nil
+    ) -> MetricData? {
+        if metricType == .week, let usedPercentage = monthlySpendPercentage {
+            let displayPercentage = UsageStatusCalculator.getDisplayPercentage(
+                usedPercentage: usedPercentage,
+                showRemaining: showRemaining
+            )
+            let monthWindow = ClaudeUsage.currentMonthWindow()
+            let monthElapsed: Double? = usePaceColoring
+                ? UsageStatusCalculator.elapsedFraction(
+                    resetTime: monthWindow?.resetTime,
+                    duration: monthWindow?.duration ?? 0,
+                    showRemaining: false
+                )
+                : nil
+            return MetricData(
+                percentage: displayPercentage,
+                displayText: "\(Int(displayPercentage))%",
+                statusLevel: UsageStatusCalculator.calculateStatus(
+                    usedPercentage: usedPercentage,
+                    showRemaining: showRemaining,
+                    elapsedFraction: monthElapsed
+                ),
+                sessionResetTime: nil,
+                quotaKind: nil,
+                isMonthlySpend: true
+            )
+        }
+
         switch metricType {
         case .session:
             let usedPercentage = usage.effectiveSessionPercentage
@@ -170,9 +242,10 @@ final class MenuBarIconRenderer {
             )
             let sessionElapsed: Double? = usePaceColoring
                 ? UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.sessionResetTime,
+                    resetTime: usage.knownSessionResetTime,
                     duration: Constants.sessionWindow,
-                    showRemaining: false
+                    showRemaining: false,
+                    workingTimeSchedule: workingTimeSchedule
                 )
                 : nil
             let statusLevel = UsageStatusCalculator.calculateStatus(
@@ -185,7 +258,8 @@ final class MenuBarIconRenderer {
                 percentage: displayPercentage,
                 displayText: "\(Int(displayPercentage))%",
                 statusLevel: statusLevel,
-                sessionResetTime: usage.sessionResetTime
+                sessionResetTime: usage.knownSessionResetTime,
+                quotaKind: nil
             )
 
         case .week:
@@ -196,10 +270,11 @@ final class MenuBarIconRenderer {
             )
             let weekElapsed: Double? = usePaceColoring
                 ? UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.weeklyResetTime,
+                    resetTime: usage.knownWeeklyResetTime,
                     duration: Constants.weeklyWindow,
                     showRemaining: false,
-                    excludingWeekends: excludeWeekends
+                    excludingWeekends: excludeWeekends,
+                    workingTimeSchedule: workingTimeSchedule
                 )
                 : nil
             let statusLevel = UsageStatusCalculator.calculateStatus(
@@ -224,7 +299,8 @@ final class MenuBarIconRenderer {
                 percentage: displayPercentage,
                 displayText: displayText,
                 statusLevel: statusLevel,
-                sessionResetTime: nil
+                sessionResetTime: nil,
+                quotaKind: nil
             )
 
         case .fable:
@@ -235,10 +311,11 @@ final class MenuBarIconRenderer {
             )
             let fableElapsed: Double? = usePaceColoring
                 ? UsageStatusCalculator.elapsedFraction(
-                    resetTime: usage.fableWeeklyResetTime ?? usage.weeklyResetTime,
+                    resetTime: usage.fableWeeklyResetTime ?? usage.knownWeeklyResetTime,
                     duration: Constants.weeklyWindow,
                     showRemaining: false,
-                    excludingWeekends: excludeWeekends
+                    excludingWeekends: excludeWeekends,
+                    workingTimeSchedule: workingTimeSchedule
                 )
                 : nil
             return MetricData(
@@ -249,7 +326,27 @@ final class MenuBarIconRenderer {
                     showRemaining: showRemaining,
                     elapsedFraction: fableElapsed
                 ),
-                sessionResetTime: nil
+                sessionResetTime: nil,
+                quotaKind: nil
+            )
+
+        case .limiting:
+            guard let assessment = limitingAssessment else { return nil }
+            let candidate = assessment.candidate
+            let displayPercentage = UsageStatusCalculator.getDisplayPercentage(
+                usedPercentage: candidate.usedPercentage,
+                showRemaining: showRemaining
+            )
+            return MetricData(
+                percentage: displayPercentage,
+                displayText: "\(Int(displayPercentage))%",
+                statusLevel: UsageStatusCalculator.calculateStatus(
+                    usedPercentage: candidate.usedPercentage,
+                    showRemaining: showRemaining,
+                    elapsedFraction: usePaceColoring ? assessment.timeline?.elapsedFraction : nil
+                ),
+                sessionResetTime: nil,
+                quotaKind: candidate.kind
             )
 
         case .api:
@@ -258,7 +355,8 @@ final class MenuBarIconRenderer {
                     percentage: showRemaining ? 100 : 0,  // 100% remaining or 0% used when no data
                     displayText: "N/A",
                     statusLevel: .safe,
-                    sessionResetTime: nil
+                    sessionResetTime: nil,
+                    quotaKind: nil
                 )
             }
 
@@ -286,8 +384,63 @@ final class MenuBarIconRenderer {
                 percentage: displayPercentage,
                 displayText: displayText,
                 statusLevel: statusLevel,
-                sessionResetTime: nil
+                sessionResetTime: nil,
+                quotaKind: nil
             )
+        }
+    }
+
+    private func resolvedPrefixText(
+        for metricType: MenuBarMetricType,
+        quotaKind: LimitingQuotaCandidate.Kind?
+    ) -> String {
+        guard metricType == .limiting, let quotaKind else { return metricType.prefixText }
+        switch quotaKind {
+        case .session: return "5H:"
+        case .allModels: return "7D:"
+        case .opus: return "O:"
+        case .sonnet: return "S:"
+        case .design: return "D:"
+        case .fable: return "F:"
+        }
+    }
+
+    private func resolvedShortLabel(
+        for metricType: MenuBarMetricType,
+        quotaKind: LimitingQuotaCandidate.Kind?
+    ) -> String {
+        guard metricType == .limiting, let quotaKind else {
+            return metricType == .session ? "S" : "W"
+        }
+        switch quotaKind {
+        case .session: return "5H"
+        case .allModels: return "7D"
+        case .opus: return "O"
+        case .sonnet: return "S"
+        case .design: return "D"
+        case .fable: return "F"
+        }
+    }
+
+    private func resolvedBatteryLabel(
+        for metricType: MenuBarMetricType,
+        quotaKind: LimitingQuotaCandidate.Kind?
+    ) -> String {
+        guard metricType == .limiting, let quotaKind else {
+            switch metricType {
+            case .session: return "Session"
+            case .fable: return "Fable"
+            case .week, .api: return "Week"
+            case .limiting: return "L"
+            }
+        }
+        switch quotaKind {
+        case .session: return "Session"
+        case .allModels: return "Week"
+        case .opus: return "Opus"
+        case .sonnet: return "Sonnet"
+        case .design: return "Design"
+        case .fable: return "Fable"
         }
     }
 
@@ -306,7 +459,7 @@ final class MenuBarIconRenderer {
         paceStatus: PaceStatus? = nil,
         showPaceMarker: Bool = false
     ) -> NSImage {
-        let percentage = CGFloat(metricData.percentage) / 100.0
+        let percentage = CGFloat(metricData.graphicalPercentage) / 100.0
 
         // Battery style: NO prefix before the bar, label goes below
         let batteryWidth: CGFloat = 42  // Match original exactly
@@ -316,8 +469,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -381,27 +534,28 @@ final class MenuBarIconRenderer {
                 // Show "S (→2H)" when labels enabled
                 text = "S (\(resetTime.timeRemainingHoursString()))" as NSString
             } else {
-                // Show just "→2H" when labels disabled
-                text = resetTime.timeRemainingHoursString() as NSString
+                // Percentage and time together, e.g. "45% →2H" (#195); before, the
+                // time replaced the percentage.
+                let hours = resetTime.timeRemainingHoursString().replacingOccurrences(of: "→", with: "")
+                text = "\(Int(metricData.percentage))% \(hours)" as NSString
             }
         } else if showIconName {
-            // Show full word: "Session", "Week" or "Fable"
-            let word: String
-            switch metricType {
-            case .session: word = "Session"
-            case .fable: word = "Fable"
-            case .week, .api: word = "Week"
-            }
+            let word = metricData.isMonthlySpend ? "Month" : resolvedBatteryLabel(for: metricType, quotaKind: metricData.quotaKind)
             text = word as NSString
         } else {
             // No label mode - show percentage instead
             text = "\(Int(metricData.percentage))%" as NSString
         }
 
-        let textSize = text.size(withAttributes: textAttributes)
+        // Long labels ("100% <1H") step down so they stay inside the battery.
+        var labelAttributes = textAttributes
+        for size: CGFloat in [8, 7] where text.size(withAttributes: labelAttributes).width > batteryWidth - 2 {
+            labelAttributes[.font] = NSFont.systemFont(ofSize: size, weight: .medium)
+        }
+        let textSize = text.size(withAttributes: labelAttributes)
         let textX = xOffset + (batteryWidth - textSize.width) / 2
         let textY: CGFloat = 2
-        text.draw(at: NSPoint(x: textX, y: textY), withAttributes: textAttributes)
+        text.draw(at: NSPoint(x: textX, y: textY), withAttributes: labelAttributes)
 
         return image
     }
@@ -420,7 +574,8 @@ final class MenuBarIconRenderer {
         showPaceMarker: Bool = false
     ) -> NSImage {
         // For progress bar: show "S" or "W" before the bar (not full prefix)
-        let labelWidth: CGFloat = showIconName ? 10 : 0
+        let label = metricData.isMonthlySpend ? "M" : resolvedShortLabel(for: metricType, quotaKind: metricData.quotaKind)
+        let labelWidth: CGFloat = showIconName ? (metricType == .limiting ? 16 : 10) : 0
         let barWidth: CGFloat = 40
         let spacing: CGFloat = showIconName ? 2 : 0
         let totalWidth = labelWidth + spacing + barWidth + 2
@@ -428,8 +583,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: height))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -445,9 +600,8 @@ final class MenuBarIconRenderer {
                 .font: NSFont.systemFont(ofSize: 10, weight: .semibold),
                 .foregroundColor: textColor.withAlphaComponent(0.9)
             ]
-            let label = (metricType == .session ? "S" : "W") as NSString
-            let labelSize = label.size(withAttributes: labelAttributes)
-            label.draw(
+            let labelSize = (label as NSString).size(withAttributes: labelAttributes)
+            (label as NSString).draw(
                 at: NSPoint(x: xOffset, y: (height - labelSize.height) / 2),
                 withAttributes: labelAttributes
             )
@@ -468,7 +622,7 @@ final class MenuBarIconRenderer {
         bgPath.fill()
 
         // Fill
-        let fillWidth = barWidth * CGFloat(metricData.percentage / 100.0)
+        let fillWidth = barWidth * CGFloat(metricData.graphicalPercentage / 100.0)
         if fillWidth > 1 {
             let fillPath = NSBezierPath(
                 roundedRect: NSRect(x: xOffset, y: barY, width: fillWidth, height: barHeight),
@@ -526,7 +680,8 @@ final class MenuBarIconRenderer {
         var fullText = ""
 
         if showIconName {
-            fullText = "\(metricType.prefixText) \(metricData.displayText)"
+            let prefix = metricData.isMonthlySpend ? "M:" : resolvedPrefixText(for: metricType, quotaKind: metricData.quotaKind)
+            fullText = "\(prefix) \(metricData.displayText)"
         } else {
             fullText = metricData.displayText
         }
@@ -541,8 +696,8 @@ final class MenuBarIconRenderer {
         let paceDotExtra: CGFloat = hasPaceDot ? 8 : 0  // dot(4) + gaps(2+2)
         let image = NSImage(size: NSSize(width: textSize.width + 2 + paceDotExtra, height: 18))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let textY = (18 - textSize.height) / 2
         fullText.draw(at: NSPoint(x: 2, y: textY), withAttributes: attributes)
@@ -567,19 +722,20 @@ final class MenuBarIconRenderer {
         colorMode: MenuBarColorMode,
         singleColorHex: String,
         showIconName: Bool,
+        showValueInRing: Bool = false,
         timeMarkerFraction: CGFloat? = nil,
         paceStatus: PaceStatus? = nil,
         showPaceMarker: Bool = false
     ) -> NSImage {
-        // For circle: make it bigger to fit S/W in center
-        let circleSize: CGFloat = showIconName ? 22 : 18  // Bigger when showing label
-        let size: CGFloat = showIconName ? 22 : 18
+        // For circle: make it bigger to fit S/W (or the number) in center
+        let circleSize: CGFloat = showIconName || showValueInRing ? 22 : 18  // Bigger when showing label
+        let size: CGFloat = showIconName || showValueInRing ? 22 : 18
         let totalWidth = circleSize + 1
 
         let image = NSImage(size: NSSize(width: totalWidth, height: size))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -589,7 +745,7 @@ final class MenuBarIconRenderer {
         let xOffset: CGFloat = 1
 
         // Progress arc
-        let percentage = metricData.percentage / 100.0
+        let percentage = metricData.graphicalPercentage / 100.0
         let centerX = xOffset + circleSize / 2
         let center = NSPoint(x: centerX, y: size / 2)
         let radius = (circleSize - 4.0) / 2
@@ -643,13 +799,22 @@ final class MenuBarIconRenderer {
             drawPaceMarkerTick(tickPath, paceStatus: paceStatus, showPaceMarker: showPaceMarker, isDarkMode: isDarkMode)
         }
 
-        // Draw S/W in the CENTER of the circle
-        if showIconName {
+        // Draw the number (#184), or S/W, in the CENTER of the circle
+        if showValueInRing {
+            let value = "\(Int(metricData.percentage))" as NSString  // truncated, like every other label
+            let valueAttributes: [NSAttributedString.Key: Any] = [
+                .font: NSFont.monospacedDigitSystemFont(ofSize: value.length > 2 ? 7 : 8.5, weight: .bold),
+                .foregroundColor: textColor
+            ]
+            let valueSize = value.size(withAttributes: valueAttributes)
+            value.draw(at: NSPoint(x: center.x - valueSize.width / 2, y: center.y - valueSize.height / 2),
+                       withAttributes: valueAttributes)
+        } else if showIconName {
             let labelAttributes: [NSAttributedString.Key: Any] = [
                 .font: NSFont.systemFont(ofSize: 9, weight: .bold),
                 .foregroundColor: textColor
             ]
-            let label = (metricType == .session ? "S" : "W") as NSString
+            let label = (metricData.isMonthlySpend ? "M" : resolvedShortLabel(for: metricType, quotaKind: metricData.quotaKind)) as NSString
             let labelSize = label.size(withAttributes: labelAttributes)
             let labelX = center.x - labelSize.width / 2
             let labelY = center.y - labelSize.height / 2
@@ -679,8 +844,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: height))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -695,7 +860,7 @@ final class MenuBarIconRenderer {
                 .font: NSFont.systemFont(ofSize: 9, weight: .medium),
                 .foregroundColor: textColor.withAlphaComponent(0.85)
             ]
-            let prefixText = metricType.prefixText as NSString
+            let prefixText = (metricData.isMonthlySpend ? "M:" : resolvedPrefixText(for: metricType, quotaKind: metricData.quotaKind)) as NSString
             let prefixSize = prefixText.size(withAttributes: prefixAttributes)
             prefixText.draw(
                 at: NSPoint(x: xOffset, y: (height - prefixSize.height) / 2),
@@ -754,8 +919,8 @@ final class MenuBarIconRenderer {
         let textSize = fullText.size(withAttributes: attributes)
         let image = NSImage(size: NSSize(width: textSize.width + 4, height: 18))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let textY = (18 - textSize.height) / 2
         fullText.draw(at: NSPoint(x: 2, y: textY), withAttributes: attributes)
@@ -771,7 +936,7 @@ final class MenuBarIconRenderer {
     ///   - weekPercentage: Week usage percentage (0-100)
     ///   - sessionStatus: Status level for session (for coloring)
     ///   - weekStatus: Status level for week (for coloring)
-    ///   - profileInitial: Single character to display in center (e.g., "W" for Work)
+    ///   - profileGlyph: The profile's icon, drawn in the centre
     ///   - monochromeMode: If true, use foreground color for all elements
     ///   - isDarkMode: Whether the menu bar is in dark mode
     ///   - useSystemColor: If true, use system accent color instead of status colors
@@ -781,7 +946,7 @@ final class MenuBarIconRenderer {
         weekPercentage: Double,
         sessionStatus: UsageStatusLevel,
         weekStatus: UsageStatusLevel,
-        profileInitial: String,
+        profileGlyph: ProfileGlyph,
         monochromeMode: Bool,
         isDarkMode: Bool,
         useSystemColor: Bool = false,
@@ -795,8 +960,8 @@ final class MenuBarIconRenderer {
         let size: CGFloat = 24
         let image = NSImage(size: NSSize(width: size, height: size))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let center = NSPoint(x: size / 2, y: size / 2)
 
@@ -897,17 +1062,14 @@ final class MenuBarIconRenderer {
             drawPaceMarkerTick(tickPath, paceStatus: weekPaceStatus, showPaceMarker: showPaceMarker, isDarkMode: isDarkMode)
         }
 
-        // Profile initial in center
-        let initial = String(profileInitial.prefix(1)).uppercased()
-        let labelAttributes: [NSAttributedString.Key: Any] = [
-            .font: NSFont.systemFont(ofSize: 8, weight: .bold),
-            .foregroundColor: textColor
-        ]
-        let labelString = initial as NSString
-        let labelSize = labelString.size(withAttributes: labelAttributes)
-        let labelX = center.x - labelSize.width / 2
-        let labelY = center.y - labelSize.height / 2
-        labelString.draw(at: NSPoint(x: labelX, y: labelY), withAttributes: labelAttributes)
+        // Profile glyph in center: inside the week ring when it is drawn
+        // (clear radius ~4.5pt), else inside the session ring (~8.5pt).
+        let glyphSide: CGFloat = showWeek ? 7 : 11
+        drawProfileGlyph(
+            profileGlyph,
+            in: NSRect(x: center.x - glyphSide / 2, y: center.y - glyphSide / 2, width: glyphSide, height: glyphSide),
+            color: textColor
+        )
 
         return image
     }
@@ -934,13 +1096,13 @@ final class MenuBarIconRenderer {
         let labelHeight: CGFloat = 10
         let spacing: CGFloat = 1
         let totalHeight = circleSize + spacing + labelHeight
-        let labelWidth: CGFloat = max(circleSize, CGFloat(profileName.prefix(3).count) * 6 + 4)
+        let labelWidth: CGFloat = max(circleSize, 3 * 6 + 4)  // all 3 label characters, whatever the name
         let totalWidth = max(circleSize, labelWidth)
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         let circleCenter = NSPoint(x: totalWidth / 2, y: totalHeight - circleSize / 2)
 
@@ -1085,8 +1247,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1160,7 +1322,7 @@ final class MenuBarIconRenderer {
     func createCompactDot(
         percentage: Double,
         status: UsageStatusLevel,
-        profileInitial: String?,
+        profileGlyph: ProfileGlyph?,
         monochromeMode: Bool,
         isDarkMode: Bool,
         useSystemColor: Bool = false,
@@ -1168,8 +1330,8 @@ final class MenuBarIconRenderer {
         showPaceMarker: Bool = false
     ) -> NSImage {
         let dotSize: CGFloat = 10
-        let labelHeight: CGFloat = profileInitial != nil ? 10 : 0
-        let spacing: CGFloat = profileInitial != nil ? 1 : 0
+        let labelHeight: CGFloat = profileGlyph != nil ? 10 : 0
+        let spacing: CGFloat = profileGlyph != nil ? 1 : 0
         let hasPaceDot = showPaceMarker && paceStatus != nil
         let paceDotExtra: CGFloat = hasPaceDot ? 6 : 0  // gap(2) + dot(4)
 
@@ -1178,8 +1340,8 @@ final class MenuBarIconRenderer {
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1206,16 +1368,13 @@ final class MenuBarIconRenderer {
             paceDotPath.fill()
         }
 
-        // Profile initial (if shown)
-        if let initial = profileInitial {
-            let labelAttributes: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 8, weight: .bold),
-                .foregroundColor: foregroundColor.withAlphaComponent(0.85)
-            ]
-            let labelString = initial.uppercased() as NSString
-            let labelSize = labelString.size(withAttributes: labelAttributes)
-            let labelX = (totalWidth - labelSize.width) / 2
-            labelString.draw(at: NSPoint(x: labelX, y: 0), withAttributes: labelAttributes)
+        // Profile glyph under the dot (if shown)
+        if let glyph = profileGlyph {
+            drawProfileGlyph(
+                glyph,
+                in: NSRect(x: (totalWidth - 8) / 2, y: 1, width: 8, height: 8),
+                color: foregroundColor.withAlphaComponent(0.85)
+            )
         }
 
         return image
@@ -1229,8 +1388,8 @@ final class MenuBarIconRenderer {
         if let logo = NSImage(named: "HeaderLogo") {
             // Create a copy to avoid modifying the original
             let resizedLogo = NSImage(size: NSSize(width: 20, height: 20))
-            resizedLogo.lockFocus()
-            defer { resizedLogo.unlockFocus() }
+            resizedLogo.lockFocusAtMenuBarScale()
+            defer { resizedLogo.unlockFocusAtMenuBarScale() }
 
             // Draw the logo centered
             logo.draw(in: NSRect(x: 0, y: 0, width: 20, height: 20),
@@ -1245,8 +1404,8 @@ final class MenuBarIconRenderer {
         let size: CGFloat = 20
         let image = NSImage(size: NSSize(width: size, height: size))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Use isDarkMode to determine correct foreground color for menu bar
         let color: NSColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1280,7 +1439,8 @@ final class MenuBarIconRenderer {
         useSystemColor: Bool = false,
         sessionPaceStatus: PaceStatus? = nil,
         weekPaceStatus: PaceStatus? = nil,
-        showPaceMarker: Bool = false
+        showPaceMarker: Bool = false,
+        reserveWeekWidth: Bool? = nil
     ) -> NSImage {
         let font = NSFont.monospacedDigitSystemFont(ofSize: 9, weight: .semibold)
         let foregroundColor = menuBarForegroundColor(isDarkMode: isDarkMode)
@@ -1317,13 +1477,27 @@ final class MenuBarIconRenderer {
         let paceDotExtra: CGFloat = hasPaceDot ? 6 : 0  // gap(2) + dot(4)
         let labelHeight: CGFloat = profileName != nil ? 10 : 0
         let labelSpacing: CGFloat = profileName != nil ? 1 : 0
-        let totalWidth = max(textSize.width + 2 + paceDotExtra, profileName != nil ? CGFloat(String(profileName!.prefix(3)).count) * 6 + 4 : 0)
+        // The status item's length is pinned to this image's width and must not
+        // change between refreshes (macOS 26 crash, see StatusBarUIManager), so
+        // reserve the widest text ("100", monospaced digits) and the pace dot
+        // whenever it can appear, instead of measuring the current values.
+        let widestNumber = NSAttributedString(string: "100", attributes: [.font: font]).size().width
+        let separatorWidth = NSAttributedString(string: " · ", attributes: [.font: font]).size().width
+        // Reserved from the settings, not from this reading: a weekly-only plan (or
+        // the first, empty reading) must not change the item's width.
+        let reservesWeek = reserveWeekWidth ?? (weekPercentage != nil)
+        let reservedTextWidth = reservesWeek ? widestNumber * 2 + separatorWidth : widestNumber
+        let reservedPaceExtra: CGFloat = showPaceMarker ? 6 : 0
+        // The label shows up to 3 characters; reserve all 3 so a re-keyed item
+        // (another profile's shorter name) keeps its width.
+        let totalWidth = ceil(max(max(textSize.width, reservedTextWidth) + 2 + max(paceDotExtra, reservedPaceExtra),
+                                  profileName != nil ? 3 * 6 + 4 : 0))
         let totalHeight = textSize.height + labelSpacing + labelHeight
 
         let image = NSImage(size: NSSize(width: totalWidth, height: totalHeight))
 
-        image.lockFocus()
-        defer { image.unlockFocus() }
+        image.lockFocusAtMenuBarScale()
+        defer { image.unlockFocusAtMenuBarScale() }
 
         // Draw percentage text at top, centered (shift left slightly if pace dot present)
         let textX = (totalWidth - textSize.width - paceDotExtra) / 2
@@ -1434,21 +1608,37 @@ final class MenuBarIconRenderer {
         metricType: MenuBarMetricType,
         usage: ClaudeUsage,
         showRemaining: Bool,
-        excludeWeekends: Bool = false
+        excludeWeekends: Bool = false,
+        workingTimeSchedule: WorkingTimeSchedule? = nil,
+        limitingAssessment: QuotaAssessment? = nil,
+        isMonthlySpend: Bool = false
     ) -> CGFloat? {
+        if isMonthlySpend {
+            guard let month = ClaudeUsage.currentMonthWindow(),
+                  let f = UsageStatusCalculator.elapsedFraction(
+                    resetTime: month.resetTime,
+                    duration: month.duration,
+                    showRemaining: showRemaining
+                  ) else { return nil }
+            return CGFloat(f)
+        }
+
         let resetTime: Date?
         let duration: TimeInterval
 
         switch metricType {
         case .session:
-            resetTime = usage.sessionResetTime
+            resetTime = usage.knownSessionResetTime
             duration = Constants.sessionWindow
         case .week:
-            resetTime = usage.weeklyResetTime
+            resetTime = usage.knownWeeklyResetTime
             duration = Constants.weeklyWindow
         case .fable:
-            resetTime = usage.fableWeeklyResetTime ?? usage.weeklyResetTime
+            resetTime = usage.fableWeeklyResetTime ?? usage.knownWeeklyResetTime
             duration = Constants.weeklyWindow
+        case .limiting:
+            guard let fraction = limitingAssessment?.timeline?.elapsedFraction else { return nil }
+            return CGFloat(showRemaining ? 1.0 - fraction : fraction)
         case .api:
             return nil
         }
@@ -1457,7 +1647,8 @@ final class MenuBarIconRenderer {
             resetTime: resetTime,
             duration: duration,
             showRemaining: showRemaining,
-            excludingWeekends: excludeWeekends && (metricType == .week || metricType == .fable)
+            excludingWeekends: excludeWeekends && (metricType == .week || metricType == .fable),
+            workingTimeSchedule: workingTimeSchedule
         ) else { return nil }
         return CGFloat(f)
     }
