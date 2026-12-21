@@ -71,6 +71,24 @@ final class StatusBarUIManager {
 
     // MARK: - Setup
 
+    private func makeStatusItem(
+        autosaveName: NSStatusItem.AutosaveName,
+        length: CGFloat = NSStatusItem.variableLength,
+        target: AnyObject,
+        action: Selector
+    ) -> NSStatusItem {
+        let statusItem = NSStatusBar.system.statusItem(withLength: length)
+        statusItem.autosaveName = autosaveName
+        // Assigning the autosave name can restore a hidden state from a previous Cmd-drag.
+        statusItem.isVisible = true
+        if let button = statusItem.button {
+            button.action = action
+            button.target = target
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+        }
+        return statusItem
+    }
+
     /// Sets up status bar items based on configuration
     func setup(target: AnyObject, action: Selector, config: MenuBarIconConfiguration) {
         statusItemTarget = target
@@ -86,16 +104,9 @@ final class StatusBarUIManager {
         } else {
             // Create status items for enabled metrics
             for metricConfig in config.enabledMetrics where metricConfig.metricType != .limiting {
-                let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-                statusItem.autosaveName = Self.autosaveName(for: metricConfig.metricType)
-                // Override any persisted false from a prior cmd-drag.
-                statusItem.isVisible = true
+                let statusItem = makeStatusItem(autosaveName: Self.autosaveName(for: metricConfig.metricType), target: target, action: action)
 
-                if let button = statusItem.button {
-                    button.action = action
-                    button.target = target
-                    button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-                } else {
+                if statusItem.button == nil {
                     LoggingService.shared.logWarning("Status bar button is nil for \(metricConfig.metricType.displayName) - screens: \(NSScreen.screens.count)")
                 }
 
@@ -147,16 +158,7 @@ final class StatusBarUIManager {
                 continue
             }
 
-            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            statusItem.autosaveName = Self.autosaveName(for: metricType)
-            // Override any persisted false from a prior cmd-drag.
-            statusItem.isVisible = true
-
-            if let button = statusItem.button {
-                button.action = action
-                button.target = target
-                button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            }
+            let statusItem = makeStatusItem(autosaveName: Self.autosaveName(for: metricType), target: target, action: action)
 
             statusItems[metricType] = statusItem
             LoggingService.shared.logUIEvent("Created status item for \(metricType.displayName)")
@@ -217,14 +219,8 @@ final class StatusBarUIManager {
 
         if selectedProfiles.isEmpty {
             // No profiles selected - show default logo
-            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            statusItem.autosaveName = Self.defaultLogoAutosaveName
-            // Override any persisted false from a prior cmd-drag.
-            statusItem.isVisible = true
+            let statusItem = makeStatusItem(autosaveName: Self.defaultLogoAutosaveName, target: target, action: action)
             if let button = statusItem.button {
-                button.action = action
-                button.target = target
-                button.sendAction(on: [.leftMouseUp, .rightMouseUp])
                 button.title = ""
             } else {
                 LoggingService.shared.logWarning("Multi-profile status bar button is nil - screens: \(NSScreen.screens.count)")
@@ -240,16 +236,14 @@ final class StatusBarUIManager {
             // them at a fixed placeholder length; updateMultiProfileButtons then pins the
             // real (coarse-rounded, stable) width. No variable-width solve, no recursion.
             for profile in selectedProfiles {
-                let statusItem = NSStatusBar.system.statusItem(withLength: Self.multiProfilePlaceholderLength)
-                statusItem.autosaveName = uniqueMultiProfileAutosaveName(for: profile.id)
-                // Override any persisted false from a prior cmd-drag.
-                statusItem.isVisible = true
+                let statusItem = makeStatusItem(
+                    autosaveName: uniqueMultiProfileAutosaveName(for: profile.id),
+                    length: Self.multiProfilePlaceholderLength,
+                    target: target,
+                    action: action
+                )
 
-                if let button = statusItem.button {
-                    button.action = action
-                    button.target = target
-                    button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-                } else {
+                if statusItem.button == nil {
                     LoggingService.shared.logWarning("Multi-profile status bar button is nil for \(profile.name) - screens: \(NSScreen.screens.count)")
                 }
 
@@ -297,31 +291,20 @@ final class StatusBarUIManager {
 
         if selectedProfiles.isEmpty && idsToAdd.contains(Self.defaultLogoPlaceholderUUID) {
             // Need to add default logo
-            let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-            statusItem.autosaveName = Self.defaultLogoAutosaveName
-            // Override any persisted false from a prior cmd-drag.
-            statusItem.isVisible = true
-            if let button = statusItem.button {
-                button.action = action
-                button.target = target
-                button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-                button.title = ""
-            }
+            let statusItem = makeStatusItem(autosaveName: Self.defaultLogoAutosaveName, target: target, action: action)
+            statusItem.button?.title = ""
             multiProfileStatusItems[Self.defaultLogoPlaceholderUUID] = statusItem
             LoggingService.shared.logUIEvent("Multi-profile: Added default logo")
         } else {
             for profile in selectedProfiles where idsToAdd.contains(profile.id) {
                 // Fixed placeholder length (see setupMultiProfile) — avoids the macOS 26
                 // recursive variable-width solve; updateMultiProfileButtons pins the real width.
-                let statusItem = NSStatusBar.system.statusItem(withLength: Self.multiProfilePlaceholderLength)
-                statusItem.autosaveName = uniqueMultiProfileAutosaveName(for: profile.id)
-                // Override any persisted false from a prior cmd-drag.
-                statusItem.isVisible = true
-                if let button = statusItem.button {
-                    button.action = action
-                    button.target = target
-                    button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-                }
+                let statusItem = makeStatusItem(
+                    autosaveName: uniqueMultiProfileAutosaveName(for: profile.id),
+                    length: Self.multiProfilePlaceholderLength,
+                    target: target,
+                    action: action
+                )
                 multiProfileStatusItems[profile.id] = statusItem
                 LoggingService.shared.logUIEvent("Multi-profile: Added status item for profile \(profile.name)")
             }
@@ -646,16 +629,11 @@ final class StatusBarUIManager {
               let target = statusItemTarget,
               let action = statusItemAction else { return }
 
-        let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.autosaveName = Self.defaultLogoAutosaveName
-        statusItem.isVisible = true
+        let statusItem = makeStatusItem(autosaveName: Self.defaultLogoAutosaveName, target: target, action: action)
         defaultLogoStatusItem = statusItem
         statusItems[.session] = statusItem
 
         if let button = statusItem.button {
-            button.action = action
-            button.target = target
-            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
             button.title = ""
             let logoImage = renderer.createDefaultAppLogo(isDarkMode: resolveMenuBarIsDark(for: button))
             logoImage.isTemplate = true
@@ -701,15 +679,8 @@ final class StatusBarUIManager {
               let target = statusItemTarget,
               let action = statusItemAction else { return }
 
-        let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-        statusItem.autosaveName = Self.autosaveName(for: .limiting)
-        statusItem.isVisible = true
-        if let button = statusItem.button {
-            button.action = action
-            button.target = target
-            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
-            button.title = ""
-        }
+        let statusItem = makeStatusItem(autosaveName: Self.autosaveName(for: .limiting), target: target, action: action)
+        statusItem.button?.title = ""
         statusItems[.limiting] = statusItem
         LoggingService.shared.logUIEvent("Created status item for \(MenuBarMetricType.limiting.displayName)")
     }
