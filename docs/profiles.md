@@ -95,7 +95,7 @@ Choose **Gemini** as the provider to track the Gemini CLI's daily quota for each
 
 Choose **Grok** as the provider to track a SuperGrok weekly quota.
 
-- You need Grok Build (the `grok` CLI) installed and signed in. The app asks the CLI for its billing data over its local protocol; this starts no prompt and uses no tokens. It never reads or stores the CLI token.
+- Install Grok Build and sign in with `grok login`. The app reads the weekly quota with `grok usage --json`. For older versions without that option, it uses the CLI's local billing protocol. Checking usage sends no prompt and spends no tokens. The app never reads or stores your CLI token.
 - Each Grok profile has its own Grok home directory (`GROK_HOME`). The first one uses the CLI's default; for another account, enter a different directory when you create the profile, then run `grok login` with `GROK_HOME` set to it. Two profiles can't share a directory, and a profile's directory can't change after setup.
 - SuperGrok reports a weekly quota only, so these profiles show the weekly value alone. A failed refresh keeps the last reading.
 - Grok has no status page the app can read, so the popover shows no service status for these profiles.

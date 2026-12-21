@@ -1,10 +1,10 @@
 import Darwin
 import Foundation
 
-/// Reads the signed-in Grok CLI's billing result. The app does not read
+/// Reads the signed-in Grok CLI's weekly usage. The app does not read
 /// `auth.json`, copy tokens, or change the CLI login.
 nonisolated struct GrokCLIClient {
-    var timeout: TimeInterval = 8
+    var timeout: TimeInterval = 15
     var executable: URL?
     let home: URL
 
@@ -50,6 +50,48 @@ nonisolated struct GrokCLIClient {
     }
 
     private func exchange(with executable: URL, cancelled: Pipe) throws -> Data {
+        var environment = ProcessInfo.processInfo.environment
+        environment["GROK_HOME"] = home.path
+        environment.removeValue(forKey: "XAI_API_KEY")
+        let deadline = ProcessInfo.processInfo.systemUptime + timeout
+
+        func run(_ arguments: [String]) throws -> AntigravityProcessResult {
+            let remaining = deadline - ProcessInfo.processInfo.systemUptime
+            guard remaining > 0 else { throw GrokCLIError.timedOut }
+            do {
+                let result = try AntigravityProcessRunner.runBlocking(
+                    executable: executable, arguments: arguments, environment: environment,
+                    currentDirectory: URL(fileURLWithPath: "/", isDirectory: true),
+                    timeout: remaining, maxOutputBytes: 64 * 1024,
+                    cancellationFD: cancelled.fileHandleForReading.fileDescriptor
+                )
+                guard !result.timedOut else { throw GrokCLIError.timedOut }
+                return result
+            } catch AntigravityProcessRunner.RunError.launchFailed {
+                throw GrokCLIError.executableMissing
+            }
+        }
+
+        // Check for the option before invoking a CLI that also accepts free-form prompts.
+        let help = try run(["help", "usage"])
+        let options = String(decoding: help.stdout, as: UTF8.self).split(whereSeparator: \.isWhitespace)
+        guard help.exitCode == 0, options.contains("--json") else {
+            return try legacyBilling(with: executable, environment: environment, deadline: deadline, cancelled: cancelled)
+        }
+
+        let usage = try run(["usage", "--json"])
+        guard usage.exitCode == 0 else {
+            let message = String(decoding: usage.stderr, as: UTF8.self).lowercased()
+            if message.contains("grok login") || message.contains("not signed in") || message.contains("authentication required") {
+                throw GrokCLIError.authenticationRequired
+            }
+            throw GrokCLIError.unavailable
+        }
+        return usage.stdout
+    }
+
+    private func legacyBilling(with executable: URL, environment: [String: String], deadline: TimeInterval,
+                               cancelled: Pipe) throws -> Data {
         let process = Process()
         let input = Pipe()
         let output = Pipe()
@@ -63,10 +105,6 @@ nonisolated struct GrokCLIClient {
             }
         }
         process.executableURL = executable
-        // Each request uses its profile's login, never a shared leader or a process-wide API key.
-        var environment = ProcessInfo.processInfo.environment
-        environment["GROK_HOME"] = home.path
-        environment.removeValue(forKey: "XAI_API_KEY")
         process.environment = environment
         process.arguments = ["agent", "--no-leader", "stdio"]
         process.standardInput = input
@@ -114,7 +152,6 @@ nonisolated struct GrokCLIClient {
         let stdout = output.fileHandleForReading
         var events = [stdout.fileDescriptor, cancelled.fileHandleForReading.fileDescriptor, exitFD]
             .map { pollfd(fd: $0, events: Int16(POLLIN), revents: 0) }
-        let deadline = ProcessInfo.processInfo.systemUptime + timeout
         var bytes = [UInt8](repeating: 0, count: 8192)
         var buffer = Data()
         while true {
