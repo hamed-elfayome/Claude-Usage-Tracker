@@ -38,7 +38,7 @@ struct AntigravityAccountView: View {
                     subtitle: "antigravity.subtitle".localized
                 )
 
-                if let profile = profileManager.activeProfile {
+                if let profile = profileManager.settingsProfile {
                     statusCard(for: profile)
                     poolCard(for: profile)
                 }
@@ -149,8 +149,8 @@ struct AntigravityAccountView: View {
 
     private func poolBinding(for profile: Profile) -> Binding<AntigravityPool> {
         Binding(
-            get: { profileManager.activeProfile?.antigravityPool ?? .thirdParty },
-            set: { profileManager.setActiveAntigravityPool($0) }
+            get: { profileManager.profiles.first(where: { $0.id == profile.id })?.antigravityPool ?? .thirdParty },
+            set: { profileManager.setAntigravityPool($0, for: profile.id) }
         )
     }
 

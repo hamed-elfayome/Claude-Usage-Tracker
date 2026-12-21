@@ -100,15 +100,32 @@ final class AntigravityUsageCache {
 }
 
 extension ProfileManager {
-    /// Sets the active profile's Antigravity pool (from the setup wizard or
+    /// Sets the active Antigravity profile's pool (from the setup wizard or
     /// the settings card) and refetches. The cached reading is dropped
     /// because it belongs to the previous pool or provider, and its reset
     /// times must not anchor the new pool's not-started windows.
     func setActiveAntigravityPool(_ pool: AntigravityPool) {
-        guard var profile = activeProfile else { return }
+        guard let profile = activeProfile(for: .antigravity) ?? activeProfile else { return }
+        setAntigravityPool(pool, for: profile.id)
+    }
+
+    /// Sets the targeted Antigravity profile's pool and triggers a refresh.
+    func setAntigravityPool(_ pool: AntigravityPool, for profileId: UUID) {
+        guard var profile = profiles.first(where: { $0.id == profileId }) else { return }
         profile.antigravityPool = pool
         profile.claudeUsage = nil
         updateProfile(profile)
+        NotificationCenter.default.post(name: .menuBarIconConfigChanged, object: nil)
+        Task {
+            if let refreshed = try? await AntigravityUsageProvider.shared.fetchUsage(for: profile, forceRefresh: true) {
+                await MainActor.run {
+                    guard var current = self.profiles.first(where: { $0.id == profile.id }) else { return }
+                    current.claudeUsage = refreshed
+                    self.updateProfile(current)
+                    NotificationCenter.default.post(name: .menuBarIconConfigChanged, object: nil)
+                }
+            }
+        }
         NotificationCenter.default.post(name: .credentialsChanged, object: nil)
     }
 }

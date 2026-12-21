@@ -602,4 +602,37 @@ final class AntigravityProviderTests: XCTestCase {
             XCTAssertTrue((error as? AppError)?.technicalDetails?.hasPrefix(AntigravityCLIClient.modelTurnMarker) == true)
         }
     }
+
+    // MARK: - Profile targeting
+
+    private static var retainedManagers: [AnyObject] = []
+
+    func testSetAntigravityPoolTargetsSpecifiedProfileNotPrimaryAnthropic() throws {
+        let suiteName = "AntigravityProviderTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        let store = ProfileStore(defaults: defaults)
+        let data = SharedDataStore(defaults: defaults)
+        let manager = ProfileManager(profileStore: store, dataStore: data, integratesWithSystem: false)
+        Self.retainedManagers.append(contentsOf: [store, data, manager] as [AnyObject])
+
+        let claude = Profile(name: "Claude", provider: .anthropic, isSelectedForDisplay: true)
+        let agy = Profile(name: "agy", provider: .antigravity, antigravityPool: .thirdParty, isSelectedForDisplay: true)
+        defaults.set(try JSONEncoder().encode([claude, agy]), forKey: "profiles_v3")
+        defaults.set(claude.id.uuidString, forKey: "activeProfileId")
+        manager.loadProfiles()
+
+        XCTAssertEqual(manager.activeProfile?.id, claude.id)
+
+        manager.setAntigravityPool(.gemini, for: agy.id)
+        XCTAssertEqual(manager.profiles.first(where: { $0.id == agy.id })?.antigravityPool, .gemini)
+        XCTAssertNil(manager.profiles.first(where: { $0.id == claude.id })?.antigravityPool,
+                     "primary Anthropic profile must remain untouched")
+
+        manager.setActiveAntigravityPool(.thirdParty)
+        XCTAssertEqual(manager.profiles.first(where: { $0.id == agy.id })?.antigravityPool, .thirdParty)
+        XCTAssertNil(manager.profiles.first(where: { $0.id == claude.id })?.antigravityPool,
+                     "setActiveAntigravityPool must target the active Antigravity profile")
+    }
 }

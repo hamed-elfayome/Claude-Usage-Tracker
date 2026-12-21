@@ -27,18 +27,25 @@ struct GrokAccountView: View {
         _draftPath = State(initialValue: initialHomePath)
     }
 
+    private var currentProfile: Profile? {
+        if let setupProfileID {
+            return profileManager.profiles.first(where: { $0.id == setupProfileID })
+        }
+        return profileManager.settingsProfile
+    }
+
     private var editingHome: Bool {
-        guard let profile = profileManager.activeProfile else { return false }
+        guard let profile = currentProfile else { return false }
         return profile.id == setupProfileID && profile.provider != .grok
     }
 
     private var homePath: String? {
-        guard editingHome else { return profileManager.activeProfile?.grokHomePath }
+        guard editingHome else { return currentProfile?.grokHomePath }
         return profileManager.hasGrokProfile ? draftPath : nil
     }
 
     private var target: Target? {
-        guard let profile = profileManager.activeProfile,
+        guard let profile = currentProfile,
               setupProfileID.map({ $0 == profile.id }) ?? (profile.provider == .grok),
               let home = GrokHome.resolve(homePath),
               GrokUsageProvider.canConfigure(
@@ -150,7 +157,7 @@ struct GrokAccountView: View {
     }
 
     private func testConnection() {
-        guard let profile = profileManager.activeProfile, let target else { return }
+        guard let profile = currentProfile, let target else { return }
         invalidateTest()
         testTask = Task { @MainActor in
             defer { if !Task.isCancelled { testTask = nil } }
