@@ -38,6 +38,25 @@ final class GrokProviderTests: XCTestCase {
         XCTAssertTrue(usage.hasWeeklyLimit)
     }
 
+    func testUsageCommandKeepsZeroWithoutInventingAReset() throws {
+        let usage = try usage(from: #"{"status":"ok","period":"weekly","usedPercent":0,"resetsAt":null}"#)
+        XCTAssertTrue(usage.hasWeeklyLimit)
+        XCTAssertEqual(usage.weeklyPercentage, 0)
+        XCTAssertFalse(usage.weeklyResetKnown)
+    }
+
+    func testUsageCommandRejectsFailedIncompleteOrNonWeeklyReadings() {
+        for json in [
+            #"{"status":"error","period":"weekly","usedPercent":12}"#,
+            #"{"status":"ok","period":"monthly","usedPercent":12}"#,
+            #"{"status":"ok","period":"weekly","payAsYouGo":{"usedCents":1200}}"#,
+            #"{"status":"ok","period":"weekly","usedPercent":true}"#,
+            #"{"status":"ok","period":"weekly","usedPercent":101}"#
+        ] {
+            XCTAssertNil(GrokBillingParser.quota(from: data(json)), json)
+        }
+    }
+
     func testFullyUsed() throws {
         let usage = try usage(from: weekly(percent: "100"))
         XCTAssertEqual(usage.weeklyPercentage, 100)

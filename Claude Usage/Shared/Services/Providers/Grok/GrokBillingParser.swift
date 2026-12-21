@@ -9,8 +9,8 @@ struct GrokWeeklyQuota: Equatable {
     let plan: String?
 }
 
-/// Turns a Grok CLI billing payload into a weekly quota, or nil when the
-/// payload does not actually report one. A prepaid balance alone is not a quota.
+/// Accepts the CLI's usage JSON and legacy billing replies. A prepaid balance
+/// alone is not a weekly quota.
 enum GrokBillingParser {
     static func quota(from data: Data) -> GrokWeeklyQuota? {
         guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
@@ -19,17 +19,26 @@ enum GrokBillingParser {
         if object["error"] != nil, object["result"] == nil {
             return nil
         }
+        if let status = object["status"] as? String {
+            guard status == "ok", object["period"] as? String == "weekly",
+                  let percent = percentage(object["usedPercent"]) else { return nil }
+            return GrokWeeklyQuota(
+                usedPercent: percent,
+                resetsAt: (object["resetsAt"] as? String).flatMap { Date.fromISO8601($0) },
+                plan: object["plan"] as? String
+            )
+        }
+
         let payload = object["result"] as? [String: Any] ?? object
         guard let config = payload["config"] as? [String: Any],
-              let percent = number(config["creditUsagePercent"]),
-              (0...100).contains(percent),
+              let percent = percentage(config["creditUsagePercent"]),
               let period = config["currentPeriod"] as? [String: Any],
               period["type"] as? String == "USAGE_PERIOD_TYPE_WEEKLY" else {
             return nil
         }
         return GrokWeeklyQuota(
             usedPercent: percent,
-            resetsAt: date(period["end"] as? String),
+            resetsAt: (period["end"] as? String).flatMap { Date.fromISO8601($0) },
             plan: payload["subscription_tier"] as? String
         )
     }
@@ -55,17 +64,11 @@ enum GrokBillingParser {
         return usage
     }
 
-    private static func number(_ value: Any?) -> Double? {
+    private static func percentage(_ value: Any?) -> Double? {
         // JSONSerialization bridges both numbers and booleans to NSNumber.
-        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID() else { return nil }
+        guard let number = value as? NSNumber, CFGetTypeID(number) != CFBooleanGetTypeID(),
+              (0...100).contains(number.doubleValue) else { return nil }
         return number.doubleValue
-    }
-
-    private static func date(_ value: String?) -> Date? {
-        guard let value else { return nil }
-        let fractional = ISO8601DateFormatter()
-        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return fractional.date(from: value) ?? ISO8601DateFormatter().date(from: value)
     }
 }
 

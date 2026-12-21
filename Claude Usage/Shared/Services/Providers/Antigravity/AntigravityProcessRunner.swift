@@ -79,14 +79,17 @@ nonisolated enum AntigravityProcessRunner {
         }
     }
 
-    private static func runBlocking(
+    /// For callers already on a worker thread. Closing the other end of the
+    /// optional cancellation pipe wakes poll even when the child is silent.
+    static func runBlocking(
         executable: URL,
         arguments: [String],
         environment: [String: String]?,
         currentDirectory: URL?,
         timeout: TimeInterval,
         maxOutputBytes: Int,
-        stopWhen: (@Sendable (Data, Data) -> Bool)?
+        stopWhen: (@Sendable (Data, Data) -> Bool)? = nil,
+        cancellationFD: Int32 = -1
     ) throws -> AntigravityProcessResult {
         let process = Process()
         process.executableURL = executable
@@ -130,7 +133,7 @@ nonisolated enum AntigravityProcessRunner {
         var exitedAt: TimeInterval?
 
         // A negative fd is ignored by poll(): that is how a stream is retired.
-        var fds = [outFD, errFD, exitFD].map { pollfd(fd: $0, events: Int16(POLLIN), revents: 0) }
+        var fds = [outFD, errFD, exitFD, cancellationFD].map { pollfd(fd: $0, events: Int16(POLLIN), revents: 0) }
         var buffer = [UInt8](repeating: 0, count: 64 * 1024)
         let deadline = ProcessInfo.processInfo.systemUptime + timeout
 
@@ -153,6 +156,11 @@ nonisolated enum AntigravityProcessRunner {
                 throw RunError.ioFailed(code)
             }
             if ready == 0 { continue }  // the next pass sees the limit
+            if fds[3].revents != 0 {
+                stop(process, exitFD: exitFD)
+                process.waitUntilExit()
+                throw CancellationError()
+            }
 
             for index in 0..<2 where fds[index].fd >= 0 && fds[index].revents != 0 {
                 let fd = fds[index].fd
