@@ -422,19 +422,17 @@ struct ProfileSwitcherCompact: View {
 
     /// A borderless Menu draws its label as a pop-up button title, inset 3pt
     /// from the leading edge, so a dropdown name sat right of the provider
-    /// line above it. Give the Menu an empty (hidden) title and draw the name
-    /// as plain text on top: it lines up exactly like the non-menu label, and
-    /// the whole row (with the Menu's chevron) still opens the menu.
+    /// line above it. Pull the Menu back by that inset. The Menu has to hold
+    /// the visible name: a hidden title takes no width on recent macOS, which
+    /// puts the chevron on top of the name (#400).
     private func alignedMenu<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        ZStack(alignment: .leading) {
-            Menu(content: content) { label.hidden() }
-                .menuStyle(.borderlessButton)
-                .buttonStyle(.plain)
-                // The popover window can hand this Menu first-responder status on open,
-                // which draws an accent-colored focus ring around the header label.
-                .focusEffectDisabledCompat()
-            label.allowsHitTesting(false)
-        }
+        Menu(content: content) { label }
+            .menuStyle(.borderlessButton)
+            .buttonStyle(.plain)
+            // The popover window can hand this Menu first-responder status on open,
+            // which draws an accent-colored focus ring around the header label.
+            .focusEffectDisabledCompat()
+            .padding(.leading, -3)
     }
 
     private var menu: some View {
