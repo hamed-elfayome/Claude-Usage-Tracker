@@ -149,6 +149,11 @@ class ProfileStore {
                 } else {
                     profiles[i].codexCredentialsJSON = keychainService.loadProfileSecret(profileId: id, field: .codexCredentialsJSON)
                 }
+                if profiles[i].mistralVibeAPIKey != nil {
+                    plistHadSecrets = true
+                } else {
+                    profiles[i].mistralVibeAPIKey = keychainService.loadProfileSecret(profileId: id, field: .mistralVibeAPIKey)
+                }
             }
 
             if plistHadSecrets {
@@ -221,6 +226,7 @@ class ProfileStore {
         ok = persistSecret(profile.apiSessionKey, profile.id, .apiSessionKey) && ok
         ok = persistSecret(profile.cliCredentialsJSON, profile.id, .cliCredentialsJSON) && ok
         ok = persistSecret(profile.codexCredentialsJSON, profile.id, .codexCredentialsJSON) && ok
+        ok = persistSecret(profile.mistralVibeAPIKey, profile.id, .mistralVibeAPIKey) && ok
         return ok
     }
 

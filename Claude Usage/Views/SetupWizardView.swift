@@ -13,6 +13,7 @@ enum SetupMode {
     case museSetup
     case grokSetup(profileID: UUID, initialHomePath: String)
     case geminiSetup
+    case mistralVibeSetup
 }
 
 // MARK: - Wizard State Machine
@@ -70,6 +71,8 @@ struct SetupWizardView: View {
                         setupMode = .museSetup
                     case .gemini:
                         setupMode = .geminiSetup
+                    case .mistralVibe:
+                        setupMode = .mistralVibeSetup
                     case .grok:
                         if let profile = ProfileManager.shared.activeProfile {
                             let path = profile.provider == .grok
@@ -141,6 +144,16 @@ struct SetupWizardView: View {
                 dismiss()
             }, onBack: { setupMode = .chooseProvider })
             .frame(width: 580, height: 680)
+
+        case .mistralVibeSetup:
+            MistralVibeSetupView(
+                onDone: {
+                    applyProvider(.mistralVibe)
+                    NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                    dismiss()
+                },
+                onBack: { setupMode = .chooseProvider }
+            )
 
         case .grokSetup(let profileID, let initialHomePath):
             GrokAccountView(setupProfileID: profileID, initialHomePath: initialHomePath, onDone: { homePath in
@@ -1441,6 +1454,117 @@ struct CodexSetupView: View {
         }
         guard var profile = ProfileManager.shared.activeProfile else { return }
         profile.codexCredentialsJSON = manualJSON
+        ProfileManager.shared.updateProfile(profile)
+        onDone()
+    }
+}
+
+// MARK: - Mistral Vibe Setup
+
+/// Wizard step for Mistral Vibe profiles: auto-detect local Vibe CLI credentials
+/// or accept a manually entered Mistral API key.
+struct MistralVibeSetupView: View {
+    let onDone: () -> Void
+    let onBack: () -> Void
+
+    @State private var detected: MistralVibeCredentials?
+    @State private var manualAPIKey = ""
+    @State private var errorMessage: String?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer()
+
+            VStack(spacing: 24) {
+                ZStack {
+                    Circle()
+                        .fill(Color.green.opacity(0.12))
+                        .frame(width: 80, height: 80)
+
+                    ProviderLogoView(provider: .mistralVibe, size: 36)
+                        .foregroundColor(.green)
+                }
+
+                if detected != nil {
+                    Text("setup.mistral_vibe_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    Text("setup.mistral_vibe_detected.description".localized)
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 60)
+
+                    Button(action: onDone) {
+                        HStack(spacing: 8) {
+                            Image(systemName: "chart.bar.fill")
+                            Text("setup.cli_detected.start".localized)
+                        }
+                        .font(.system(size: 14, weight: .semibold))
+                        .padding(.horizontal, 28)
+                        .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                } else {
+                    Text("setup.mistral_vibe_not_detected.title".localized)
+                        .font(.system(size: 24, weight: .bold))
+
+                    Text("setup.mistral_vibe_not_detected.description".localized)
+                        .font(.system(size: 14))
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 60)
+
+                    VStack(alignment: .leading, spacing: 8) {
+                        SecureField("mistral_vibe.manual_placeholder".localized, text: $manualAPIKey)
+                            .font(.system(size: 12, design: .monospaced))
+                            .textFieldStyle(.roundedBorder)
+                            .frame(width: 380)
+
+                        if let errorMessage {
+                            Text(errorMessage)
+                                .font(.system(size: 11))
+                                .foregroundColor(.red)
+                        }
+                    }
+
+                    Button(action: saveManual) {
+                        Text("mistral_vibe.manual_save".localized)
+                            .font(.system(size: 14, weight: .semibold))
+                            .padding(.horizontal, 28)
+                            .padding(.vertical, 10)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .disabled(manualAPIKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                }
+
+                Button(action: onBack) {
+                    Text("common.back".localized)
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
+                .buttonStyle(.plain)
+            }
+
+            Spacer()
+        }
+        .frame(width: 580, height: 680)
+        .onAppear {
+            detected = MistralVibeAuthService.shared.detectCLICredentials(includeKeychain: false)
+        }
+    }
+
+    private func saveManual() {
+        errorMessage = nil
+        let trimmed = manualAPIKey.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            errorMessage = "error.mistral_vibe_credentials_not_found".localized
+            return
+        }
+        guard var profile = ProfileManager.shared.activeProfile else { return }
+        profile.mistralVibeAPIKey = trimmed
         ProfileManager.shared.updateProfile(profile)
         onDone()
     }

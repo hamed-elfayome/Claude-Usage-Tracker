@@ -975,15 +975,27 @@ struct SmartUsageDashboard: View {
             // (Antigravity's model groups) list all of them; the pair then
             // only drives the menu bar.
             ForEach(usage.quotas) { quota in
+                let tag: String? = switch quota.window {
+                case .weekly: "menubar.weekly".localized
+                case .daily: "menubar.daily".localized
+                case .monthly: "menubar.monthly".localized
+                case .session: nil
+                }
+                let periodDuration: TimeInterval = switch quota.window {
+                case .session: Constants.sessionWindow
+                case .daily: 24 * 3600
+                case .weekly: Constants.weeklyWindow
+                case .monthly: ClaudeUsage.currentMonthWindow()?.duration ?? (30 * 24 * 3600)
+                }
                 UsageRow(
                     title: quota.titleKey.localized,
                     // Same labels as the session and All models rows of other providers.
-                    tag: quota.window == .weekly ? "menubar.weekly".localized : quota.window == .daily ? "menubar.daily".localized : nil,
+                    tag: tag,
                     subtitle: quota.window == .session ? "menubar.5_hour_window".localized : nil,
                     usedPercentage: quota.usedPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: quota.resetTime,
-                    periodDuration: quota.window == .session ? Constants.sessionWindow : quota.window == .daily ? 24 * 3600 : Constants.weeklyWindow,
+                    periodDuration: periodDuration,
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,

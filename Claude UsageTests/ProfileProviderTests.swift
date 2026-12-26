@@ -49,6 +49,13 @@ final class ProfileProviderTests: XCTestCase {
         XCTAssertEqual(decoded.provider, .codex)
     }
 
+    func testMistralVibeProviderRoundTrips() throws {
+        let original = Profile(name: "Mistral Vibe", provider: .mistralVibe)
+        let data = try JSONEncoder().encode(original)
+        let decoded = try JSONDecoder().decode(Profile.self, from: data)
+        XCTAssertEqual(decoded.provider, .mistralVibe)
+    }
+
     // MARK: - Secret exclusion
 
     func testCodexCredentialsExcludedFromPlistEncoding() throws {
@@ -65,6 +72,22 @@ final class ProfileProviderTests: XCTestCase {
         let data = try encoder.encode(profile)
         let json = String(data: data, encoding: .utf8)!
         XCTAssertTrue(json.contains("CODEX-SECRET"), "fallback path must preserve codex credentials")
+    }
+
+    func testMistralVibeAPIKeyExcludedFromPlistEncoding() throws {
+        let profile = Profile(name: "Mistral Vibe", provider: .mistralVibe, mistralVibeAPIKey: "MISTRAL-SECRET")
+        let data = try JSONEncoder().encode(profile)
+        let json = String(data: data, encoding: .utf8)!
+        XCTAssertFalse(json.contains("MISTRAL-SECRET"), "Mistral Vibe API key must not be serialized into the plist")
+    }
+
+    func testMistralVibeAPIKeyIncludedWithSecretsUserInfo() throws {
+        let profile = Profile(name: "Mistral Vibe", provider: .mistralVibe, mistralVibeAPIKey: "MISTRAL-SECRET")
+        let encoder = JSONEncoder()
+        encoder.userInfo[Profile.includeSecretsKey] = true
+        let data = try encoder.encode(profile)
+        let json = String(data: data, encoding: .utf8)!
+        XCTAssertTrue(json.contains("MISTRAL-SECRET"), "fallback path must preserve Mistral Vibe API key")
     }
 
     // MARK: - Provider tool pages

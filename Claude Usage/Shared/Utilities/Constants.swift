@@ -194,6 +194,8 @@ enum Constants {
         /// via `chatgpt_base_url` in `~/.codex/config.toml`.
         static let codexBase = "https://chatgpt.com/backend-api"
         static let codexTokenRefresh = "https://auth.openai.com/oauth/token"
+        /// Default Mistral platform API base for Mistral Vibe billing endpoints.
+        static let mistralVibeBase = "https://api.mistral.ai/v1"
     }
 
     // UI Timing

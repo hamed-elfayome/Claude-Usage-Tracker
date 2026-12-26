@@ -57,8 +57,8 @@ extension ProfileStore {
 
     // MARK: - Upgrade backup
 
-    /// The four credential fields that must never be copied into a backup.
-    static let secretFieldKeys = ["claudeSessionKey", "apiSessionKey", "cliCredentialsJSON", "codexCredentialsJSON"]
+    /// The credential fields that must never be copied into a backup.
+    static let secretFieldKeys = ["claudeSessionKey", "apiSessionKey", "cliCredentialsJSON", "codexCredentialsJSON", "mistralVibeAPIKey"]
 
     /// Returns `data` (a JSON array of profile objects) with every secret
     /// field removed from every object, or nil if it is not such an array.

@@ -159,6 +159,30 @@ enum ProviderRegistry {
             secondaryWindowLabelKey: "usage.window.weekly",
             setupHintKey: "setup.choose_provider.gemini_hint"
         ),
+        .mistralVibe: ProviderDescriptor(
+            id: .mistralVibe,
+            displayName: "Mistral Vibe",
+            logoAssetName: "ProviderLogoMistralVibe",
+            logoSystemSymbolFallback: "terminal",
+            // Mistral publishes no Statuspage-compatible feed for Vibe billing.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                credits: false,
+                profileSwitching: .trackingOnly
+            ),
+            credentialSections: [.mistralVibeAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.weekly",
+            secondaryWindowLabelKey: "usage.window.monthly",
+            setupHintKey: "setup.choose_provider.mistral_vibe_hint"
+        ),
     ]
 
     static func descriptor(for provider: Provider) -> ProviderDescriptor {
@@ -184,6 +208,8 @@ enum ProviderRegistry {
             return GrokUsageProvider.shared
         case .gemini:
             return GeminiUsageProvider.shared
+        case .mistralVibe:
+            return MistralVibeUsageProvider.shared
         }
     }
 }

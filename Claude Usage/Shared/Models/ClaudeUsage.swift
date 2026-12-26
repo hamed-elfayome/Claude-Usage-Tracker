@@ -211,6 +211,7 @@ struct UsageQuota: Codable, Equatable, Identifiable {
         case session  // 5-hour rolling window
         case weekly
         case daily    // e.g. Gemini's per-model daily quota
+        case monthly  // e.g. Mistral Vibe's monthly budget window
     }
 
     /// The provider's id for the quota (e.g. agy's `3p-weekly`).
