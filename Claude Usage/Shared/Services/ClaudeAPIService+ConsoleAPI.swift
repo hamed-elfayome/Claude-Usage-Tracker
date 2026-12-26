@@ -135,29 +135,55 @@ extension ClaudeAPIService {
         }
     }
 
+    /// The Console's API key list for an organization.
+    ///
+    /// It lives under `/console`: `/organizations/{org}/api_keys` answers 404.
+    /// It asks for the newest 1000 keys, as the Console's own keys page does, so
+    /// any that don't fit are old ones. No status filter: a key that was disabled
+    /// or deleted this month still has costs to label.
+    func apiKeysURL(organizationId: String) throws -> URL {
+        try URLBuilder(baseURL: consoleBaseURL)
+            .appendingPathComponents(["/console/organizations", organizationId, "/api_keys"])
+            .addingQueryParameter(name: "limit", value: "1000")
+            .addingQueryParameter(name: "order", value: "desc")
+            .build()
+    }
+
+    /// Maps key IDs to names from the Console's key list, which is either a bare
+    /// array or a `{"data": [...]}` page. Entries without an ID or a name are
+    /// skipped, so those keys fall back to their ID.
+    static func parseAPIKeyNames(from data: Data) throws -> [String: String] {
+        let decoder = JSONDecoder()
+        let keys: [APIKeyInfo]
+        if let list = try? decoder.decode([APIKeyInfo].self, from: data) {
+            keys = list
+        } else {
+            keys = try decoder.decode(APIKeysResponse.self, from: data).data
+        }
+
+        var names: [String: String] = [:]
+        for key in keys {
+            guard let id = key.id, let name = key.name, !name.isEmpty else { continue }
+            names[id] = name
+        }
+        // Keys but not one name: the fields have changed, which should reach the log.
+        guard keys.isEmpty || !names.isEmpty else { throw APIError.invalidResponse }
+        return names
+    }
+
     /// Fetches API key names for the given organization (non-fatal if it fails)
     func fetchAPIKeys(organizationId: String, apiSessionKey: String) async throws -> [String: String] {
-        let url = try URLBuilder(baseURL: consoleBaseURL)
-            .appendingPathComponents(["/organizations", organizationId, "/api_keys"])
-            .addingQueryParameter(name: "status", value: "active")
-            .build()
-
+        let url = try apiKeysURL(organizationId: organizationId)
         let (data, httpResponse) = try await consoleRequest(url: url, apiSessionKey: apiSessionKey)
 
         switch httpResponse.statusCode {
         case 200:
-            if let keysResponse = try? JSONDecoder().decode(APIKeysResponse.self, from: data) {
-                return Dictionary(uniqueKeysWithValues: keysResponse.data.map { ($0.id, $0.name) })
-            }
-            if let keys = try? JSONDecoder().decode([APIKeyInfo].self, from: data) {
-                return Dictionary(uniqueKeysWithValues: keys.map { ($0.id, $0.name) })
-            }
-            return [:]
+            return try Self.parseAPIKeyNames(from: data)
         case 401, 403:
             throw APIError.unauthorized
-        case 404:
-            return [:]
         default:
+            // Includes 404: that means a wrong address, not "no keys", and it
+            // should reach the log.
             throw APIError.serverError(statusCode: httpResponse.statusCode)
         }
     }

@@ -162,8 +162,8 @@ extension ClaudeAPIService {
     }
 
     struct APIKeyInfo: Codable {
-        let id: String
-        let name: String
+        let id: String?
+        let name: String?
     }
 
     struct APIKeysResponse: Codable {
