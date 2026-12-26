@@ -113,14 +113,14 @@ final class ProviderProfilesTests: XCTestCase {
     // MARK: - Upgrade backup
 
     func testBackupStripsSecretsEvenFromUndecodableEntries() throws {
-        let json = #"[{"id":"11111111-2222-3333-4444-555555555555","name":"A","claudeSessionKey":"sk-secret","cliCredentialsJSON":"{}"},{"name":"Bad","codexCredentialsJSON":"x","apiSessionKey":"y","refreshInterval":"fast"}]"#
+        let json = #"[{"id":"11111111-2222-3333-4444-555555555555","name":"A","claudeSessionKey":"sk-secret","cliCredentialsJSON":"{}"},{"name":"Bad","codexCredentialsJSON":"x","mistralVibeAPIKey":"mv-secret","apiSessionKey":"y","refreshInterval":"fast"}]"#
         defaults.set(Data(json.utf8), forKey: "profiles_v3")
         let store = makeProfileStore()
         store.backupRawProfilesIfNeeded(appVersion: "9.9.9")
 
         let backup = try XCTUnwrap(defaults.data(forKey: "profiles_v3_backup_9.9.9"))
         let text = String(decoding: backup, as: UTF8.self)
-        for secret in ["sk-secret", "claudeSessionKey", "cliCredentialsJSON", "codexCredentialsJSON", "apiSessionKey"] {
+        for secret in ["sk-secret", "mv-secret", "claudeSessionKey", "cliCredentialsJSON", "codexCredentialsJSON", "mistralVibeAPIKey", "apiSessionKey"] {
             XCTAssertFalse(text.contains(secret), "backup must not contain \(secret)")
         }
         XCTAssertTrue(text.contains("Bad"))

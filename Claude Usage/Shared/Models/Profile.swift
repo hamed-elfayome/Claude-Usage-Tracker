@@ -30,6 +30,12 @@ struct Profile: Codable, Identifiable, Equatable {
     /// the Keychain, excluded from the plist like the other credential fields.
     var codexCredentialsJSON: String?
 
+    /// Optional per-profile Mistral API key for Mistral Vibe. When nil, the
+    /// provider reads credentials from the local Vibe CLI (`MISTRAL_API_KEY`,
+    /// `~/.vibe/.env`, `~/.vibe/oidc_tokens.json`, or Keychain). Secret —
+    /// stored in the Keychain, excluded from the plist.
+    var mistralVibeAPIKey: String?
+
     /// Grok CLI data directory. Profiles saved before multi-account support use the CLI default.
     var grokHomePath: String?
 
@@ -112,6 +118,7 @@ struct Profile: Codable, Identifiable, Equatable {
         apiSessionKeyExpiry: Date? = nil,
         cliCredentialsJSON: String? = nil,
         codexCredentialsJSON: String? = nil,
+        mistralVibeAPIKey: String? = nil,
         grokHomePath: String? = nil,
         hasCliAccount: Bool = false,
         cliAccountSyncedAt: Date? = nil,
@@ -141,6 +148,7 @@ struct Profile: Codable, Identifiable, Equatable {
         self.apiSessionKeyExpiry = apiSessionKeyExpiry
         self.cliCredentialsJSON = cliCredentialsJSON
         self.codexCredentialsJSON = codexCredentialsJSON
+        self.mistralVibeAPIKey = mistralVibeAPIKey
         self.grokHomePath = grokHomePath
         self.hasCliAccount = hasCliAccount
         self.cliAccountSyncedAt = cliAccountSyncedAt
@@ -175,6 +183,7 @@ struct Profile: Codable, Identifiable, Equatable {
         case apiSessionKey, apiOrganizationId, apiSessionKeyExpiry
         case cliCredentialsJSON
         case codexCredentialsJSON
+        case mistralVibeAPIKey
         case grokHomePath
         case hasCliAccount, cliAccountSyncedAt
         case customKeychainServiceName
@@ -209,6 +218,7 @@ struct Profile: Codable, Identifiable, Equatable {
         apiSessionKeyExpiry = try c.decodeIfPresent(Date.self, forKey: .apiSessionKeyExpiry)
         cliCredentialsJSON = try c.decodeIfPresent(String.self, forKey: .cliCredentialsJSON)
         codexCredentialsJSON = try c.decodeIfPresent(String.self, forKey: .codexCredentialsJSON)
+        mistralVibeAPIKey = try c.decodeIfPresent(String.self, forKey: .mistralVibeAPIKey)
         hasCliAccount = try c.decodeIfPresent(Bool.self, forKey: .hasCliAccount) ?? false
         cliAccountSyncedAt = try c.decodeIfPresent(Date.self, forKey: .cliAccountSyncedAt)
         customKeychainServiceName = try c.decodeIfPresent(String.self, forKey: .customKeychainServiceName)
@@ -246,6 +256,7 @@ struct Profile: Codable, Identifiable, Equatable {
             try c.encodeIfPresent(apiSessionKey, forKey: .apiSessionKey)
             try c.encodeIfPresent(cliCredentialsJSON, forKey: .cliCredentialsJSON)
             try c.encodeIfPresent(codexCredentialsJSON, forKey: .codexCredentialsJSON)
+            try c.encodeIfPresent(mistralVibeAPIKey, forKey: .mistralVibeAPIKey)
         }
         try c.encodeIfPresent(organizationId, forKey: .organizationId)
         try c.encodeIfPresent(apiOrganizationId, forKey: .apiOrganizationId)
@@ -299,6 +310,8 @@ struct Profile: Codable, Identifiable, Equatable {
             return GrokCLIClient.locateExecutable() != nil && GrokCLIClient.authFileExists(in: home)
         case .gemini:
             return GeminiOAuthCredentials.fileExists()
+        case .mistralVibe:
+            return mistralVibeAPIKey != nil || MistralVibeAuthService.shared.hasCLICredentials()
         }
     }
 
@@ -319,6 +332,8 @@ struct Profile: Codable, Identifiable, Equatable {
         case .muse:
             return MuseCLIService.shared.isInstalled()
         case .grok, .gemini:
+            return hasUsageCredentials
+        case .mistralVibe:
             return hasUsageCredentials
         }
     }
