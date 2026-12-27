@@ -93,6 +93,11 @@ final class ProfileProviderTests: XCTestCase {
         }
     }
 
+    func testQwenCloudSecretFieldIsKeychainBackedAndStripped() {
+        XCTAssertEqual(KeychainService.ProfileSecretField.qwencloudCredentialsJSON.rawValue, "qwencloud-credentials")
+        XCTAssertTrue(ProfileStore.secretFieldKeys.contains("qwencloudCredentialsJSON"))
+    }
+
     func testWeeklyWindowLengthDecodesTolerantly() throws {
         var usage = ClaudeUsage.empty
         XCTAssertEqual(usage.weeklyPeriodDuration, Constants.weeklyWindow, "nil means the usual week")

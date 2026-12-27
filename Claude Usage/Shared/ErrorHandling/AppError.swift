@@ -201,6 +201,12 @@ enum ErrorCode: String, CaseIterable {
     case providerCredentialsNotFound = "E7000"
     case providerAuthExpired = "E7001"
     case providerAuthRefreshFailed = "E7002"
+    /// In-app browser sign-in failed (bad callback, state mismatch, token exchange rejected).
+    case providerSignInFailed = "E7003"
+    /// In-app browser sign-in got no callback before its timeout.
+    case providerSignInTimedOut = "E7004"
+    /// The user cancelled an in-app browser sign-in.
+    case providerSignInCancelled = "E7005"
 
     // MARK: - Unknown Errors (9000-9999)
 
