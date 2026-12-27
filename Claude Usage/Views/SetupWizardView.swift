@@ -13,6 +13,7 @@ enum SetupMode {
     case museSetup
     case grokSetup(profileID: UUID, initialHomePath: String)
     case geminiSetup
+    case qwencloudSetup
 }
 
 // MARK: - Wizard State Machine
@@ -88,6 +89,8 @@ struct SetupWizardView: View {
                                 : GrokHome.suggestedPath(in: ProfileManager.shared.profiles, excluding: profile.id)
                             setupMode = .grokSetup(profileID: profile.id, initialHomePath: path)
                         }
+                    case .qwencloud:
+                        setupMode = .qwencloudSetup
                     }
                 },
                 onSkip: { dismiss() }
@@ -189,6 +192,17 @@ struct SetupWizardView: View {
                 dismiss()
             }, onBack: { setupMode = .chooseProvider })
             .frame(width: 580, height: 680)
+
+        case .qwencloudSetup:
+            QwenCloudSetupView(
+                onDone: {
+                    // Provider flips to qwencloud only now — the sign-in is stored.
+                    applyProvider(.qwencloud)
+                    NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                    dismiss()
+                },
+                onBack: { setupMode = .chooseProvider }
+            )
         }
     }
 

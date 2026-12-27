@@ -296,6 +296,7 @@ struct Profile: Codable, Identifiable, Equatable {
     /// handled in ClaudeAPIService.getAuthentication() during actual API calls).
     /// Codex: manually pasted credentials or a readable `~/.codex/auth.json`.
     /// Antigravity: the `agy` CLI is installed (it owns its own Google login).
+    /// QwenCloud: the user signed in through the app (a stored refresh token).
     var hasUsageCredentials: Bool {
         switch provider {
         case .anthropic:
@@ -311,6 +312,8 @@ struct Profile: Codable, Identifiable, Equatable {
             return GrokCLIClient.locateExecutable() != nil && GrokCLIClient.authFileExists(in: home)
         case .gemini:
             return GeminiOAuthCredentials.fileExists()
+        case .qwencloud:
+            return hasQwenCloudSignIn
         }
     }
 
@@ -332,6 +335,8 @@ struct Profile: Codable, Identifiable, Equatable {
             return MuseCLIService.shared.isInstalled()
         case .grok, .gemini:
             return hasUsageCredentials
+        case .qwencloud:
+            return hasQwenCloudSignIn
         }
     }
 }

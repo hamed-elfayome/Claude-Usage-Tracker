@@ -1299,9 +1299,40 @@
 "settings.tree.active" = "نمایه فعال این ارائه‌دهنده";
 "settings.tree.set_active" = "فعال کردن";
 "profiles.single_profile_provider" = "فقط یک نمایه";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "QwenCloud Account";
+"section.qwencloud_account_desc" = "Track your QwenCloud Token Plan quota";
+"setup.choose_provider.qwencloud_hint" = "QwenCloud Token Plan quota";
 "usage.window.monthly" = "ماهانه";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "Track your Token Plan quota (Individual edition, international site)";
+"qwencloud.account_title" = "Alibaba Cloud account";
+"qwencloud.account_subtitle" = "Sign in once in your browser. The app keeps you signed in and only reads your quota.";
+"qwencloud.signed_in" = "Signed in";
+"qwencloud.not_signed_in" = "Not signed in";
+"qwencloud.signed_in_at" = "Signed in %@";
+"qwencloud.sign_in_hint" = "Sign in with the Alibaba Cloud account that holds your Token Plan.";
+"qwencloud.sign_in" = "Sign in with Alibaba Cloud";
+"qwencloud.sign_in_again" = "Sign in again";
+"qwencloud.sign_out" = "Sign out";
+"qwencloud.waiting_for_browser" = "Finish signing in in your browser…";
+"qwencloud.connection_title" = "Connection";
+"qwencloud.connection_subtitle" = "Read your quota now to check the sign-in works.";
+"qwencloud.test_connection" = "Test connection";
+"qwencloud.test_success" = "Connected";
+"qwencloud.test_plan" = "Plan: %@";
+"qwencloud.test_remaining_days" = "%d days left";
+"qwencloud.test_monthly_credits" = "This month: %@%% used (%@ of %@ credits)";
+"qwencloud.test_monthly" = "This month: %@%% used";
+"qwencloud.test_reset" = "Resets %@";
+"qwencloud.test_legacy" = "5-hour window: %@%% used · Weekly: %@%% used";
+"qwencloud.test_no_windows" = "No quota windows reported";
+"qwencloud.test_credit_packs" = "Credit Packs: %@ credits left";
 "qwencloud.signin_page.title" = "Signed in to QwenCloud";
 "qwencloud.signin_page.body" = "You can close this window and return to Claude Usage Tracker.";
+"setup.qwencloud.title" = "Connect QwenCloud";
+"setup.qwencloud.description" = "Sign in with your Alibaba Cloud account in the browser. Only the Token Plan Individual edition on the international site is supported.";
 "error.qwencloud_signin_failed" = "QwenCloud sign-in failed";
 "error.qwencloud_signin_failed.suggestion" = "Try signing in again";
 "error.qwencloud_state_mismatch" = "The sign-in response did not match this request";
@@ -1314,6 +1345,7 @@
 "error.qwencloud_auth_refresh_failed.suggestion" = "Check your connection; the app retries on the next refresh";
 "error.qwencloud_server_error" = "The QwenCloud usage API returned an error";
 "error.qwencloud_invalid_response" = "Unexpected response from the QwenCloud usage API";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "برنامه · همه نمایه‌ها";
 "section.provider_all_profiles" = "%@ · همه نمایه‌ها";
 "settings.scope.active" = "فعال";
@@ -1364,3 +1396,5 @@
 "error.gemini_unsupported_account" = "Google دیگر این حساب را از طریق Gemini CLI پشتیبانی نمی‌کند";
 "error.gemini_unsupported_account.suggestion" = "حساب‌های شخصی، AI Pro و Ultra می‌توانند سهمیهٔ Gemini را با یک نمایهٔ Google Antigravity پیگیری کنند.";
 "error.gemini_unexpected_response" = "پاسخ غیرمنتظره از سرویس سهمیهٔ Gemini";
+"popover.credits_left_of" = "%@ از %@ اعتبار باقی مانده";
+"popover.credits_used_of" = "%@ از %@ اعتبار مصرف شده";

@@ -67,7 +67,24 @@ final class ProfileProviderTests: XCTestCase {
         XCTAssertTrue(json.contains("CODEX-SECRET"), "fallback path must preserve codex credentials")
     }
 
-    // MARK: - Provider tool pages
+    // MARK: - QwenCloud
+
+    func testQwenCloudDescriptorCapabilities() {
+        let descriptor = Provider.qwencloud.descriptor
+        XCTAssertEqual(Provider(rawValue: "qwencloud"), .qwencloud, "raw value is persisted: never rename it")
+        XCTAssertEqual(descriptor.displayName, "QwenCloud")
+        XCTAssertNil(descriptor.statusPageURL, "no Statuspage feed: the status row is hidden")
+        XCTAssertEqual(descriptor.credentialSections, [.qwencloudAccount])
+        XCTAssertEqual(descriptor.secondaryWindowLabelKey, "usage.window.monthly")
+        XCTAssertEqual(descriptor.setupHintKey, "setup.choose_provider.qwencloud_hint")
+        let c = descriptor.capabilities
+        XCTAssertTrue(c.credits, "Credit Packs report a remaining balance")
+        XCTAssertFalse(c.tokenCounts || c.perModelBreakdown || c.consoleBilling || c.cliAccountSync
+                       || c.autoStartSession || c.overageChecks || c.personalSpend)
+        XCTAssertEqual(c.profileSwitching, .none, "v1 tracks one signed-in account")
+        XCTAssertTrue(ProviderRegistry.service(for: .qwencloud) is QwenCloudUsageProvider)
+        XCTAssertTrue(SettingsSection.qwencloudAccount.isCredential)
+    }
 
     func testExistingProvidersKeepTheWeeklyLabel() {
         for provider in [Provider.anthropic, .codex, .antigravity, .muse, .gemini] {
@@ -83,14 +100,52 @@ final class ProfileProviderTests: XCTestCase {
         XCTAssertFalse(descriptor.capabilities.sessionWindow, "SuperGrok has no short window")
     }
 
+    func testQwenCloudHasOnlyAMonthlyWindow() {
+        let descriptor = Provider.qwencloud.descriptor
+        XCTAssertEqual(descriptor.longWindow, .monthly)
+        XCTAssertFalse(descriptor.capabilities.sessionWindow, "no 5-hour window: Settings hide session options")
+    }
+
     func testClaudeCodePagesBelongToAnthropic() {
         XCTAssertEqual(Provider.anthropic.descriptor.toolSections, [.claudeCode, .notchHUD])
         XCTAssertEqual(SettingsSection.claudeCode.toolOwners, [.anthropic])
         XCTAssertEqual(SettingsSection.notchHUD.toolOwners, [.anthropic])
         XCTAssertTrue(SettingsSection.keepAwake.toolOwners.isEmpty, "manual keep-awake works for everyone")
-        for provider in [Provider.codex] {
+        for provider in [Provider.codex, .qwencloud] {
             XCTAssertTrue(provider.descriptor.toolSections.isEmpty)
         }
+    }
+
+    @MainActor
+    func testQwenCloudCredentialsRequireASignIn() {
+        XCTAssertFalse(Profile(name: "Q", provider: .qwencloud).hasUsageCredentials)
+        let signedIn = Profile(name: "Q", provider: .qwencloud, qwencloudCredentialsJSON: #"{"refreshToken":"rt"}"#)
+        XCTAssertTrue(signedIn.hasUsageCredentials)
+        XCTAssertTrue(signedIn.hasAnyCredentials)
+        XCTAssertTrue(QwenCloudUsageProvider.shared.hasCredentials(for: signedIn))
+    }
+
+    func testQwenCloudCredentialsExcludedFromPlistEncoding() throws {
+        let profile = Profile(name: "Q", provider: .qwencloud, qwencloudCredentialsJSON: #"{"refreshToken":"QWEN-SECRET"}"#)
+        let json = String(data: try JSONEncoder().encode(profile), encoding: .utf8)!
+        XCTAssertFalse(json.contains("QWEN-SECRET"))
+        XCTAssertFalse(json.contains("qwencloudCredentialsJSON"))
+    }
+
+    func testQwenCloudCredentialsRoundTripWithSecretsUserInfo() throws {
+        let original = Profile(name: "Q", provider: .qwencloud, qwencloudCredentialsJSON: #"{"refreshToken":"QWEN-SECRET"}"#)
+        let encoder = JSONEncoder()
+        encoder.userInfo[Profile.includeSecretsKey] = true
+        let decoded = try JSONDecoder().decode(Profile.self, from: try encoder.encode(original))
+        XCTAssertEqual(decoded.provider, .qwencloud)
+        XCTAssertEqual(decoded.qwencloudCredentialsJSON, original.qwencloudCredentialsJSON)
+    }
+
+    func testQwenCloudCredentialsMissingOrMalformedDecodeToNil() throws {
+        XCTAssertNil(try decodeProfile(legacyProfileJSON(extraFields: "\"provider\": \"qwencloud\"")).qwencloudCredentialsJSON)
+        let malformed = try decodeProfile(legacyProfileJSON(extraFields: "\"provider\": \"qwencloud\", \"qwencloudCredentialsJSON\": 42"))
+        XCTAssertEqual(malformed.provider, .qwencloud, "a malformed credential must not fail the profile")
+        XCTAssertNil(malformed.qwencloudCredentialsJSON)
     }
 
     func testQwenCloudSecretFieldIsKeychainBackedAndStripped() {
@@ -112,6 +167,32 @@ final class ProfileProviderTests: XCTestCase {
         let malformed = try JSONDecoder().decode(ClaudeUsage.self, from: try JSONSerialization.data(withJSONObject: dict))
         XCTAssertNil(malformed.weeklyCreditsLimit, "a bad cache value degrades, never fails the profile")
         XCTAssertEqual(malformed.weeklyCreditsUsed, 1145)
+    }
+
+    // MARK: - Settings: profile pages
+
+    func testProfilePagesAreCredentialAndProfileSettings() {
+        XCTAssertTrue(SettingsSection.appearance.isProfilePage)
+        XCTAssertTrue(SettingsSection.qwencloudAccount.isProfilePage)
+        XCTAssertFalse(SettingsSection.appSettings.isProfilePage)
+        XCTAssertFalse(SettingsSection.language.isProfilePage)
+    }
+
+    func testLastProfilePageMapsToTheClickedProvider() {
+        XCTAssertEqual(SettingsSection.history.profilePage(for: .qwencloud), .history, "profile settings exist for every provider")
+        XCTAssertEqual(SettingsSection.claudeAI.profilePage(for: .qwencloud), .qwencloudAccount,
+                       "another provider's credential page becomes this provider's first")
+        XCTAssertEqual(SettingsSection.cliAccount.profilePage(for: .anthropic), .cliAccount)
+        XCTAssertEqual(SettingsSection.appSettings.profilePage(for: .codex), .appearance)
+    }
+
+    func testLockedAppearanceLandsOnTheAccountPage() {
+        XCTAssertEqual(SettingsSection.appearance.landingPage(for: .qwencloud, appearanceLocked: true), .qwencloudAccount)
+        XCTAssertEqual(SettingsSection.appSettings.landingPage(for: .anthropic, appearanceLocked: true),
+                       Provider.anthropic.descriptor.credentialSections.first)
+        XCTAssertEqual(SettingsSection.appearance.landingPage(for: .qwencloud, appearanceLocked: false), .appearance)
+        XCTAssertEqual(SettingsSection.history.landingPage(for: .codex, appearanceLocked: true), .history,
+                       "only Appearance is locked")
     }
 
     func testWeeklyWindowLengthDecodesTolerantly() throws {

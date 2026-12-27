@@ -167,6 +167,35 @@ enum ProviderRegistry {
             longWindow: .weekly,
             setupHintKey: "setup.choose_provider.gemini_hint"
         ),
+        .qwencloud: ProviderDescriptor(
+            id: .qwencloud,
+            displayName: "QwenCloud",
+            logoAssetName: "ProviderLogoQwenCloud",
+            logoSystemSymbolFallback: "cloud",
+            // Alibaba Cloud publishes no Statuspage-compatible feed.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                // Token Plan has one monthly quota, no 5-hour window.
+                sessionWindow: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                // Credit Packs: remaining credits, when the account has any.
+                credits: true,
+                // One in-app sign-in; v1 tracks a single account.
+                profileSwitching: .none
+            ),
+            credentialSections: [.qwencloudAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.session",
+            // Token Plan quotas reset monthly (one window since Sept 2026).
+            longWindow: .monthly,
+            setupHintKey: "setup.choose_provider.qwencloud_hint"
+        ),
     ]
 
     static func descriptor(for provider: Provider) -> ProviderDescriptor {
@@ -192,6 +221,8 @@ enum ProviderRegistry {
             return GrokUsageProvider.shared
         case .gemini:
             return GeminiUsageProvider.shared
+        case .qwencloud:
+            return QwenCloudUsageProvider.shared
         }
     }
 }

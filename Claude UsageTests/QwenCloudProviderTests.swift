@@ -426,6 +426,153 @@ final class QwenCloudProviderTests: XCTestCase {
         )
     }
 
+    // MARK: - Token chain (fake transport)
+
+    @MainActor
+    func testFirstChainRotatesAndPersistsTheRefreshToken() async throws {
+        let env = ChainEnvironment()
+        let token = try await env.auth.cliAccessToken(profileId: env.profileId)
+        XCTAssertEqual(token, "cli-1")
+        XCTAssertEqual(env.transport.count(.token), 1)
+        XCTAssertEqual(env.transport.lastRefreshTokenSent, "rt-0")
+        XCTAssertEqual(QwenCloudStoredCredentials.parse(env.store.json)?.refreshToken, "rt-1", "rotated token written back")
+        XCTAssertNotNil(QwenCloudStoredCredentials.parse(env.store.json)?.lastRefreshAt)
+
+        // Cached: no more requests.
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        XCTAssertEqual(env.transport.requests.count, 3)
+    }
+
+    @MainActor
+    func testForcedChainUsesTheNewestRefreshTokenEvenIfTheStoreIsStale() async throws {
+        let env = ChainEnvironment()
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        env.store.json = #"{"refreshToken":"rt-0"}"#  // a stale snapshot written back by someone else
+        let token = try await env.auth.cliAccessToken(profileId: env.profileId, forceRefresh: true)
+        XCTAssertEqual(env.transport.lastRefreshTokenSent, "rt-1", "never resend a rotated-away token")
+        XCTAssertEqual(token, "cli-2")
+        XCTAssertEqual(QwenCloudStoredCredentials.parse(env.store.json)?.refreshToken, "rt-2")
+    }
+
+    @MainActor
+    func testConcurrentCallersShareOneChain() async throws {
+        let env = ChainEnvironment()
+        async let a = env.auth.cliAccessToken(profileId: env.profileId)
+        async let b = env.auth.cliAccessToken(profileId: env.profileId)
+        let (ta, tb) = try await (a, b)
+        XCTAssertEqual(ta, tb)
+        XCTAssertEqual(env.transport.count(.token), 1, "two refreshes would reuse a rotating token")
+    }
+
+    @MainActor
+    func testFreshSignInSkipsTheRefreshUntilTheAccessTokenExpires() async throws {
+        let env = ChainEnvironment(stored: nil)
+        let tokens = QwenCloudOAuthTokens(accessToken: "at-signin", refreshToken: "rt-signin",
+                                          accessTokenExpiry: env.clock.now.addingTimeInterval(3599), scope: nil)
+        try env.auth.completeSignIn(tokens, profileId: env.profileId)
+        XCTAssertEqual(QwenCloudStoredCredentials.parse(env.store.json)?.refreshToken, "rt-signin")
+
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        XCTAssertEqual(env.transport.count(.token), 0, "the sign-in's access token is still fresh")
+        XCTAssertEqual(env.transport.lastBearer(.exchange), "at-signin")
+
+        // An hour later the cached cli token still serves (it has no expiry) ...
+        env.clock.now = env.clock.now.addingTimeInterval(2 * 3600)
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        XCTAssertEqual(env.transport.count(.token), 0)
+        // ... until it is dropped; then the expired access token is refreshed first.
+        env.auth.invalidateCLIToken(profileId: env.profileId)
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        XCTAssertEqual(env.transport.count(.token), 1)
+        XCTAssertEqual(env.transport.lastRefreshTokenSent, "rt-signin")
+    }
+
+    @MainActor
+    func testRejectedRefreshIsAuthExpired() async {
+        let env = ChainEnvironment()
+        env.transport.tokenStatus = 400
+        do {
+            _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual((error as? AppError)?.code, .providerAuthExpired)
+            XCTAssertEqual(QwenCloudStoredCredentials.parse(env.store.json)?.refreshToken, "rt-0", "sign-in kept for a retry")
+        }
+    }
+
+    @MainActor
+    func testServerErrorOnRefreshIsRecoverable() async {
+        let env = ChainEnvironment()
+        env.transport.tokenStatus = 503
+        do {
+            _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual((error as? AppError)?.code, .providerAuthRefreshFailed)
+        }
+    }
+
+    @MainActor
+    func testNoSignInIsCredentialsNotFound() async {
+        let env = ChainEnvironment(stored: nil)
+        do {
+            _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual((error as? AppError)?.code, .providerCredentialsNotFound)
+            XCTAssertTrue(env.transport.requests.isEmpty)
+        }
+    }
+
+    @MainActor
+    func testSignOutDeletesAndRevokes() async throws {
+        let env = ChainEnvironment()
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        await env.auth.signOut(profileId: env.profileId)?.value
+        XCTAssertNil(env.store.json, "nil deletes the Keychain item")
+        XCTAssertEqual(env.transport.count(.revoke), 1)
+        XCTAssertNil(env.auth.cachedState(profileId: env.profileId))
+    }
+
+    @MainActor
+    func testRevokeSendsWhatTheCLISends() async throws {
+        let env = ChainEnvironment()
+        await env.auth.signOut(profileId: env.profileId)?.value
+        let revoke = try XCTUnwrap(env.transport.requests.last)
+        XCTAssertEqual(String(decoding: try XCTUnwrap(revoke.httpBody), as: UTF8.self),
+                       "client_id=4102369295402391842&token=rt-0")
+    }
+
+    @MainActor
+    func testRejectedAccessTokenIsRefreshedBeforeGivingUp() async throws {
+        let env = ChainEnvironment(stored: nil)
+        try env.auth.completeSignIn(QwenCloudOAuthTokens(accessToken: "at-revoked", refreshToken: "rt-0",
+                                                         accessTokenExpiry: env.clock.now.addingTimeInterval(3000), scope: nil),
+                                    profileId: env.profileId)
+        env.transport.exchangeFailures = 1
+        let token = try await env.auth.cliAccessToken(profileId: env.profileId)
+        XCTAssertEqual(token, "cli-1")
+        XCTAssertEqual(env.transport.count(.token), 1, "one refresh after the exchange refused the cached access token")
+        XCTAssertEqual(env.transport.lastBearer(.exchange), "at-1")
+    }
+
+    @MainActor
+    func testRefusedSTSKeysAreNotReused() async throws {
+        let env = ChainEnvironment()
+        env.transport.cliTokenStatus = 403
+        do {
+            _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual((error as? AppError)?.code, .providerAuthRefreshFailed)
+        }
+        XCTAssertNil(env.auth.cachedState(profileId: env.profileId)?.sts)
+        env.transport.cliTokenStatus = 200
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        XCTAssertEqual(env.transport.count(.exchange), 2, "fresh STS keys for the next attempt")
+        XCTAssertEqual(env.transport.count(.token), 1, "the access token was still good")
+    }
+
     // MARK: - Loopback listener and sign-in flow (real sockets on 127.0.0.1)
 
     func testListenerAnswersTheCallbackAndIgnoresOtherPaths() async throws {
@@ -511,6 +658,136 @@ final class QwenCloudProviderTests: XCTestCase {
         }
     }
 
+    @MainActor
+    func testSignInFlowEndToEnd() async throws {
+        let transport = FakeTransport(clock: FakeClock())
+        var opened: URLComponents?
+        let flow = QwenCloudSignInFlow(transport: transport, openURL: { url in
+            // Play the browser: follow the redirect the sign-in page would send.
+            let components = URLComponents(url: url, resolvingAgainstBaseURL: false)!
+            opened = components
+            let items = Dictionary(uniqueKeysWithValues: (components.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+            let callback = URL(string: "\(items["redirect_uri"]!)?code=the-code&state=\(items["state"]!)")!
+            Task.detached { _ = try? await URLSession.shared.data(from: callback) }
+            return true
+        }, timeout: 10)
+
+        let tokens = try await flow.run()
+        XCTAssertEqual(tokens.refreshToken, "rt-1")
+
+        let query = Dictionary(uniqueKeysWithValues: (try XCTUnwrap(opened).queryItems ?? []).map { ($0.name, $0.value ?? "") })
+        let exchange = try XCTUnwrap(transport.requests.last)
+        let form = Dictionary(uniqueKeysWithValues: String(decoding: try XCTUnwrap(exchange.httpBody), as: UTF8.self)
+            .split(separator: "&").map { pair -> (String, String) in
+                let kv = pair.split(separator: "=", maxSplits: 1).map(String.init)
+                return (kv[0], kv[1].removingPercentEncoding ?? "")
+            })
+        XCTAssertEqual(form["grant_type"], "authorization_code")
+        XCTAssertEqual(form["code"], "the-code")
+        XCTAssertEqual(form["redirect_uri"], query["redirect_uri"], "redirect_uri must match byte for byte")
+        XCTAssertEqual(QwenCloudPKCE.challenge(for: try XCTUnwrap(form["code_verifier"])), query["code_challenge"])
+    }
+
+    @MainActor
+    func testSignInFlowRejectsAForgedState() async {
+        let transport = FakeTransport(clock: FakeClock())
+        let flow = QwenCloudSignInFlow(transport: transport, openURL: { url in
+            let items = Dictionary(uniqueKeysWithValues: (URLComponents(url: url, resolvingAgainstBaseURL: false)!.queryItems ?? []).map { ($0.name, $0.value ?? "") })
+            let callback = URL(string: "\(items["redirect_uri"]!)?code=the-code&state=forged")!
+            Task.detached { _ = try? await URLSession.shared.data(from: callback) }
+            return true
+        }, timeout: 10)
+        do {
+            _ = try await flow.run()
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual((error as? AppError)?.code, .providerSignInFailed)
+            XCTAssertTrue(transport.requests.isEmpty, "no code exchange after a state mismatch")
+        }
+    }
+
+    @MainActor
+    func testGenerateCLITokenIsSigned() async throws {
+        let env = ChainEnvironment()
+        _ = try await env.auth.cliAccessToken(profileId: env.profileId)
+        let request = try XCTUnwrap(env.transport.requests.first { $0.url?.host == QwenCloudEndpoints.modelStudioHost })
+        XCTAssertEqual(request.value(forHTTPHeaderField: "x-acs-action"), "GenerateCLIAccessToken")
+        XCTAssertEqual(request.value(forHTTPHeaderField: "x-acs-security-token"), "sts-token")
+        XCTAssertTrue(request.value(forHTTPHeaderField: "authorization")?.hasPrefix("ACS3-HMAC-SHA256 Credential=STS.id,") ?? false)
+    }
+
+    // MARK: - Provider: NotLogined retry and side calls
+
+    @MainActor
+    func testNotLoginedRefreshesOnceAndRetries() async throws {
+        let env = ChainEnvironment()
+        env.transport.notLoginedTokens = ["cli-1"]
+        let snapshot = try await env.provider.fetchSnapshot(for: env.profile)
+        XCTAssertEqual(snapshot.usage.window(count: 1, unit: .month)?.totalCredits, 80000)
+        XCTAssertEqual(env.transport.count(.token), 2, "one forced chain after NotLogined")
+        XCTAssertEqual(env.transport.lastGatewayBearer, "cli-2")
+    }
+
+    @MainActor
+    func testPersistentNotLoginedIsAuthExpired() async {
+        let env = ChainEnvironment()
+        env.transport.notLoginedTokens = ["cli-1", "cli-2", "cli-3"]
+        do {
+            _ = try await env.provider.fetchSnapshot(for: env.profile)
+            XCTFail("expected an error")
+        } catch {
+            let appError = error as? AppError
+            XCTAssertEqual(appError?.code, .providerAuthExpired)
+            XCTAssertEqual(appError?.recoverySuggestion, "error.qwencloud_auth_expired.suggestion".localized)
+            XCTAssertEqual(env.transport.count(.token), 2, "retried exactly once")
+        }
+    }
+
+    @MainActor
+    func testSideCallFailuresLeaveFieldsNil() async throws {
+        let env = ChainEnvironment()
+        env.transport.failingAPIs = [.subscription: 500, .quotaConfig: -1]  // -1: NotLogined for that call only
+        let snapshot = try await env.provider.fetchSnapshot(for: env.profile)
+        XCTAssertNil(snapshot.subscription)
+        XCTAssertNil(snapshot.quotaConfig)
+        XCTAssertNotNil(snapshot.addons)
+        XCTAssertEqual(env.transport.count(.token), 1, "a side call never triggers a refresh")
+
+        let usage = try await env.provider.fetchUsage(for: env.profile)
+        XCTAssertNil(usage.planType)
+        XCTAssertEqual(usage.weeklyPercentage, 1.4315590481502499, accuracy: 1e-9)
+    }
+
+    @MainActor
+    func testFullSnapshotMapsPlanAndCredits() async throws {
+        let env = ChainEnvironment()
+        env.transport.addonPayload = #"{"total":1,"pageSize":10,"pageNum":1,"items":[{"remainingCredits":1200,"totalCredits":20000,"status":"VALID"}]}"#
+        let usage = try await env.provider.fetchUsage(for: env.profile)
+        XCTAssertEqual(usage.planType, "Standard")
+        XCTAssertEqual(usage.creditsBalance, 1200)
+        XCTAssertFalse(usage.hasSessionLimit)
+    }
+
+    @MainActor
+    func testUsageCallFailureIsAnError() async {
+        let env = ChainEnvironment()
+        env.transport.failingAPIs = [.usage: 500]
+        do {
+            _ = try await env.provider.fetchSnapshot(for: env.profile)
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual((error as? AppError)?.code, .apiServerError)
+        }
+    }
+
+    @MainActor
+    func testSettingsSummaryLines() throws {
+        let lines = QwenCloudAccountView.summaryLines(try snapshot(subscription: liveSubscription))
+        XCTAssertEqual(lines.count, 3, "plan, monthly usage with credits, reset")
+        XCTAssertTrue(lines[0].contains("Standard"))
+        XCTAssertTrue(lines[1].contains("1.4"))
+    }
+
     // MARK: - Error mapping and edge cases
 
     @MainActor
@@ -547,6 +824,61 @@ final class QwenCloudProviderTests: XCTestCase {
         XCTAssertNotNil(addon["cornerstoneParam"])
         let usage = try data(.usage)
         XCTAssertNil(usage["pageSize"], "only addon/list is paginated")
+    }
+
+    @MainActor
+    func testTruncatedAddonListStillReportsTheBalanceRead() async throws {
+        let env = ChainEnvironment()
+        env.transport.addonPayload = #"{"total":150,"pageSize":100,"pageNum":1,"items":[{"remainingCredits":1200}]}"#
+        let snapshot = try await env.provider.fetchSnapshot(for: env.profile)
+        XCTAssertEqual(snapshot.addons?.isTruncated, true)
+        XCTAssertEqual(QwenCloudUsageMapper.creditPackBalance(snapshot.addons), 1200)
+    }
+
+    @MainActor
+    func testSignOutDeletesLocallyBeforeTheRevokeRuns() async throws {
+        let env = ChainEnvironment()
+        let revoke = env.auth.signOut(profileId: env.profileId)
+        XCTAssertNil(env.store.json, "deleted before any network call")
+        XCTAssertEqual(env.transport.count(.revoke), 0, "the revoke has not run yet")
+        await revoke?.value
+        XCTAssertEqual(env.transport.count(.revoke), 1)
+
+        XCTAssertNil(env.auth.signOut(profileId: env.profileId), "nothing left to revoke")
+    }
+
+    @MainActor
+    func testSignInIsDetectedOnlyWhenTheStoredJSONParses() {
+        func profile(_ json: String?) -> Profile {
+            Profile(name: "Qwen", provider: .qwencloud, qwencloudCredentialsJSON: json)
+        }
+        // `.shared`: a provider deallocated in a synchronous test trips a
+        // Swift runtime abort in the isolated-deinit back-deploy shim.
+        let provider = QwenCloudUsageProvider.shared
+        for json in [nil, "", "not json", #"{"refreshToken":""}"#, #"{"signedInAt":"2026-12-07T00:00:00Z"}"#] {
+            let p = profile(json)
+            XCTAssertFalse(p.hasQwenCloudSignIn, "\(json ?? "nil")")
+            XCTAssertFalse(p.hasUsageCredentials, "\(json ?? "nil")")
+            XCTAssertFalse(p.hasAnyCredentials, "\(json ?? "nil")")
+            XCTAssertFalse(provider.hasCredentials(for: p), "\(json ?? "nil")")
+        }
+        let valid = profile(#"{"refreshToken":"rt-0"}"#)
+        XCTAssertTrue(valid.hasQwenCloudSignIn)
+        XCTAssertTrue(valid.hasUsageCredentials)
+        XCTAssertTrue(valid.hasAnyCredentials)
+        XCTAssertTrue(provider.hasCredentials(for: valid))
+    }
+
+    @MainActor
+    func testGateway429IsRateLimited() async {
+        let env = ChainEnvironment()
+        env.transport.failingAPIs = [.usage: 429]
+        do {
+            _ = try await env.provider.fetchSnapshot(for: env.profile)
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual((error as? AppError)?.code, .apiRateLimited)
+        }
     }
 
     @MainActor
@@ -601,6 +933,135 @@ final class QwenCloudProviderTests: XCTestCase {
 }
 
 // MARK: - Fakes
+
+@MainActor
+private final class FakeCredentialStore: QwenCloudCredentialStore {
+    var json: String?
+    init(json: String?) { self.json = json }
+    func loadCredentialsJSON(profileId: UUID) -> String? { json }
+    func saveCredentialsJSON(_ json: String?, profileId: UUID) -> Bool {
+        self.json = json
+        return true
+    }
+}
+
+private final class FakeClock: @unchecked Sendable {
+    var now = Date(timeIntervalSince1970: 1_796_644_800)
+}
+
+/// Answers the auth chain and gateway like the live service did in the spike.
+private final class FakeTransport: QwenCloudHTTPTransport, @unchecked Sendable {
+    enum Step { case token, exchange, cliToken, revoke, gateway }
+
+    private let lock = NSLock()
+    private(set) var requests: [URLRequest] = []
+    private var refreshCount = 0
+    private var cliCount = 0
+
+    var tokenStatus = 200
+    /// Exchange calls still to answer 401.
+    var exchangeFailures = 0
+    var cliTokenStatus = 200
+    /// Gateway tokens answered with NotLogined.
+    var notLoginedTokens: Set<String> = []
+    /// Per-API failures: an HTTP status, or -1 for a NotLogined envelope.
+    var failingAPIs: [QwenCloudAPI: Int] = [:]
+    var addonPayload = #"{"total":0,"pageSize":10,"pageNum":1,"items":[]}"#
+    let clock: FakeClock
+
+    init(clock: FakeClock) { self.clock = clock }
+
+    func send(_ request: URLRequest, logBody: Bool) async throws -> (data: Data, statusCode: Int) {
+        lock.lock(); defer { lock.unlock() }
+        requests.append(request)
+        switch step(of: request) {
+        case .token:
+            guard tokenStatus == 200 else { return (Data(#"{"error":"invalid_grant"}"#.utf8), tokenStatus) }
+            refreshCount += 1
+            return (Data(#"{"access_token":"at-\#(refreshCount)","refresh_token":"rt-\#(refreshCount)","expires_in":3599,"scope":"openid /internal/bailian/cli"}"#.utf8), 200)
+        case .exchange:
+            if exchangeFailures > 0 {
+                exchangeFailures -= 1
+                return (Data(#"{"error":"invalid_token"}"#.utf8), 401)
+            }
+            let expiry = QwenCloudACS3Signer.acsDate(clock.now.addingTimeInterval(3600))
+            return (Data(#"{"AccessKeyId":"STS.id","AccessKeySecret":"sts-secret","SecurityToken":"sts-token","Expiration":"\#(expiry)"}"#.utf8), 200)
+        case .cliToken:
+            guard cliTokenStatus == 200 else { return (Data(#"{"Code":"Forbidden"}"#.utf8), cliTokenStatus) }
+            cliCount += 1
+            return (Data(#"{"cliAccessToken":"cli-\#(cliCount)"}"#.utf8), 200)
+        case .revoke:
+            return (Data(), 200)
+        case .gateway:
+            let api = QwenCloudAPI.allCases.first { request.url?.absoluteString.contains(QwenCloudFormEncoding.encode($0.rawValue)) ?? false }!
+            let bearer = String((request.value(forHTTPHeaderField: "Authorization") ?? "").dropFirst("Bearer ".count))
+            if notLoginedTokens.contains(bearer) || failingAPIs[api] == -1 {
+                return (Data(#"{"code":"200","data":{"success":false,"errorCode":"BailianGateway.Login.NotLogined"}}"#.utf8), 200)
+            }
+            if let status = failingAPIs[api] { return (Data(), status) }
+            let payload: String
+            switch api {
+            case .usage: payload = #"{"per1MonthPercentage":0.014315590481502499,"per1MonthUsedCredits":1145.2472385202,"per1MonthTotalCredits":80000.0,"per1MonthResetTime":1799424000000}"#
+            case .subscription: payload = #"{"specCode":"standard","status":"VALID","remainingDays":31,"endTime":1799424000000}"#
+            case .quotaConfig: payload = #"{"standard":{"five_hour":3000,"monthly":80000}}"#
+            case .addonList: payload = addonPayload
+            }
+            return (Data(#"{"code":"200","data":{"success":true,"DataV2":{"data":{"success":true,"data":\#(payload)}}}}"#.utf8), 200)
+        }
+    }
+
+    private func step(of request: URLRequest) -> Step {
+        let url = request.url!.absoluteString
+        if url.hasPrefix(QwenCloudEndpoints.token.absoluteString) { return .token }
+        if url.hasPrefix(QwenCloudEndpoints.exchange.absoluteString) { return .exchange }
+        if url.hasPrefix(QwenCloudEndpoints.revoke.absoluteString) { return .revoke }
+        if request.url?.host == QwenCloudEndpoints.modelStudioHost { return .cliToken }
+        return .gateway
+    }
+
+    func count(_ step: Step) -> Int {
+        lock.lock(); defer { lock.unlock() }
+        return requests.filter { self.step(of: $0) == step }.count
+    }
+
+    var lastRefreshTokenSent: String? {
+        lock.lock(); defer { lock.unlock() }
+        guard let request = requests.last(where: { step(of: $0) == .token }), let body = request.httpBody else { return nil }
+        return String(decoding: body, as: UTF8.self).split(separator: "&")
+            .first { $0.hasPrefix("refresh_token=") }
+            .map { String($0.dropFirst("refresh_token=".count)) }
+    }
+
+    func lastBearer(_ step: Step) -> String? {
+        lock.lock(); defer { lock.unlock() }
+        return requests.last { self.step(of: $0) == step }?.value(forHTTPHeaderField: "Authorization")
+            .map { String($0.dropFirst("Bearer ".count)) }
+    }
+
+    var lastGatewayBearer: String? { lastBearer(.gateway) }
+}
+
+@MainActor
+private struct ChainEnvironment {
+    let profileId = UUID()
+    let clock = FakeClock()
+    let transport: FakeTransport
+    let store: FakeCredentialStore
+    let auth: QwenCloudAuthService
+    let provider: QwenCloudUsageProvider
+
+    var profile: Profile {
+        Profile(id: profileId, name: "Qwen", provider: .qwencloud, qwencloudCredentialsJSON: store.json)
+    }
+
+    init(stored: String? = #"{"refreshToken":"rt-0"}"#) {
+        let clock = self.clock
+        transport = FakeTransport(clock: clock)
+        store = FakeCredentialStore(json: stored)
+        auth = QwenCloudAuthService(transport: transport, store: store, now: { clock.now }, nonce: { "nonce" })
+        provider = QwenCloudUsageProvider(auth: auth, api: QwenCloudAPIService(transport: transport))
+    }
+}
 
 /// Fails every request with one error, as a dead network does.
 private struct ThrowingTransport: QwenCloudHTTPTransport {
