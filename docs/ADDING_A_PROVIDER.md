@@ -8,7 +8,9 @@ no core files (`MenuBarManager`, `ProfileManager`, `PopoverContentView`,
 `SetupWizardView`) should need editing.
 
 The reference implementation is Codex:
-`Shared/Services/Providers/Codex/`. For a provider read through its own CLI
+`Shared/Services/Providers/Codex/`. For a provider that signs in through the
+browser itself (OAuth + PKCE with a loopback redirect, rotating refresh token
+kept in the Keychain), see QwenCloud (`Shared/Services/Providers/QwenCloud/`). For a provider read through its own CLI
 instead of an HTTP API, see Antigravity (`Shared/Services/Providers/Antigravity/`):
 a bounded subprocess runner, a binary locator, and one cached fetch shared by
 every profile of a single-login CLI.
@@ -24,6 +26,14 @@ denominator every provider has):
   token-based rows, the icon falls back to percentages, and history/CSV
   suppress token columns via the `tokenCounts` capability
 - plan / credits (if reported) → `planType`, `creditsBalance`, `creditsUnlimited`
+- long window that is not a week (e.g. QwenCloud's subscription month) →
+  set `weeklyWindowLength` to its length in seconds so pace and time
+  markers are right, and set the descriptor's `longWindow` to `.monthly`
+  (its `secondaryWindowLabelKey` names the popover bar; weekly providers
+  use `.weekly`)
+- no short (5-hour) window? set the `sessionWindow` capability to `false`
+  so Settings hide the Session metric, the Session Reset alert and the
+  session line in History
 
 ## Checklist
 

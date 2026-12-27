@@ -5,6 +5,16 @@ All notable changes to Claude Usage Tracker will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **QwenCloud provider**: track the monthly quota of a QwenCloud Token Plan (Individual edition, international site) beside the other providers. Sign in once with your Alibaba Cloud account in the browser, the same OAuth flow as Alibaba's `bailian` CLI, without installing the CLI. The app keeps only the refresh token, in the Keychain, and refreshes it silently. The popover shows one **Monthly** bar with pace and time markers sized to your subscription month and the credits left of your monthly allowance, plus your plan and any Credit Pack balance. QwenCloud has a single profile. See [docs/providers/qwencloud.md](docs/providers/qwencloud.md).
+
+### Changed
+
+- **QwenCloud settings speak in months**: Appearance shows a "Monthly Usage" metric instead of Session and Week, History draws one "Monthly Usage" line, and the "Session Reset" alert is gone for a plan without sessions.
+
 ## [3.5.0] - 2026-12-19
 
 ### Added
