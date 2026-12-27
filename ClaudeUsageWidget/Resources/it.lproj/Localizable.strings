@@ -2,6 +2,7 @@
 "widget.no_data" = "Apri Claude Usage per caricare i dati di utilizzo";
 "widget.session" = "Sessione";
 "widget.weekly" = "Settimanale";
+"widget.monthly" = "Mensile";
 "widget.session.name" = "Utilizzo sessione";
 "widget.session.desc" = "Utilizzo attuale della sessione di 5 ore del profilo attivo.";
 "widget.overview.name" = "Panoramica utilizzo";

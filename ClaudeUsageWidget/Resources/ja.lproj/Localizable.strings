@@ -2,6 +2,7 @@
 "widget.no_data" = "Claude Usage を起動すると使用状況が表示されます";
 "widget.session" = "セッション";
 "widget.weekly" = "週間";
+"widget.monthly" = "月間";
 "widget.session.name" = "セッション使用量";
 "widget.session.desc" = "アクティブなプロファイルの5時間セッション使用量。";
 "widget.overview.name" = "使用量オーバービュー";

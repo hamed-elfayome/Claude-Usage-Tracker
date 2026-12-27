@@ -2,6 +2,7 @@
 "widget.no_data" = "Claude Usage를 실행하면 사용량이 표시됩니다";
 "widget.session" = "세션";
 "widget.weekly" = "주간";
+"widget.monthly" = "월간";
 "widget.session.name" = "세션 사용량";
 "widget.session.desc" = "활성 프로필의 5시간 세션 사용량입니다.";
 "widget.overview.name" = "사용량 개요";

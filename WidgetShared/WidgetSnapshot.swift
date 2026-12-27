@@ -40,6 +40,16 @@ struct WidgetSnapshot: Codable {
         /// Whether this is its provider's active profile. `isActive` stays the
         /// primary provider's active profile (what older widgets follow).
         var isActiveForProvider: Bool? = nil
+        /// Length of the long ("weekly") window in seconds when it isn't 7 days
+        /// (QwenCloud's subscription month). Additive like the provider fields:
+        /// nil (older apps) means 7 days.
+        var weeklyWindowLength: TimeInterval? = nil
+        /// What the long window is (`LongWindow.rawValue`: "weekly", "monthly"),
+        /// for the meter's label and segments. nil means weekly.
+        var longWindow: String? = nil
+        /// False when the provider didn't report the long window's reset, so
+        /// `weeklyResetTime` is only a placeholder. nil (older apps) means known.
+        var weeklyResetKnown: Bool? = nil
     }
 
     /// Bump when the on-disk format changes so an old widget build can
@@ -115,6 +125,7 @@ extension WidgetSnapshot.ProfileEntry {
         case id, name, isActive, isDisplayed, sessionPercentage, sessionResetTime
         case hasSessionLimit, weeklyPercentage, weeklyResetTime, lastUpdated
         case provider, providerName, isActiveForProvider
+        case weeklyWindowLength, longWindow, weeklyResetKnown
     }
 
     /// The v2 fields decode as before. The provider fields are optional and a
@@ -134,7 +145,30 @@ extension WidgetSnapshot.ProfileEntry {
         provider = (try? c.decodeIfPresent(String.self, forKey: .provider)) ?? nil
         providerName = (try? c.decodeIfPresent(String.self, forKey: .providerName)) ?? nil
         isActiveForProvider = (try? c.decodeIfPresent(Bool.self, forKey: .isActiveForProvider)) ?? nil
+        weeklyWindowLength = (try? c.decodeIfPresent(TimeInterval.self, forKey: .weeklyWindowLength)) ?? nil
+        longWindow = (try? c.decodeIfPresent(String.self, forKey: .longWindow)) ?? nil
+        weeklyResetKnown = (try? c.decodeIfPresent(Bool.self, forKey: .weeklyResetKnown)) ?? nil
     }
+}
+
+// MARK: - Long window (shared so it can be unit tested)
+
+extension WidgetSnapshot.ProfileEntry {
+    /// `longWindow` value of a subscription-month window.
+    static let monthlyLongWindow = "monthly"
+
+    /// Whether the long window is a month rather than a week.
+    var hasMonthlyWindow: Bool { longWindow == Self.monthlyLongWindow }
+
+    /// The long window's length: the reported one, else 30 days for a month,
+    /// else 7 days.
+    var weeklyWindowDuration: TimeInterval {
+        if let weeklyWindowLength, weeklyWindowLength > 0 { return weeklyWindowLength }
+        return hasMonthlyWindow ? 30 * 86400 : 7 * 86400
+    }
+
+    /// The long window's reset, or nil when the provider didn't report one.
+    var knownWeeklyResetTime: Date? { weeklyResetKnown == false ? nil : weeklyResetTime }
 }
 
 // MARK: - Focus resolution (shared so it can be unit tested)
