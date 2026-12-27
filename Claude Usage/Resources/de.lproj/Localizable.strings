@@ -135,6 +135,7 @@
 "notifications.threshold.high" = "Hohe Nutzung";
 "notifications.threshold.critical" = "Kritisch";
 "notifications.threshold.session_reset" = "Sitzungszurücksetzung";
+"notifications.needs_session_window" = "Nutzungswarnungen folgen der 5-Stunden-Sitzung, die dieser Anbieter nicht hat.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

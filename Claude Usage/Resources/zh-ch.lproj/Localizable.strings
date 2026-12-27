@@ -142,6 +142,7 @@
 "notifications.threshold.high" = "使用量过高";
 "notifications.threshold.critical" = "严重";
 "notifications.threshold.session_reset" = "会话重置";
+"notifications.needs_session_window" = "用量提醒基于 5 小时会话，而此服务没有会话。";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

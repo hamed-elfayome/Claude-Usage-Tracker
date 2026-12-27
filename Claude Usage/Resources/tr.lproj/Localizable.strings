@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "Yüksek Kullanım";
 "notifications.threshold.critical" = "Kritik";
 "notifications.threshold.session_reset" = "Oturum Sıfırlama";
+"notifications.needs_session_window" = "Kullanım uyarıları 5 saatlik oturumu izler; bu sağlayıcıda böyle bir oturum yok.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

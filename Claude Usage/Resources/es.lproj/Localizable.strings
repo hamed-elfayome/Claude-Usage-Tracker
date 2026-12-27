@@ -115,6 +115,7 @@
 "notifications.threshold.high" = "Uso Alto";
 "notifications.threshold.critical" = "Crítico";
 "notifications.threshold.session_reset" = "Reinicio de Sesión";
+"notifications.needs_session_window" = "Las alertas de uso siguen la sesión de 5 horas, que este proveedor no tiene.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

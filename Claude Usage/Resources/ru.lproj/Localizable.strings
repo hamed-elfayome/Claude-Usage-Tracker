@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "Высокое использование";
 "notifications.threshold.critical" = "Критический уровень";
 "notifications.threshold.session_reset" = "Сброс сеанса";
+"notifications.needs_session_window" = "Уведомления об использовании привязаны к 5-часовому сеансу, которого у этого провайдера нет.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

@@ -29,6 +29,7 @@ enum ProviderRegistry {
                 perModelBreakdown: true,
                 consoleBilling: true,
                 cliAccountSync: true,
+                sessionWindow: true,
                 autoStartSession: true,
                 overageChecks: true,
                 personalSpend: true,
@@ -52,6 +53,7 @@ enum ProviderRegistry {
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -76,6 +78,7 @@ enum ProviderRegistry {
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -99,6 +102,7 @@ enum ProviderRegistry {
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -117,12 +121,14 @@ enum ProviderRegistry {
             logoAssetName: "ProviderLogoGrok",
             logoSystemSymbolFallback: "sparkles",
             // xAI publishes no Statuspage-compatible feed.
+            // SuperGrok has one weekly quota, no short window.
             statusPageURL: nil,
             capabilities: ProviderCapabilities(
                 tokenCounts: false,
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: false,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -141,12 +147,14 @@ enum ProviderRegistry {
             logoAssetName: "ProviderLogoGemini",
             logoSystemSymbolFallback: "sparkle",
             // Google publishes no Statuspage-compatible feed for the Gemini CLI.
+            // The short window is Gemini's daily quota.
             statusPageURL: nil,
             capabilities: ProviderCapabilities(
                 tokenCounts: false,
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,

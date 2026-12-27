@@ -190,8 +190,9 @@ struct AppearanceSettingsView: View {
                             )
                         }
 
-                        // Session Usage
-                        if let sessionIndex = configuration.metrics.firstIndex(where: { $0.metricType == .session }) {
+                        // Session Usage (providers without a 5-hour window have no card)
+                        if providerDescriptor.capabilities.sessionWindow,
+                           let sessionIndex = configuration.metrics.firstIndex(where: { $0.metricType == .session }) {
                             // Without a session limit the card reads as off and collapses,
                             // but the saved isEnabled is kept for when a session limit returns
                             MetricIconCard(

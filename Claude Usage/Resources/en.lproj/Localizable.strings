@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "High Usage";
 "notifications.threshold.critical" = "Critical";
 "notifications.threshold.session_reset" = "Session Reset";
+"notifications.needs_session_window" = "Usage alerts follow the 5-hour session, which this provider doesn't have.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

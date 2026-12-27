@@ -140,6 +140,7 @@
 "notifications.threshold.high" = "مصرف بالا";
 "notifications.threshold.critical" = "بحرانی";
 "notifications.threshold.session_reset" = "بازنشانی نشست";
+"notifications.needs_session_window" = "هشدارهای مصرف بر اساس جلسهٔ ۵ ساعته است که این ارائه‌دهنده ندارد.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

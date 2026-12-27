@@ -715,6 +715,7 @@
 "notifications.threshold.high" = "높은 사용량";
 "notifications.threshold.critical" = "위험";
 "notifications.threshold.session_reset" = "세션 리셋";
+"notifications.needs_session_window" = "사용량 알림은 5시간 세션을 기준으로 하지만 이 제공업체에는 세션이 없습니다.";
 
 /* ==================== */
 /* MARK: - Updates Settings (Additional) */

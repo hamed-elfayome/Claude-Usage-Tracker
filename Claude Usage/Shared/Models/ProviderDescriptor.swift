@@ -110,6 +110,12 @@ struct ProviderCapabilities {
     /// `.cliAccount`/`.claudeCode` settings sections.
     let cliAccountSync: Bool
 
+    /// Provider has a 5-hour session window beside its long window. When
+    /// false, Settings hide the session-only options: the Session menu bar
+    /// metric, the usage alert settings (every alert follows the session)
+    /// and the session line in History.
+    let sessionWindow: Bool
+
     /// Provider supports auto-starting a usage window by sending a message.
     let autoStartSession: Bool
 

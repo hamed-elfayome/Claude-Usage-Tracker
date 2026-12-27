@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "Високе використання";
 "notifications.threshold.critical" = "Критичне";
 "notifications.threshold.session_reset" = "Скидання сесії";
+"notifications.needs_session_window" = "Сповіщення про використання прив’язані до 5-годинного сеансу, якого в цього провайдера немає.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

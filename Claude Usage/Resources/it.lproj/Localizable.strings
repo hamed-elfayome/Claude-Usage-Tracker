@@ -133,6 +133,7 @@
 "notifications.threshold.high" = "Utilizzo Elevato";
 "notifications.threshold.critical" = "Critico";
 "notifications.threshold.session_reset" = "Ripristino Sessione";
+"notifications.needs_session_window" = "Gli avvisi di utilizzo seguono la sessione di 5 ore, che questo provider non ha.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

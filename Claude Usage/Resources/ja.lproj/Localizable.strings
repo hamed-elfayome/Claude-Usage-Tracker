@@ -135,6 +135,7 @@
 "notifications.threshold.high" = "使用量が多い";
 "notifications.threshold.critical" = "クリティカル";
 "notifications.threshold.session_reset" = "セッションリセット";
+"notifications.needs_session_window" = "使用量アラートは5時間セッションに基づきますが、このプロバイダーにはセッションがありません。";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

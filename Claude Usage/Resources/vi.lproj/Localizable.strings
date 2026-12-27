@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "Mức dùng cao";
 "notifications.threshold.critical" = "Nghiêm trọng";
 "notifications.threshold.session_reset" = "Đặt lại phiên";
+"notifications.needs_session_window" = "Cảnh báo sử dụng dựa trên phiên 5 giờ, nhưng nhà cung cấp này không có phiên đó.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */

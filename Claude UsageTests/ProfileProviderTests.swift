@@ -69,6 +69,20 @@ final class ProfileProviderTests: XCTestCase {
 
     // MARK: - Provider tool pages
 
+    func testExistingProvidersKeepTheWeeklyLabel() {
+        for provider in [Provider.anthropic, .codex, .antigravity, .muse, .gemini] {
+            XCTAssertEqual(provider.descriptor.secondaryWindowLabelKey, "usage.window.weekly")
+            XCTAssertEqual(provider.descriptor.longWindow, .weekly)
+            XCTAssertTrue(provider.descriptor.capabilities.sessionWindow)
+        }
+    }
+
+    func testGrokHasOnlyAWeeklyWindow() {
+        let descriptor = Provider.grok.descriptor
+        XCTAssertEqual(descriptor.longWindow, .weekly)
+        XCTAssertFalse(descriptor.capabilities.sessionWindow, "SuperGrok has no short window")
+    }
+
     func testClaudeCodePagesBelongToAnthropic() {
         XCTAssertEqual(Provider.anthropic.descriptor.toolSections, [.claudeCode, .notchHUD])
         XCTAssertEqual(SettingsSection.claudeCode.toolOwners, [.anthropic])
