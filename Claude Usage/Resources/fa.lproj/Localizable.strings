@@ -1117,6 +1117,8 @@
 "setup.choose_provider.anthropic_hint" = "مصرف Claude.ai، ‏Claude Code و Console";
 "setup.choose_provider.codex_hint" = "سقف مصرف OpenAI Codex CLI";
 "setup.choose_provider.skip" = "فعلاً رد شدن";
+"setup.single_profile.title" = "از قبل تنظیم شده است";
+"setup.single_profile.message" = "%1$@ فقط یک نمایه را مجاز می‌داند و «%2$@» از قبل از آن استفاده می‌کند. برای تغییر ورود، به آن نمایه بروید.";
 "setup.codex_detected.title" = "ابزار Codex CLI شناسایی شد";
 "setup.codex_detected.description" = "اعتبارنامه‌های Codex CLI شما یافت شد. پیگیری سقف مصرف خود را بلافاصله آغاز کنید.";
 "setup.codex_not_detected.title" = "اتصال به Codex";

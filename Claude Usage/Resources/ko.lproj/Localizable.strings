@@ -1186,6 +1186,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai, Claude Code 및 Console 사용량";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLI 사용 한도";
 "setup.choose_provider.skip" = "지금은 건너뛰기";
+"setup.single_profile.title" = "이미 설정됨";
+"setup.single_profile.message" = "%1$@은(는) 프로필을 하나만 허용하며 “%2$@”이(가) 이미 사용 중입니다. 로그인을 변경하려면 해당 프로필로 전환하세요.";
 "setup.codex_detected.title" = "Codex CLI 감지됨";
 "setup.codex_detected.description" = "Codex CLI 자격 증명을 찾았습니다. 바로 사용 한도 추적을 시작하세요.";
 "setup.codex_not_detected.title" = "Codex 연결";

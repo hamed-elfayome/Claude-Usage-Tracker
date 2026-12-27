@@ -921,12 +921,28 @@ class ProfileManager: ObservableObject {
         syncDisplaySelection()
     }
 
+    /// The profile that already holds `provider` when the provider allows only one
+    /// profile (`profileSwitching == .none`), other than `profileId`. Moving
+    /// `profileId` to `provider` would make a second one, so callers refuse it.
+    func soleProfile(of provider: Provider, otherThan profileId: UUID?) -> Profile? {
+        guard !provider.descriptor.capabilities.profileSwitching.allowsMultipleProfiles else { return nil }
+        return profiles.first { $0.provider == provider && $0.id != profileId }
+    }
+
     /// Moves a profile to another provider (the setup wizard does this for the
     /// first profile) and carries the per-provider state with it.
-    func changeProvider(of profileId: UUID, to provider: Provider) {
-        guard let index = profiles.firstIndex(where: { $0.id == profileId }) else { return }
+    ///
+    /// Returns `false`, changing nothing, when the profile is missing or `provider`
+    /// allows one profile and another profile already has it (see `soleProfile`).
+    @discardableResult
+    func changeProvider(of profileId: UUID, to provider: Provider) -> Bool {
+        guard let index = profiles.firstIndex(where: { $0.id == profileId }) else { return false }
         let old = profiles[index].provider
-        guard old != provider else { return }
+        guard old != provider else { return true }
+        if let existing = soleProfile(of: provider, otherThan: profileId) {
+            LoggingService.shared.log("ProfileManager: \(provider.rawValue) allows one profile and '\(existing.name)' has it; not converting another")
+            return false
+        }
         // The profile the user is setting up (the wizard edits the active profile)
         // stays the one shown: active for its new provider, which becomes primary.
         let wasShownProfile = activeProfile?.id == profileId
@@ -979,6 +995,7 @@ class ProfileManager: ObservableObject {
         refreshActiveProfile()
         syncDisplaySelection()
         profileStore.saveProfiles(profiles)
+        return true
     }
 
     private func setActiveProfileId(_ id: UUID, for provider: Provider) {

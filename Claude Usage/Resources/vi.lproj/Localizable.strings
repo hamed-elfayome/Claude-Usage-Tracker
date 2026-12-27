@@ -1177,6 +1177,8 @@
 "setup.choose_provider.anthropic_hint" = "Mức sử dụng Claude.ai, Claude Code và Console";
 "setup.choose_provider.codex_hint" = "Giới hạn sử dụng OpenAI Codex CLI";
 "setup.choose_provider.skip" = "Bỏ qua";
+"setup.single_profile.title" = "Đã thiết lập";
+"setup.single_profile.message" = "%1$@ chỉ cho phép một hồ sơ và “%2$@” đang dùng nó. Hãy chuyển sang hồ sơ đó để thay đổi đăng nhập.";
 "setup.choose_provider.subtitle" = "Bạn muốn theo dõi dịch vụ nào?";
 "setup.codex_detected.description" = "Đã tìm thấy thông tin đăng nhập Codex CLI của bạn. Bắt đầu theo dõi giới hạn sử dụng ngay.";
 "setup.codex_detected.title" = "Đã phát hiện Codex CLI";

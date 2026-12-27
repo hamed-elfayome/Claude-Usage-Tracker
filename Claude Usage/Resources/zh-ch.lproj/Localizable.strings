@@ -1163,6 +1163,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai、Claude Code 和 Console 用量";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLI 使用限额";
 "setup.choose_provider.skip" = "暂时跳过";
+"setup.single_profile.title" = "已设置";
+"setup.single_profile.message" = "%1$@ 只允许一个配置文件，且“%2$@”已在使用。请切换到该配置文件以更改登录。";
 "setup.codex_detected.title" = "已检测到 Codex CLI";
 "setup.codex_detected.description" = "已找到你的 Codex CLI 凭证,立即开始追踪你的使用限额。";
 "setup.codex_not_detected.title" = "连接 Codex";

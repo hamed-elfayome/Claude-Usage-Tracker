@@ -1177,6 +1177,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai、Claude Code、Consoleの使用状況";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLIの使用制限";
 "setup.choose_provider.skip" = "今はスキップ";
+"setup.single_profile.title" = "設定済み";
+"setup.single_profile.message" = "%1$@ はプロファイルを1つしか使えず、「%2$@」がすでに使用しています。サインインを変更するには、そのプロファイルに切り替えてください。";
 "setup.codex_detected.title" = "Codex CLIを検出しました";
 "setup.codex_detected.description" = "Codex CLIの認証情報が見つかりました。すぐに使用制限の追跡を開始できます。";
 "setup.codex_not_detected.title" = "Codexを接続";

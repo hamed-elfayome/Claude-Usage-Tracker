@@ -1169,6 +1169,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai, Claude Code ve Console kullanımı";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLI kullanım limitleri";
 "setup.choose_provider.skip" = "Şimdilik atla";
+"setup.single_profile.title" = "Zaten kurulu";
+"setup.single_profile.message" = "%1$@ yalnızca bir profile izin verir ve “%2$@” bunu zaten kullanıyor. Oturum açmayı değiştirmek için o profile geçin.";
 "setup.codex_detected.title" = "Codex CLI Algılandı";
 "setup.codex_detected.description" = "Codex CLI kimlik bilgileriniz bulundu. Kullanım limitlerinizi hemen izlemeye başlayın.";
 "setup.codex_not_detected.title" = "Codex'i Bağla";

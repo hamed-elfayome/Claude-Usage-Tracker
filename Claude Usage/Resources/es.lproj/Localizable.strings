@@ -1158,6 +1158,8 @@
 "setup.choose_provider.anthropic_hint" = "Uso de Claude.ai, Claude Code y Console";
 "setup.choose_provider.codex_hint" = "Límites de uso de la CLI de OpenAI Codex";
 "setup.choose_provider.skip" = "Omitir por ahora";
+"setup.single_profile.title" = "Ya configurado";
+"setup.single_profile.message" = "%1$@ admite un solo perfil y «%2$@» ya lo usa. Cambia a ese perfil para modificar su inicio de sesión.";
 "setup.codex_detected.title" = "CLI de Codex detectada";
 "setup.codex_detected.description" = "Se encontraron tus credenciales de la CLI de Codex. Empieza a controlar tus límites de uso ahora mismo.";
 "setup.codex_not_detected.title" = "Conectar Codex";
