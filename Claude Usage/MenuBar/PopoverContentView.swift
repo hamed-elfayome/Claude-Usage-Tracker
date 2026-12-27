@@ -949,6 +949,21 @@ struct SmartUsageDashboard: View {
         return profileManager.activeProfile?.iconConfig.showPaceMarker ?? true
     }
 
+    /// "78,855 of 80,000 credits left" (or "used") under the long-window bar,
+    /// for providers that report a credit allowance (QwenCloud).
+    private var creditsSubtitle: String? {
+        guard let used = usage.weeklyCreditsUsed, let limit = usage.weeklyCreditsLimit, limit > 0 else { return nil }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        formatter.maximumFractionDigits = 0
+        func format(_ value: Double) -> String {
+            formatter.string(from: NSNumber(value: value)) ?? String(Int(value))
+        }
+        return showRemainingPercentage
+            ? "popover.credits_left_of".localized(with: format(max(limit - used, 0)), format(limit))
+            : "popover.credits_used_of".localized(with: format(min(used, limit)), format(limit))
+    }
+
     private var excludeWeekendsFromWeeklyPace: Bool {
         if profileManager.displayMode == .multi {
             return profileManager.multiProfileConfig.excludeWeekendsFromWeeklyPace
@@ -1034,12 +1049,13 @@ struct SmartUsageDashboard: View {
             if usage.quotas.isEmpty && usage.hasWeeklyLimit {
                 UsageRow(
                     title: "menubar.all_models".localized,
-                    tag: "menubar.weekly".localized,
-                    subtitle: nil,
+                    // "Weekly", or the provider's own long window ("Monthly")
+                    tag: provider.descriptor.secondaryWindowLabelKey.localized,
+                    subtitle: creditsSubtitle,
                     usedPercentage: usage.weeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.knownWeeklyResetTime,
-                    periodDuration: Constants.weeklyWindow,
+                    periodDuration: usage.weeklyPeriodDuration,
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,

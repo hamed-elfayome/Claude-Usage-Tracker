@@ -26,6 +26,11 @@ struct AppearanceSettingsView: View {
         profileManager.settingsProfile?.claudeUsage?.hasSessionLimit == false
     }
 
+    /// The edited profile's provider, Claude when none is picked yet.
+    private var providerDescriptor: ProviderDescriptor {
+        (profileManager.settingsProfile?.provider ?? .anthropic).descriptor
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.section) {
@@ -185,8 +190,9 @@ struct AppearanceSettingsView: View {
                             )
                         }
 
-                        // Session Usage
-                        if let sessionIndex = configuration.metrics.firstIndex(where: { $0.metricType == .session }) {
+                        // Session Usage (providers without a 5-hour window have no card)
+                        if providerDescriptor.capabilities.sessionWindow,
+                           let sessionIndex = configuration.metrics.firstIndex(where: { $0.metricType == .session }) {
                             // Without a session limit the card reads as off and collapses,
                             // but the saved isEnabled is kept for when a session limit returns
                             MetricIconCard(
@@ -209,10 +215,12 @@ struct AppearanceSettingsView: View {
                             .opacity(isSessionLimitAbsent ? 0.5 : 1.0)
                         }
 
-                        // Week Usage
+                        // Week Usage, or the provider's own long window ("Monthly Usage")
                         if let weekIndex = configuration.metrics.firstIndex(where: { $0.metricType == .week }) {
                             MetricIconCard(
                                 metricType: .week,
+                                title: providerDescriptor.longWindow.metricTitle,
+                                subtitle: providerDescriptor.longWindow.metricDescription,
                                 config: Binding(
                                     get: { configuration.metrics[weekIndex] },
                                     set: { newValue in

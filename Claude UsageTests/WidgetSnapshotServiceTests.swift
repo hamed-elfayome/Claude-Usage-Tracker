@@ -196,6 +196,23 @@ final class WidgetSnapshotServiceTests: XCTestCase {
         XCTAssertEqual(entry?.isActive, true)
     }
 
+    func testLongWindowLengthKindAndUnknownResetArePublished() {
+        let service = makeService()
+        var weekly = makeProfile(hasSessionLimit: true, sessionReset: currentDate.addingTimeInterval(3600))
+        weekly.provider = .anthropic
+        var monthly = makeProfile(hasSessionLimit: false, sessionReset: currentDate.addingTimeInterval(5 * 3600))
+        monthly.provider = .qwencloud
+        monthly.claudeUsage?.weeklyWindowLength = 31 * 86400
+        monthly.claudeUsage?.weeklyResetKnown = false
+        service.publish(profiles: [weekly, monthly], activeProfileId: weekly.id)
+
+        let entries = writtenSnapshots.last?.profiles ?? []
+        XCTAssertEqual(entries.map(\.longWindow), ["weekly", "monthly"])
+        XCTAssertEqual(entries.map(\.weeklyWindowDuration), [TimeInterval(7 * 86400), TimeInterval(31 * 86400)])
+        XCTAssertEqual(entries.map(\.weeklyResetKnown), [true, false])
+        XCTAssertNil(entries.last?.knownWeeklyResetTime)
+    }
+
     func testPlaceholderSessionResetTimeDoesNotRewriteEveryRefresh() {
         let service = makeService()
         let id = UUID()

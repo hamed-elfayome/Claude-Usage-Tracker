@@ -33,6 +33,12 @@ struct Profile: Codable, Identifiable, Equatable {
     /// Grok CLI data directory. Profiles saved before multi-account support use the CLI default.
     var grokHomePath: String?
 
+    /// QwenCloud sign-in (`QwenCloudStoredCredentials` as JSON: the OAuth
+    /// refresh token plus non-secret metadata). Written by the in-app browser
+    /// sign-in and rewritten on every token refresh (the refresh token
+    /// rotates). Secret: stored in the Keychain, excluded from the plist.
+    var qwencloudCredentialsJSON: String?
+
     // MARK: - CLI Account Sync Metadata
     var hasCliAccount: Bool
     var cliAccountSyncedAt: Date?
@@ -113,6 +119,7 @@ struct Profile: Codable, Identifiable, Equatable {
         cliCredentialsJSON: String? = nil,
         codexCredentialsJSON: String? = nil,
         grokHomePath: String? = nil,
+        qwencloudCredentialsJSON: String? = nil,
         hasCliAccount: Bool = false,
         cliAccountSyncedAt: Date? = nil,
         customKeychainServiceName: String? = nil,
@@ -142,6 +149,7 @@ struct Profile: Codable, Identifiable, Equatable {
         self.cliCredentialsJSON = cliCredentialsJSON
         self.codexCredentialsJSON = codexCredentialsJSON
         self.grokHomePath = grokHomePath
+        self.qwencloudCredentialsJSON = qwencloudCredentialsJSON
         self.hasCliAccount = hasCliAccount
         self.cliAccountSyncedAt = cliAccountSyncedAt
         self.customKeychainServiceName = customKeychainServiceName
@@ -176,6 +184,7 @@ struct Profile: Codable, Identifiable, Equatable {
         case cliCredentialsJSON
         case codexCredentialsJSON
         case grokHomePath
+        case qwencloudCredentialsJSON
         case hasCliAccount, cliAccountSyncedAt
         case customKeychainServiceName
         case terminalLauncherSlug
@@ -209,6 +218,8 @@ struct Profile: Codable, Identifiable, Equatable {
         apiSessionKeyExpiry = try c.decodeIfPresent(Date.self, forKey: .apiSessionKeyExpiry)
         cliCredentialsJSON = try c.decodeIfPresent(String.self, forKey: .cliCredentialsJSON)
         codexCredentialsJSON = try c.decodeIfPresent(String.self, forKey: .codexCredentialsJSON)
+        // Malformed → nil (the user signs in again); never fail the profile list.
+        qwencloudCredentialsJSON = (try? c.decodeIfPresent(String.self, forKey: .qwencloudCredentialsJSON)) ?? nil
         hasCliAccount = try c.decodeIfPresent(Bool.self, forKey: .hasCliAccount) ?? false
         cliAccountSyncedAt = try c.decodeIfPresent(Date.self, forKey: .cliAccountSyncedAt)
         customKeychainServiceName = try c.decodeIfPresent(String.self, forKey: .customKeychainServiceName)
@@ -246,6 +257,7 @@ struct Profile: Codable, Identifiable, Equatable {
             try c.encodeIfPresent(apiSessionKey, forKey: .apiSessionKey)
             try c.encodeIfPresent(cliCredentialsJSON, forKey: .cliCredentialsJSON)
             try c.encodeIfPresent(codexCredentialsJSON, forKey: .codexCredentialsJSON)
+            try c.encodeIfPresent(qwencloudCredentialsJSON, forKey: .qwencloudCredentialsJSON)
         }
         try c.encodeIfPresent(organizationId, forKey: .organizationId)
         try c.encodeIfPresent(apiOrganizationId, forKey: .apiOrganizationId)
@@ -284,6 +296,7 @@ struct Profile: Codable, Identifiable, Equatable {
     /// handled in ClaudeAPIService.getAuthentication() during actual API calls).
     /// Codex: manually pasted credentials or a readable `~/.codex/auth.json`.
     /// Antigravity: the `agy` CLI is installed (it owns its own Google login).
+    /// QwenCloud: the user signed in through the app (a stored refresh token).
     var hasUsageCredentials: Bool {
         switch provider {
         case .anthropic:
@@ -299,6 +312,8 @@ struct Profile: Codable, Identifiable, Equatable {
             return GrokCLIClient.locateExecutable() != nil && GrokCLIClient.authFileExists(in: home)
         case .gemini:
             return GeminiOAuthCredentials.fileExists()
+        case .qwencloud:
+            return hasQwenCloudSignIn
         }
     }
 
@@ -320,6 +335,8 @@ struct Profile: Codable, Identifiable, Equatable {
             return MuseCLIService.shared.isInstalled()
         case .grok, .gemini:
             return hasUsageCredentials
+        case .qwencloud:
+            return hasQwenCloudSignIn
         }
     }
 }

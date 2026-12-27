@@ -81,7 +81,7 @@ enum LimitingQuotaEvaluator {
                 kind: .allModels,
                 usedPercentage: usage.weeklyPercentage,
                 resetTime: usage.knownWeeklyResetTime,
-                duration: Constants.weeklyWindow,
+                duration: usage.weeklyPeriodDuration,
                 isWeekly: true
             ))
         }

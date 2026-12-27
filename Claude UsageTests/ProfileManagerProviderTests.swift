@@ -413,6 +413,32 @@ final class ProfileManagerProviderTests: XCTestCase {
         XCTAssertEqual(manager.activeProfile(for: .anthropic)?.id, c1.id)
     }
 
+    /// A provider with `profileSwitching == .none` keeps one profile: changeProvider
+    /// (the setup wizard's path) refuses to convert a second profile into it.
+    func testChangeProviderNeverMakesASecondProfileOfAOneProfileProvider() throws {
+        XCTAssertFalse(Provider.qwencloud.descriptor.capabilities.profileSwitching.allowsMultipleProfiles)
+        let qwen = profile("Qwen", .qwencloud, lastUsed: 1)
+        let claude = profile("Claude", .anthropic, lastUsed: 9)
+        try seed([qwen, claude], active: claude.id)
+        let (manager, store, _) = makeManager()
+        manager.loadProfiles()
+
+        XCTAssertEqual(manager.soleProfile(of: .qwencloud, otherThan: claude.id)?.id, qwen.id)
+        XCTAssertNil(manager.soleProfile(of: .qwencloud, otherThan: qwen.id), "the profile itself is no conflict")
+        XCTAssertNil(manager.soleProfile(of: .codex, otherThan: claude.id), "multi-profile providers never conflict")
+
+        XCTAssertFalse(manager.changeProvider(of: claude.id, to: .qwencloud))
+        XCTAssertEqual(manager.profiles(for: .qwencloud).map(\.id), [qwen.id])
+        XCTAssertEqual(manager.profiles.first { $0.id == claude.id }?.provider, .anthropic)
+        XCTAssertEqual(manager.activeProfileIds[.qwencloud], qwen.id)
+        XCTAssertEqual(store.loadProfiles().filter { $0.provider == .qwencloud }.count, 1)
+
+        // Once the only one is gone, the conversion goes through.
+        XCTAssertTrue(manager.changeProvider(of: qwen.id, to: .codex))
+        XCTAssertTrue(manager.changeProvider(of: claude.id, to: .qwencloud))
+        XCTAssertEqual(manager.profiles(for: .qwencloud).map(\.id), [claude.id])
+    }
+
     func testDeletingASelectedProfileInEveryProfileModeKeepsOneSelected() throws {
         let claudeA = profile("Claude A", .anthropic, lastUsed: 1)
         let claudeB = profile("Claude B", .anthropic, lastUsed: 9)

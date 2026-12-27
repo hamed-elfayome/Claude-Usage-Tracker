@@ -271,7 +271,7 @@ final class MenuBarIconRenderer {
             let weekElapsed: Double? = usePaceColoring
                 ? UsageStatusCalculator.elapsedFraction(
                     resetTime: usage.knownWeeklyResetTime,
-                    duration: Constants.weeklyWindow,
+                    duration: usage.weeklyPeriodDuration,
                     showRemaining: false,
                     excludingWeekends: excludeWeekends,
                     workingTimeSchedule: workingTimeSchedule
@@ -1632,7 +1632,7 @@ final class MenuBarIconRenderer {
             duration = Constants.sessionWindow
         case .week:
             resetTime = usage.knownWeeklyResetTime
-            duration = Constants.weeklyWindow
+            duration = usage.weeklyPeriodDuration
         case .fable:
             resetTime = usage.fableWeeklyResetTime ?? usage.knownWeeklyResetTime
             duration = Constants.weeklyWindow

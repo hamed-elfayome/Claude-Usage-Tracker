@@ -142,6 +142,7 @@
 "notifications.threshold.high" = "使用量過高";
 "notifications.threshold.critical" = "嚴重";
 "notifications.threshold.session_reset" = "Session 重置";
+"notifications.needs_session_window" = "用量提醒依據 5 小時工作階段，而此服務沒有工作階段。";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -859,6 +860,9 @@
 "history.time_scale.30_days" = "30 天";
 "history.chart.session_usage" = "Session 使用";
 "history.chart.weekly_usage" = "每週使用";
+"history.chart.monthly_usage" = "每月用量";
+"metric.monthly_title" = "每月用量";
+"metric.monthly_description" = "方案的每月配額";
 "history.chart.api_billing" = "API 帳單";
 "history.chart.no_data" = "所選範圍內無資料";
 "history.export.title" = "匯出資料";
@@ -1159,6 +1163,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai、Claude Code 與 Console 用量";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLI 使用限額";
 "setup.choose_provider.skip" = "暫時略過";
+"setup.single_profile.title" = "已設定";
+"setup.single_profile.message" = "%1$@ 只允許一個設定檔，且「%2$@」已在使用。請切換到該設定檔以變更登入。";
 "setup.codex_detected.title" = "已偵測到 Codex CLI";
 "setup.codex_detected.description" = "已找到你的 Codex CLI 憑證,立即開始追蹤你的使用限額。";
 "setup.codex_not_detected.title" = "連接 Codex";
@@ -1281,6 +1287,53 @@
 "settings.tree.active" = "此供應商的使用中設定檔";
 "settings.tree.set_active" = "設為使用中";
 "profiles.single_profile_provider" = "僅限一個設定檔";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "QwenCloud 帳戶";
+"section.qwencloud_account_desc" = "追蹤你的 QwenCloud Token Plan 配額";
+"setup.choose_provider.qwencloud_hint" = "QwenCloud Token Plan 配額";
+"usage.window.monthly" = "每月";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "追蹤你的 Token Plan 配額（個人版，國際站）";
+"qwencloud.account_title" = "Alibaba Cloud 帳戶";
+"qwencloud.account_subtitle" = "只需在瀏覽器中登入一次。App 會保持登入狀態，且只讀取你的配額。";
+"qwencloud.signed_in" = "已登入";
+"qwencloud.not_signed_in" = "未登入";
+"qwencloud.signed_in_at" = "%@ 登入";
+"qwencloud.sign_in_hint" = "請使用持有 Token Plan 的 Alibaba Cloud 帳戶登入。";
+"qwencloud.sign_in" = "使用 Alibaba Cloud 登入";
+"qwencloud.sign_in_again" = "重新登入";
+"qwencloud.sign_out" = "登出";
+"qwencloud.waiting_for_browser" = "請在瀏覽器中完成登入…";
+"qwencloud.connection_title" = "連線";
+"qwencloud.connection_subtitle" = "立即讀取配額，檢查登入是否正常。";
+"qwencloud.test_connection" = "測試連線";
+"qwencloud.test_success" = "已連線";
+"qwencloud.test_plan" = "方案：%@";
+"qwencloud.test_remaining_days" = "剩餘 %d 天";
+"qwencloud.test_monthly_credits" = "本月：已使用 %@%%（%@ / %@ 額度）";
+"qwencloud.test_monthly" = "本月：已使用 %@%%";
+"qwencloud.test_reset" = "重置時間 %@";
+"qwencloud.test_legacy" = "5 小時視窗：已使用 %@%% · 每週：已使用 %@%%";
+"qwencloud.test_no_windows" = "未回報任何配額視窗";
+"qwencloud.test_credit_packs" = "額度包：剩餘 %@ 額度";
+"qwencloud.signin_page.title" = "已登入 QwenCloud";
+"qwencloud.signin_page.body" = "你可以關閉此視窗並返回 Claude Usage Tracker。";
+"setup.qwencloud.title" = "連接 QwenCloud";
+"setup.qwencloud.description" = "在瀏覽器中使用你的 Alibaba Cloud 帳戶登入。僅支援國際站的 Token Plan 個人版。";
+"error.qwencloud_signin_failed" = "QwenCloud 登入失敗";
+"error.qwencloud_signin_failed.suggestion" = "請嘗試重新登入";
+"error.qwencloud_state_mismatch" = "登入回應與此請求不符";
+"error.qwencloud_signin_timeout" = "登入逾時";
+"error.qwencloud_signin_cancelled" = "已取消登入";
+"error.qwencloud_not_signed_in" = "未登入 QwenCloud";
+"error.qwencloud_auth_expired" = "QwenCloud 登入已過期";
+"error.qwencloud_auth_expired.suggestion" = "請在 設定 → QwenCloud 帳戶 中重新登入";
+"error.qwencloud_auth_refresh_failed" = "無法重新整理 QwenCloud 登入";
+"error.qwencloud_auth_refresh_failed.suggestion" = "請檢查網路連線；App 會在下次重新整理時重試";
+"error.qwencloud_server_error" = "QwenCloud 使用量 API 傳回錯誤";
+"error.qwencloud_invalid_response" = "QwenCloud 使用量 API 傳回非預期的回應";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "App · 所有設定檔";
 "section.provider_all_profiles" = "%@ · 所有設定檔";
 "settings.scope.active" = "使用中";
@@ -1331,3 +1384,5 @@
 "error.gemini_unsupported_account" = "Google 已不再透過 Gemini CLI 為此帳戶提供服務";
 "error.gemini_unsupported_account.suggestion" = "個人、AI Pro 和 Ultra 帳戶可以使用 Google Antigravity 設定檔追蹤 Gemini 配額。";
 "error.gemini_unexpected_response" = "Gemini 配額服務傳回非預期的回應";
+"popover.credits_left_of" = "剩餘 %@ / %@ 點數";
+"popover.credits_used_of" = "已用 %@ / %@ 點數";

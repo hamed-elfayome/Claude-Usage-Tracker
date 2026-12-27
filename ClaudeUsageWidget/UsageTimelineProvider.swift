@@ -96,7 +96,7 @@ struct UsageTimelineProvider: TimelineProvider {
             for profile in snapshot.profiles {
                 boundaries.append(profile.lastUpdated.addingTimeInterval(UsageEntry.staleInterval))
                 boundaries.append(profile.sessionResetTime)
-                boundaries.append(profile.weeklyResetTime)
+                if let weeklyReset = profile.knownWeeklyResetTime { boundaries.append(weeklyReset) }
             }
             for boundary in boundaries where boundary > now && boundary < refresh {
                 dates.insert(boundary)

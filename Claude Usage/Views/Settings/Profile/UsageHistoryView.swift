@@ -59,9 +59,13 @@ struct UsageHistoryView: View {
 
                 if let profile = profileManager.settingsProfile {
                     // Combined Usage Chart (session + weekly)
+                    // A provider without a 5-hour window (QwenCloud) has no session line
                     CombinedUsageChart(
-                        sessionSnapshots: historyData.sessionSnapshots,
+                        sessionSnapshots: profile.provider.descriptor.capabilities.sessionWindow
+                            ? historyData.sessionSnapshots : [],
                         weeklySnapshots: historyData.weeklySnapshots,
+                        showsSession: profile.provider.descriptor.capabilities.sessionWindow,
+                        longWindow: profile.provider.descriptor.longWindow,
                         timeScale: $selectedTimeScale
                     )
 
@@ -411,6 +415,9 @@ struct ChartDataPoint: Identifiable {
 struct CombinedUsageChart: View {
     let sessionSnapshots: [UsageSnapshot]
     let weeklySnapshots: [UsageSnapshot]
+    var showsSession: Bool = true
+    /// Names the long-window line ("Weekly Usage", "Monthly Usage").
+    var longWindow: LongWindow = .weekly
     @Binding var timeScale: ChartTimeScale
 
     @State private var timeOffset: Double = 0
@@ -478,7 +485,9 @@ struct CombinedUsageChart: View {
 
                 // Inline legend
                 HStack(spacing: 12) {
-                    legendItem(series: .session)
+                    if showsSession {
+                        legendItem(series: .session)
+                    }
                     legendItem(series: .weekly)
                 }
             }
@@ -622,7 +631,7 @@ struct CombinedUsageChart: View {
                     }
             }
 
-            Text(series.label)
+            Text(series == .weekly ? longWindow.historySeriesLabel : series.label)
                 .font(.system(size: 9))
                 .foregroundColor(.secondary)
         }

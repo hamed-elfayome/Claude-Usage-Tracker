@@ -4,7 +4,7 @@ import WidgetKit
 
 // The widgets are built around one idea from the app itself: usage is only
 // meaningful next to the clock. Every meter is a track cut into the window's
-// own units (5 hours for a session, 7 days for a week), filled by usage, with
+// own units (5 hours for a session, 7 days for a week, weeks for a month), filled by usage, with
 // a needle marking how far through the window "now" is. Fill behind the
 // needle means there is room; fill past it means the limit will arrive before
 // the reset does.
@@ -14,20 +14,26 @@ import WidgetKit
 /// One usage window of a profile, as the widget draws it.
 struct WidgetMeter: Identifiable {
     enum Kind {
-        case session, week
+        /// `month` is the long window of providers billed by subscription month
+        /// (QwenCloud); it takes the week's place.
+        case session, week, month
 
+        /// Default window length; a month's real length comes with the snapshot.
         var window: TimeInterval {
             switch self {
             case .session: return 5 * 3600
             case .week: return 7 * 86400
+            case .month: return 30 * 86400
             }
         }
 
-        /// The track is cut into the window's natural units: hours, or days.
+        /// The track is cut into the window's natural units: hours, days, or
+        /// (for a month, where days would be too thin) weeks.
         var segments: Int {
             switch self {
             case .session: return 5
             case .week: return 7
+            case .month: return 4
             }
         }
 
@@ -35,13 +41,24 @@ struct WidgetMeter: Identifiable {
             switch self {
             case .session: return "widget.session"
             case .week: return "widget.weekly"
+            case .month: return "widget.monthly"
             }
         }
     }
 
     let kind: Kind
     let percentage: Double
-    let resetTime: Date
+    /// nil when the provider didn't report the reset: no countdown, no needle.
+    let resetTime: Date?
+    /// The window's length; `kind.window` unless the snapshot reports one.
+    var window: TimeInterval
+
+    init(kind: Kind, percentage: Double, resetTime: Date?, window: TimeInterval? = nil) {
+        self.kind = kind
+        self.percentage = percentage
+        self.resetTime = resetTime
+        self.window = window ?? kind.window
+    }
 
     var id: Int { kind == .session ? 0 : 1 }
 
@@ -50,16 +67,23 @@ struct WidgetMeter: Identifiable {
     /// How far through the window `now` is, or nil when the reset time is
     /// past or further away than the window is long (not a running window).
     func elapsedFraction(at now: Date) -> Double? {
+        guard let resetTime else { return nil }
         let remaining = resetTime.timeIntervalSince(now)
-        guard remaining > 0, remaining <= kind.window else { return nil }
-        return 1 - remaining / kind.window
+        guard remaining > 0, remaining <= window else { return nil }
+        return 1 - remaining / window
     }
 }
 
 extension WidgetSnapshot.ProfileEntry {
-    /// Session first, then week. Plans without a 5-hour window have the week only.
+    /// Session first, then the long window (a week, or a month). Plans without
+    /// a 5-hour window have the long window only.
     var meters: [WidgetMeter] {
-        let week = WidgetMeter(kind: .week, percentage: weeklyPercentage, resetTime: weeklyResetTime)
+        let week = WidgetMeter(
+            kind: hasMonthlyWindow ? .month : .week,
+            percentage: weeklyPercentage,
+            resetTime: knownWeeklyResetTime,
+            window: weeklyWindowDuration
+        )
         guard hasSessionLimit else { return [week] }
         return [WidgetMeter(kind: .session, percentage: sessionPercentage, resetTime: sessionResetTime), week]
     }
@@ -195,7 +219,9 @@ private func levelColor(_ percentage: Double) -> Color {
 enum WidgetTimeText {
     /// "2d 7h", "2h 10m", "25m": short, localized by the system, and coarse
     /// enough to stay true between timeline entries.
-    static func countdown(to date: Date, from now: Date) -> String? {
+    /// nil when there is no (known) date or it has passed.
+    static func countdown(to date: Date?, from now: Date) -> String? {
+        guard let date else { return nil }
         let seconds = date.timeIntervalSince(now)
         guard seconds > 0 else { return nil }
         let formatter = DateComponentsFormatter()

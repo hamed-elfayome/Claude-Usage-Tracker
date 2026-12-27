@@ -140,6 +140,7 @@
 "notifications.threshold.high" = "مصرف بالا";
 "notifications.threshold.critical" = "بحرانی";
 "notifications.threshold.session_reset" = "بازنشانی نشست";
+"notifications.needs_session_window" = "هشدارهای مصرف بر اساس جلسهٔ ۵ ساعته است که این ارائه‌دهنده ندارد.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -847,6 +848,9 @@
 "history.time_scale.30_days" = "۳۰ روز";
 "history.chart.session_usage" = "مصرف نشست";
 "history.chart.weekly_usage" = "مصرف هفتگی";
+"history.chart.monthly_usage" = "مصرف ماهانه";
+"metric.monthly_title" = "مصرف ماهانه";
+"metric.monthly_description" = "سهمیه ماهانه طرح شما";
 "history.chart.api_billing" = "صورت‌حساب API";
 "history.chart.no_data" = "داده‌ای در محدودهٔ انتخابی وجود ندارد";
 "history.export.title" = "برون‌بری داده‌ها";
@@ -1113,6 +1117,8 @@
 "setup.choose_provider.anthropic_hint" = "مصرف Claude.ai، ‏Claude Code و Console";
 "setup.choose_provider.codex_hint" = "سقف مصرف OpenAI Codex CLI";
 "setup.choose_provider.skip" = "فعلاً رد شدن";
+"setup.single_profile.title" = "از قبل تنظیم شده است";
+"setup.single_profile.message" = "%1$@ فقط یک نمایه را مجاز می‌داند و «%2$@» از قبل از آن استفاده می‌کند. برای تغییر ورود، به آن نمایه بروید.";
 "setup.codex_detected.title" = "ابزار Codex CLI شناسایی شد";
 "setup.codex_detected.description" = "اعتبارنامه‌های Codex CLI شما یافت شد. پیگیری سقف مصرف خود را بلافاصله آغاز کنید.";
 "setup.codex_not_detected.title" = "اتصال به Codex";
@@ -1293,6 +1299,53 @@
 "settings.tree.active" = "نمایه فعال این ارائه‌دهنده";
 "settings.tree.set_active" = "فعال کردن";
 "profiles.single_profile_provider" = "فقط یک نمایه";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "حساب QwenCloud";
+"section.qwencloud_account_desc" = "پیگیری سهمیهٔ Token Plan در QwenCloud";
+"setup.choose_provider.qwencloud_hint" = "سهمیهٔ Token Plan در QwenCloud";
+"usage.window.monthly" = "ماهانه";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "پیگیری سهمیهٔ Token Plan شما (نسخهٔ Individual، سایت بین‌المللی)";
+"qwencloud.account_title" = "حساب Alibaba Cloud";
+"qwencloud.account_subtitle" = "یک بار در مرورگر وارد شوید. برنامه شما را وارد نگه می‌دارد و فقط سهمیه‌تان را می‌خواند.";
+"qwencloud.signed_in" = "وارد شده‌اید";
+"qwencloud.not_signed_in" = "وارد نشده‌اید";
+"qwencloud.signed_in_at" = "ورود: %@";
+"qwencloud.sign_in_hint" = "با حساب Alibaba Cloud که Token Plan شما در آن است وارد شوید.";
+"qwencloud.sign_in" = "ورود با Alibaba Cloud";
+"qwencloud.sign_in_again" = "ورود دوباره";
+"qwencloud.sign_out" = "خروج";
+"qwencloud.waiting_for_browser" = "ورود را در مرورگر کامل کنید…";
+"qwencloud.connection_title" = "اتصال";
+"qwencloud.connection_subtitle" = "اکنون سهمیه را بخوانید تا مطمئن شوید ورود کار می‌کند.";
+"qwencloud.test_connection" = "آزمایش اتصال";
+"qwencloud.test_success" = "متصل";
+"qwencloud.test_plan" = "طرح: %@";
+"qwencloud.test_remaining_days" = "%d روز باقی‌مانده";
+"qwencloud.test_monthly_credits" = "این ماه: %@%% مصرف شده (%@ از %@ اعتبار)";
+"qwencloud.test_monthly" = "این ماه: %@%% مصرف شده";
+"qwencloud.test_reset" = "بازنشانی در %@";
+"qwencloud.test_legacy" = "پنجرهٔ ۵ ساعته: %@%% مصرف شده · هفتگی: %@%% مصرف شده";
+"qwencloud.test_no_windows" = "هیچ پنجرهٔ سهمیه‌ای گزارش نشد";
+"qwencloud.test_credit_packs" = "بسته‌های اعتبار: %@ اعتبار باقی‌مانده";
+"qwencloud.signin_page.title" = "به QwenCloud وارد شدید";
+"qwencloud.signin_page.body" = "می‌توانید این پنجره را ببندید و به Claude Usage Tracker برگردید.";
+"setup.qwencloud.title" = "اتصال به QwenCloud";
+"setup.qwencloud.description" = "در مرورگر با حساب Alibaba Cloud خود وارد شوید. فقط نسخهٔ Individual از Token Plan در سایت بین‌المللی پشتیبانی می‌شود.";
+"error.qwencloud_signin_failed" = "ورود به QwenCloud ناموفق بود";
+"error.qwencloud_signin_failed.suggestion" = "دوباره وارد شوید";
+"error.qwencloud_state_mismatch" = "پاسخ ورود با این درخواست مطابقت نداشت";
+"error.qwencloud_signin_timeout" = "مهلت ورود به پایان رسید";
+"error.qwencloud_signin_cancelled" = "ورود لغو شد";
+"error.qwencloud_not_signed_in" = "به QwenCloud وارد نشده‌اید";
+"error.qwencloud_auth_expired" = "ورود به QwenCloud منقضی شده است";
+"error.qwencloud_auth_expired.suggestion" = "در تنظیمات → حساب QwenCloud دوباره وارد شوید";
+"error.qwencloud_auth_refresh_failed" = "تمدید ورود به QwenCloud ممکن نشد";
+"error.qwencloud_auth_refresh_failed.suggestion" = "اتصال خود را بررسی کنید؛ برنامه در بازخوانی بعدی دوباره تلاش می‌کند";
+"error.qwencloud_server_error" = "API مصرف QwenCloud خطا برگرداند";
+"error.qwencloud_invalid_response" = "پاسخ غیرمنتظره از API مصرف QwenCloud";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "برنامه · همه نمایه‌ها";
 "section.provider_all_profiles" = "%@ · همه نمایه‌ها";
 "settings.scope.active" = "فعال";
@@ -1343,3 +1396,5 @@
 "error.gemini_unsupported_account" = "Google دیگر این حساب را از طریق Gemini CLI پشتیبانی نمی‌کند";
 "error.gemini_unsupported_account.suggestion" = "حساب‌های شخصی، AI Pro و Ultra می‌توانند سهمیهٔ Gemini را با یک نمایهٔ Google Antigravity پیگیری کنند.";
 "error.gemini_unexpected_response" = "پاسخ غیرمنتظره از سرویس سهمیهٔ Gemini";
+"popover.credits_left_of" = "%@ از %@ اعتبار باقی مانده";
+"popover.credits_used_of" = "%@ از %@ اعتبار مصرف شده";

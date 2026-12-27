@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "Высокое использование";
 "notifications.threshold.critical" = "Критический уровень";
 "notifications.threshold.session_reset" = "Сброс сеанса";
+"notifications.needs_session_window" = "Уведомления об использовании привязаны к 5-часовому сеансу, которого у этого провайдера нет.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -1132,6 +1133,8 @@
 "setup.choose_provider.anthropic_hint" = "Использование Claude.ai, Claude Code и Console";
 "setup.choose_provider.codex_hint" = "Лимиты использования OpenAI Codex CLI";
 "setup.choose_provider.skip" = "Пропустить";
+"setup.single_profile.title" = "Уже настроено";
+"setup.single_profile.message" = "%1$@ допускает только один профиль, и «%2$@» уже его использует. Переключитесь на этот профиль, чтобы изменить вход.";
 "setup.codex_detected.title" = "Codex CLI найден";
 "setup.codex_detected.description" = "Найдены учётные данные Codex CLI. Можно сразу отслеживать лимиты.";
 "setup.codex_not_detected.title" = "Подключить Codex";
@@ -1343,3 +1346,54 @@
 "error.gemini_unsupported_account" = "Google больше не обслуживает эту учётную запись через Gemini CLI";
 "error.gemini_unsupported_account.suggestion" = "Личные учётные записи, AI Pro и Ultra могут отслеживать квоту Gemini с помощью профиля Google Antigravity.";
 "error.gemini_unexpected_response" = "Неожиданный ответ от службы квот Gemini";
+
+// MARK: - QwenCloud
+"history.chart.monthly_usage" = "Использование за месяц";
+"metric.monthly_title" = "Использование за месяц";
+"metric.monthly_description" = "Месячная квота вашего тарифа";
+"section.qwencloud_account_title" = "Аккаунт QwenCloud";
+"section.qwencloud_account_desc" = "Отслеживайте квоту QwenCloud Token Plan";
+"setup.choose_provider.qwencloud_hint" = "Квота QwenCloud Token Plan";
+"usage.window.monthly" = "Месяц";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "Отслеживайте квоту Token Plan (редакция Individual, международный сайт)";
+"qwencloud.account_title" = "Аккаунт Alibaba Cloud";
+"qwencloud.account_subtitle" = "Войдите один раз в браузере. Приложение сохраняет вход и только читает вашу квоту.";
+"qwencloud.signed_in" = "Вход выполнен";
+"qwencloud.not_signed_in" = "Вход не выполнен";
+"qwencloud.signed_in_at" = "Вход выполнен %@";
+"qwencloud.sign_in_hint" = "Войдите с аккаунтом Alibaba Cloud, на котором оформлен Token Plan.";
+"qwencloud.sign_in" = "Войти через Alibaba Cloud";
+"qwencloud.sign_in_again" = "Войти снова";
+"qwencloud.sign_out" = "Выйти";
+"qwencloud.waiting_for_browser" = "Завершите вход в браузере…";
+"qwencloud.connection_title" = "Подключение";
+"qwencloud.connection_subtitle" = "Прочитайте квоту сейчас, чтобы проверить, что вход работает.";
+"qwencloud.test_connection" = "Проверить подключение";
+"qwencloud.test_success" = "Подключено";
+"qwencloud.test_plan" = "Тариф: %@";
+"qwencloud.test_remaining_days" = "Осталось дней: %d";
+"qwencloud.test_monthly_credits" = "В этом месяце: использовано %@%% (%@ из %@ кредитов)";
+"qwencloud.test_monthly" = "В этом месяце: использовано %@%%";
+"qwencloud.test_reset" = "Сброс %@";
+"qwencloud.test_legacy" = "5-часовое окно: использовано %@%% · Неделя: использовано %@%%";
+"qwencloud.test_no_windows" = "Окна квоты не получены";
+"qwencloud.test_credit_packs" = "Пакеты кредитов: осталось %@";
+"qwencloud.signin_page.title" = "Вход в QwenCloud выполнен";
+"qwencloud.signin_page.body" = "Можно закрыть это окно и вернуться в Claude Usage Tracker.";
+"setup.qwencloud.title" = "Подключить QwenCloud";
+"setup.qwencloud.description" = "Войдите в браузере с аккаунтом Alibaba Cloud. Поддерживается только редакция Token Plan Individual на международном сайте.";
+"error.qwencloud_signin_failed" = "Не удалось войти в QwenCloud";
+"error.qwencloud_signin_failed.suggestion" = "Попробуйте войти снова";
+"error.qwencloud_state_mismatch" = "Ответ на вход не соответствует этому запросу";
+"error.qwencloud_signin_timeout" = "Время ожидания входа истекло";
+"error.qwencloud_signin_cancelled" = "Вход отменён";
+"error.qwencloud_not_signed_in" = "Вход в QwenCloud не выполнен";
+"error.qwencloud_auth_expired" = "Срок действия входа в QwenCloud истёк";
+"error.qwencloud_auth_expired.suggestion" = "Войдите снова в Настройки → Аккаунт QwenCloud";
+"error.qwencloud_auth_refresh_failed" = "Не удалось обновить вход в QwenCloud";
+"error.qwencloud_auth_refresh_failed.suggestion" = "Проверьте подключение; приложение повторит попытку при следующем обновлении";
+"error.qwencloud_server_error" = "API использования QwenCloud вернул ошибку";
+"error.qwencloud_invalid_response" = "Неожиданный ответ от API использования QwenCloud";
+"popover.credits_left_of" = "Осталось %@ из %@ кредитов";
+"popover.credits_used_of" = "Использовано %@ из %@ кредитов";

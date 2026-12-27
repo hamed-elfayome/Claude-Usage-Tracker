@@ -126,7 +126,7 @@ Add more accounts or services any time in **Settings → Manage Profiles**. Clic
 | Guide | What's in it |
 |---|---|
 | [Setup](docs/setup.md) | Signing in to Claude three ways, API Console billing, where settings live |
-| [Profiles](docs/profiles.md) | Several accounts and services, Multi-Provider Display, profile icons, Codex, Gemini, Grok, Antigravity and Muse profiles, terminal launchers |
+| [Profiles](docs/profiles.md) | Several accounts and services, Multi-Provider Display, profile icons, Codex, Gemini, Grok, Antigravity, Muse and QwenCloud profiles, terminal launchers |
 | [Claude Code](docs/claude-code.md) | Statusline setup and components, Dynamic Island, Keep Awake |
 | [Widgets](docs/widgets.md) | The six desktop widgets and how to pick a profile |
 | [Troubleshooting](docs/troubleshooting.md) | Sign-in errors, missing icon, statusline problems |

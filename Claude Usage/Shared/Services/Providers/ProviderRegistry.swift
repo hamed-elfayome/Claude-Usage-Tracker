@@ -29,6 +29,7 @@ enum ProviderRegistry {
                 perModelBreakdown: true,
                 consoleBilling: true,
                 cliAccountSync: true,
+                sessionWindow: true,
                 autoStartSession: true,
                 overageChecks: true,
                 personalSpend: true,
@@ -38,7 +39,7 @@ enum ProviderRegistry {
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
             toolSections: [.claudeCode, .notchHUD],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.anthropic_hint"
         ),
         .codex: ProviderDescriptor(
@@ -52,6 +53,7 @@ enum ProviderRegistry {
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -61,7 +63,7 @@ enum ProviderRegistry {
             credentialSections: [.codexAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.codex_hint"
         ),
         .antigravity: ProviderDescriptor(
@@ -76,6 +78,7 @@ enum ProviderRegistry {
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -85,7 +88,7 @@ enum ProviderRegistry {
             credentialSections: [.antigravityAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.antigravity_hint"
         ),
         .muse: ProviderDescriptor(
@@ -99,6 +102,7 @@ enum ProviderRegistry {
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -108,7 +112,7 @@ enum ProviderRegistry {
             credentialSections: [.museAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.muse_hint"
         ),
         .grok: ProviderDescriptor(
@@ -117,12 +121,14 @@ enum ProviderRegistry {
             logoAssetName: "ProviderLogoGrok",
             logoSystemSymbolFallback: "sparkles",
             // xAI publishes no Statuspage-compatible feed.
+            // SuperGrok has one weekly quota, no short window.
             statusPageURL: nil,
             capabilities: ProviderCapabilities(
                 tokenCounts: false,
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: false,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -132,7 +138,7 @@ enum ProviderRegistry {
             credentialSections: [.grokAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.grok_hint"
         ),
         .gemini: ProviderDescriptor(
@@ -141,12 +147,14 @@ enum ProviderRegistry {
             logoAssetName: "ProviderLogoGemini",
             logoSystemSymbolFallback: "sparkle",
             // Google publishes no Statuspage-compatible feed for the Gemini CLI.
+            // The short window is Gemini's daily quota.
             statusPageURL: nil,
             capabilities: ProviderCapabilities(
                 tokenCounts: false,
                 perModelBreakdown: false,
                 consoleBilling: false,
                 cliAccountSync: false,
+                sessionWindow: true,
                 autoStartSession: false,
                 overageChecks: false,
                 personalSpend: false,
@@ -156,8 +164,37 @@ enum ProviderRegistry {
             credentialSections: [.geminiAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.daily",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.gemini_hint"
+        ),
+        .qwencloud: ProviderDescriptor(
+            id: .qwencloud,
+            displayName: "QwenCloud",
+            logoAssetName: "ProviderLogoQwenCloud",
+            logoSystemSymbolFallback: "cloud",
+            // Alibaba Cloud publishes no Statuspage-compatible feed.
+            statusPageURL: nil,
+            capabilities: ProviderCapabilities(
+                tokenCounts: false,
+                perModelBreakdown: false,
+                consoleBilling: false,
+                cliAccountSync: false,
+                // Token Plan has one monthly quota, no 5-hour window.
+                sessionWindow: false,
+                autoStartSession: false,
+                overageChecks: false,
+                personalSpend: false,
+                // Credit Packs: remaining credits, when the account has any.
+                credits: true,
+                // One in-app sign-in; v1 tracks a single account.
+                profileSwitching: .none
+            ),
+            credentialSections: [.qwencloudAccount],
+            toolSections: [],
+            primaryWindowLabelKey: "usage.window.session",
+            // Token Plan quotas reset monthly (one window since Sept 2026).
+            longWindow: .monthly,
+            setupHintKey: "setup.choose_provider.qwencloud_hint"
         ),
     ]
 
@@ -184,6 +221,8 @@ enum ProviderRegistry {
             return GrokUsageProvider.shared
         case .gemini:
             return GeminiUsageProvider.shared
+        case .qwencloud:
+            return QwenCloudUsageProvider.shared
         }
     }
 }

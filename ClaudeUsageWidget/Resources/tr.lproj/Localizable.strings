@@ -2,6 +2,7 @@
 "widget.no_data" = "Kullanım verilerini yüklemek için Claude Usage'ı açın";
 "widget.session" = "Oturum";
 "widget.weekly" = "Haftalık";
+"widget.monthly" = "Aylık";
 "widget.session.name" = "Oturum Kullanımı";
 "widget.session.desc" = "Etkin profilin mevcut 5 saatlik oturum kullanımı.";
 "widget.overview.name" = "Kullanım Özeti";

@@ -133,6 +133,7 @@
 "notifications.threshold.high" = "Uso Alto";
 "notifications.threshold.critical" = "Crítico";
 "notifications.threshold.session_reset" = "Reinício de Sessão";
+"notifications.needs_session_window" = "Os alertas de utilização seguem a sessão de 5 horas, que este fornecedor não tem.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -859,6 +860,9 @@
 "history.time_scale.30_days" = "30 Dias";
 "history.chart.session_usage" = "Uso de Sessão";
 "history.chart.weekly_usage" = "Uso Semanal";
+"history.chart.monthly_usage" = "Utilização mensal";
+"metric.monthly_title" = "Utilização mensal";
+"metric.monthly_description" = "Quota mensal do seu plano";
 "history.chart.api_billing" = "Faturamento da API";
 "history.chart.no_data" = "Sem dados no intervalo selecionado";
 "history.export.title" = "Exportar Dados";
@@ -1173,6 +1177,8 @@
 "setup.choose_provider.anthropic_hint" = "Utilização do Claude.ai, Claude Code e Console";
 "setup.choose_provider.codex_hint" = "Limites de utilização da CLI OpenAI Codex";
 "setup.choose_provider.skip" = "Ignorar por agora";
+"setup.single_profile.title" = "Já configurado";
+"setup.single_profile.message" = "%1$@ permite apenas um perfil e “%2$@” já o utiliza. Mude para esse perfil para alterar o início de sessão.";
 "setup.codex_detected.title" = "CLI do Codex detetada";
 "setup.codex_detected.description" = "As suas credenciais da CLI do Codex foram encontradas. Comece já a acompanhar os seus limites de utilização.";
 "setup.codex_not_detected.title" = "Ligar Codex";
@@ -1295,6 +1301,53 @@
 "settings.tree.active" = "Perfil ativo deste fornecedor";
 "settings.tree.set_active" = "Definir como ativo";
 "profiles.single_profile_provider" = "Apenas um perfil";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "Conta QwenCloud";
+"section.qwencloud_account_desc" = "Acompanhe a quota do seu Token Plan QwenCloud";
+"setup.choose_provider.qwencloud_hint" = "Quota do Token Plan QwenCloud";
+"usage.window.monthly" = "Mensal";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "Acompanhe a quota do seu Token Plan (edição Individual, site internacional)";
+"qwencloud.account_title" = "Conta Alibaba Cloud";
+"qwencloud.account_subtitle" = "Inicie sessão uma vez no navegador. A app mantém a sessão iniciada e lê apenas a sua quota.";
+"qwencloud.signed_in" = "Sessão iniciada";
+"qwencloud.not_signed_in" = "Sessão não iniciada";
+"qwencloud.signed_in_at" = "Sessão iniciada %@";
+"qwencloud.sign_in_hint" = "Inicie sessão com a conta Alibaba Cloud que detém o seu Token Plan.";
+"qwencloud.sign_in" = "Iniciar sessão com Alibaba Cloud";
+"qwencloud.sign_in_again" = "Iniciar sessão novamente";
+"qwencloud.sign_out" = "Terminar sessão";
+"qwencloud.waiting_for_browser" = "Conclua o início de sessão no navegador…";
+"qwencloud.connection_title" = "Ligação";
+"qwencloud.connection_subtitle" = "Leia a sua quota agora para verificar se o início de sessão funciona.";
+"qwencloud.test_connection" = "Testar ligação";
+"qwencloud.test_success" = "Ligado";
+"qwencloud.test_plan" = "Plano: %@";
+"qwencloud.test_remaining_days" = "Faltam %d dias";
+"qwencloud.test_monthly_credits" = "Este mês: %@%% utilizado (%@ de %@ créditos)";
+"qwencloud.test_monthly" = "Este mês: %@%% utilizado";
+"qwencloud.test_reset" = "Reinicia %@";
+"qwencloud.test_legacy" = "Janela de 5 horas: %@%% utilizado · Semanal: %@%% utilizado";
+"qwencloud.test_no_windows" = "Nenhuma janela de quota comunicada";
+"qwencloud.test_credit_packs" = "Credit Packs: restam %@ créditos";
+"qwencloud.signin_page.title" = "Sessão iniciada no QwenCloud";
+"qwencloud.signin_page.body" = "Pode fechar esta janela e voltar ao Claude Usage Tracker.";
+"setup.qwencloud.title" = "Ligar o QwenCloud";
+"setup.qwencloud.description" = "Inicie sessão com a sua conta Alibaba Cloud no navegador. Só é suportada a edição Individual do Token Plan no site internacional.";
+"error.qwencloud_signin_failed" = "Falha ao iniciar sessão no QwenCloud";
+"error.qwencloud_signin_failed.suggestion" = "Tente iniciar sessão novamente";
+"error.qwencloud_state_mismatch" = "A resposta de início de sessão não corresponde a este pedido";
+"error.qwencloud_signin_timeout" = "O início de sessão excedeu o tempo limite";
+"error.qwencloud_signin_cancelled" = "Início de sessão cancelado";
+"error.qwencloud_not_signed_in" = "Sessão não iniciada no QwenCloud";
+"error.qwencloud_auth_expired" = "A sessão do QwenCloud expirou";
+"error.qwencloud_auth_expired.suggestion" = "Inicie sessão novamente em Configurações → Conta QwenCloud";
+"error.qwencloud_auth_refresh_failed" = "Não foi possível renovar a sessão do QwenCloud";
+"error.qwencloud_auth_refresh_failed.suggestion" = "Verifique a sua ligação; a app tenta novamente na próxima atualização";
+"error.qwencloud_server_error" = "A API de utilização do QwenCloud devolveu um erro";
+"error.qwencloud_invalid_response" = "Resposta inesperada da API de utilização do QwenCloud";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "APLICATIVO · TODOS OS PERFIS";
 "section.provider_all_profiles" = "%@ · TODOS OS PERFIS";
 "settings.scope.active" = "Ativo";
@@ -1345,3 +1398,5 @@
 "error.gemini_unsupported_account" = "A Google deixou de servir esta conta através da Gemini CLI";
 "error.gemini_unsupported_account.suggestion" = "As contas pessoais, AI Pro e Ultra podem acompanhar a quota do Gemini com um perfil Google Antigravity.";
 "error.gemini_unexpected_response" = "Resposta inesperada do serviço de quota do Gemini";
+"popover.credits_left_of" = "%@ de %@ créditos restantes";
+"popover.credits_used_of" = "%@ de %@ créditos usados";

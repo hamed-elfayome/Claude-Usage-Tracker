@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "Mức dùng cao";
 "notifications.threshold.critical" = "Nghiêm trọng";
 "notifications.threshold.session_reset" = "Đặt lại phiên";
+"notifications.needs_session_window" = "Cảnh báo sử dụng dựa trên phiên 5 giờ, nhưng nhà cung cấp này không có phiên đó.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -861,6 +862,9 @@
 "history.time_scale.30_days" = "30 ngày";
 "history.chart.session_usage" = "Mức dùng phiên";
 "history.chart.weekly_usage" = "Mức dùng hàng tuần";
+"history.chart.monthly_usage" = "Mức dùng hàng tháng";
+"metric.monthly_title" = "Mức dùng hàng tháng";
+"metric.monthly_description" = "Hạn mức hàng tháng của gói";
 "history.chart.api_billing" = "Thanh toán API";
 "history.chart.no_data" = "Không có dữ liệu trong khoảng thời gian đã chọn";
 "history.export.title" = "Xuất dữ liệu";
@@ -1164,7 +1168,7 @@
 "antigravity.quota.gemini" = "Gemini";
 "notification.usage_updated.body" = "Đã tải dữ liệu sử dụng thành công";
 "notification.usage_updated.title" = "Đã cập nhật mức sử dụng";
-"popover.credits_balance" = "Credits: %@";
+"popover.credits_balance" = "Tín dụng: %@";
 "popover.credits_unlimited" = "Credits không giới hạn";
 "profiles.provider_hint" = "Dịch vụ mà hồ sơ này theo dõi. Không thể thay đổi sau này.";
 "profiles.provider_label" = "Nhà cung cấp";
@@ -1173,6 +1177,8 @@
 "setup.choose_provider.anthropic_hint" = "Mức sử dụng Claude.ai, Claude Code và Console";
 "setup.choose_provider.codex_hint" = "Giới hạn sử dụng OpenAI Codex CLI";
 "setup.choose_provider.skip" = "Bỏ qua";
+"setup.single_profile.title" = "Đã thiết lập";
+"setup.single_profile.message" = "%1$@ chỉ cho phép một hồ sơ và “%2$@” đang dùng nó. Hãy chuyển sang hồ sơ đó để thay đổi đăng nhập.";
 "setup.choose_provider.subtitle" = "Bạn muốn theo dõi dịch vụ nào?";
 "setup.codex_detected.description" = "Đã tìm thấy thông tin đăng nhập Codex CLI của bạn. Bắt đầu theo dõi giới hạn sử dụng ngay.";
 "setup.codex_detected.title" = "Đã phát hiện Codex CLI";
@@ -1293,6 +1299,53 @@
 "settings.tree.active" = "Hồ sơ đang hoạt động của nhà cung cấp này";
 "settings.tree.set_active" = "Đặt làm hoạt động";
 "profiles.single_profile_provider" = "Chỉ một hồ sơ";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "Tài khoản QwenCloud";
+"section.qwencloud_account_desc" = "Theo dõi hạn mức QwenCloud Token Plan của bạn";
+"setup.choose_provider.qwencloud_hint" = "Hạn mức QwenCloud Token Plan";
+"usage.window.monthly" = "Hằng tháng";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "Theo dõi hạn mức Token Plan của bạn (phiên bản Individual, trang quốc tế)";
+"qwencloud.account_title" = "Tài khoản Alibaba Cloud";
+"qwencloud.account_subtitle" = "Đăng nhập một lần trong trình duyệt. Ứng dụng giữ trạng thái đăng nhập và chỉ đọc hạn mức của bạn.";
+"qwencloud.signed_in" = "Đã đăng nhập";
+"qwencloud.not_signed_in" = "Chưa đăng nhập";
+"qwencloud.signed_in_at" = "Đã đăng nhập %@";
+"qwencloud.sign_in_hint" = "Đăng nhập bằng tài khoản Alibaba Cloud có Token Plan của bạn.";
+"qwencloud.sign_in" = "Đăng nhập bằng Alibaba Cloud";
+"qwencloud.sign_in_again" = "Đăng nhập lại";
+"qwencloud.sign_out" = "Đăng xuất";
+"qwencloud.waiting_for_browser" = "Hoàn tất đăng nhập trong trình duyệt…";
+"qwencloud.connection_title" = "Kết nối";
+"qwencloud.connection_subtitle" = "Đọc hạn mức ngay để kiểm tra đăng nhập có hoạt động không.";
+"qwencloud.test_connection" = "Kiểm tra kết nối";
+"qwencloud.test_success" = "Đã kết nối";
+"qwencloud.test_plan" = "Gói: %@";
+"qwencloud.test_remaining_days" = "Còn %d ngày";
+"qwencloud.test_monthly_credits" = "Tháng này: đã dùng %@%% (%@ / %@ tín dụng)";
+"qwencloud.test_monthly" = "Tháng này: đã dùng %@%%";
+"qwencloud.test_reset" = "Đặt lại %@";
+"qwencloud.test_legacy" = "Khung 5 giờ: đã dùng %@%% · Hằng tuần: đã dùng %@%%";
+"qwencloud.test_no_windows" = "Không có khung hạn mức nào được báo cáo";
+"qwencloud.test_credit_packs" = "Gói tín dụng: còn %@ tín dụng";
+"qwencloud.signin_page.title" = "Đã đăng nhập vào QwenCloud";
+"qwencloud.signin_page.body" = "Bạn có thể đóng cửa sổ này và quay lại Claude Usage Tracker.";
+"setup.qwencloud.title" = "Kết nối QwenCloud";
+"setup.qwencloud.description" = "Đăng nhập bằng tài khoản Alibaba Cloud trong trình duyệt. Chỉ hỗ trợ Token Plan phiên bản Individual trên trang quốc tế.";
+"error.qwencloud_signin_failed" = "Đăng nhập QwenCloud thất bại";
+"error.qwencloud_signin_failed.suggestion" = "Hãy thử đăng nhập lại";
+"error.qwencloud_state_mismatch" = "Phản hồi đăng nhập không khớp với yêu cầu này";
+"error.qwencloud_signin_timeout" = "Đăng nhập đã hết thời gian chờ";
+"error.qwencloud_signin_cancelled" = "Đã hủy đăng nhập";
+"error.qwencloud_not_signed_in" = "Chưa đăng nhập vào QwenCloud";
+"error.qwencloud_auth_expired" = "Phiên đăng nhập QwenCloud đã hết hạn";
+"error.qwencloud_auth_expired.suggestion" = "Đăng nhập lại trong Cài đặt → Tài khoản QwenCloud";
+"error.qwencloud_auth_refresh_failed" = "Không thể làm mới đăng nhập QwenCloud";
+"error.qwencloud_auth_refresh_failed.suggestion" = "Kiểm tra kết nối mạng; ứng dụng sẽ thử lại ở lần làm mới tiếp theo";
+"error.qwencloud_server_error" = "API sử dụng của QwenCloud trả về lỗi";
+"error.qwencloud_invalid_response" = "Phản hồi không mong đợi từ API sử dụng của QwenCloud";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "ỨNG DỤNG · MỌI HỒ SƠ";
 "section.provider_all_profiles" = "%@ · MỌI HỒ SƠ";
 "settings.scope.active" = "Đang dùng";
@@ -1343,3 +1396,5 @@
 "error.gemini_unsupported_account" = "Google không còn phục vụ tài khoản này qua Gemini CLI";
 "error.gemini_unsupported_account.suggestion" = "Tài khoản cá nhân, AI Pro và Ultra có thể theo dõi hạn mức Gemini bằng hồ sơ Google Antigravity.";
 "error.gemini_unexpected_response" = "Phản hồi không mong đợi từ dịch vụ hạn mức Gemini";
+"popover.credits_left_of" = "Còn %@ / %@ tín dụng";
+"popover.credits_used_of" = "Đã dùng %@ / %@ tín dụng";

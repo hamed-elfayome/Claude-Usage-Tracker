@@ -141,6 +141,7 @@
 "notifications.threshold.high" = "Високе використання";
 "notifications.threshold.critical" = "Критичне";
 "notifications.threshold.session_reset" = "Скидання сесії";
+"notifications.needs_session_window" = "Сповіщення про використання прив’язані до 5-годинного сеансу, якого в цього провайдера немає.";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -887,6 +888,9 @@
 "history.chart.usage_overview" = "Огляд використання";
 "history.chart.session_usage" = "Використання сесії";
 "history.chart.weekly_usage" = "Тижневе використання";
+"history.chart.monthly_usage" = "Місячне використання";
+"metric.monthly_title" = "Місячне використання";
+"metric.monthly_description" = "Місячна квота вашого плану";
 "history.chart.api_billing" = "Білінг API";
 "history.chart.no_data" = "Немає даних у вибраному діапазоні";
 "history.chart.now" = "Зараз";
@@ -1169,6 +1173,8 @@
 "setup.choose_provider.anthropic_hint" = "Використання Claude.ai, Claude Code і Console";
 "setup.choose_provider.codex_hint" = "Ліміти використання OpenAI Codex CLI";
 "setup.choose_provider.skip" = "Поки що пропустити";
+"setup.single_profile.title" = "Уже налаштовано";
+"setup.single_profile.message" = "%1$@ дозволяє лише один профіль, і «%2$@» вже його використовує. Перейдіть на цей профіль, щоб змінити вхід.";
 "setup.codex_detected.title" = "Codex CLI виявлено";
 "setup.codex_detected.description" = "Ваші облікові дані Codex CLI знайдено. Почніть відстежувати свої ліміти використання просто зараз.";
 "setup.codex_not_detected.title" = "Підключити Codex";
@@ -1291,6 +1297,53 @@
 "settings.tree.active" = "Активний профіль цього провайдера";
 "settings.tree.set_active" = "Зробити активним";
 "profiles.single_profile_provider" = "Лише один профіль";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "Обліковий запис QwenCloud";
+"section.qwencloud_account_desc" = "Відстежуйте квоту QwenCloud Token Plan";
+"setup.choose_provider.qwencloud_hint" = "Квота QwenCloud Token Plan";
+"usage.window.monthly" = "Місячний";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "Відстежуйте квоту Token Plan (Individual edition, міжнародний сайт)";
+"qwencloud.account_title" = "Обліковий запис Alibaba Cloud";
+"qwencloud.account_subtitle" = "Увійдіть один раз у браузері. Застосунок зберігає вхід і лише зчитує вашу квоту.";
+"qwencloud.signed_in" = "Вхід виконано";
+"qwencloud.not_signed_in" = "Вхід не виконано";
+"qwencloud.signed_in_at" = "Вхід виконано %@";
+"qwencloud.sign_in_hint" = "Увійдіть з обліковим записом Alibaba Cloud, до якого прив'язано ваш Token Plan.";
+"qwencloud.sign_in" = "Увійти через Alibaba Cloud";
+"qwencloud.sign_in_again" = "Увійти знову";
+"qwencloud.sign_out" = "Вийти";
+"qwencloud.waiting_for_browser" = "Завершіть вхід у браузері…";
+"qwencloud.connection_title" = "Підключення";
+"qwencloud.connection_subtitle" = "Зчитайте квоту зараз, щоб перевірити, що вхід працює.";
+"qwencloud.test_connection" = "Перевірити підключення";
+"qwencloud.test_success" = "Підключено";
+"qwencloud.test_plan" = "План: %@";
+"qwencloud.test_remaining_days" = "Залишилось днів: %d";
+"qwencloud.test_monthly_credits" = "Цього місяця: використано %@%% (%@ з %@ кредитів)";
+"qwencloud.test_monthly" = "Цього місяця: використано %@%%";
+"qwencloud.test_reset" = "Скидається %@";
+"qwencloud.test_legacy" = "5-годинне вікно: використано %@%% · Тижневий: використано %@%%";
+"qwencloud.test_no_windows" = "Немає даних про вікна квоти";
+"qwencloud.test_credit_packs" = "Пакети кредитів: залишилось %@ кредитів";
+"qwencloud.signin_page.title" = "Вхід у QwenCloud виконано";
+"qwencloud.signin_page.body" = "Можете закрити це вікно й повернутися до Claude Usage Tracker.";
+"setup.qwencloud.title" = "Підключити QwenCloud";
+"setup.qwencloud.description" = "Увійдіть у браузері з обліковим записом Alibaba Cloud. Підтримується лише Token Plan Individual edition на міжнародному сайті.";
+"error.qwencloud_signin_failed" = "Не вдалося увійти в QwenCloud";
+"error.qwencloud_signin_failed.suggestion" = "Спробуйте увійти знову";
+"error.qwencloud_state_mismatch" = "Відповідь на вхід не відповідає цьому запиту";
+"error.qwencloud_signin_timeout" = "Час очікування входу вичерпано";
+"error.qwencloud_signin_cancelled" = "Вхід скасовано";
+"error.qwencloud_not_signed_in" = "Вхід у QwenCloud не виконано";
+"error.qwencloud_auth_expired" = "Термін дії входу в QwenCloud минув";
+"error.qwencloud_auth_expired.suggestion" = "Увійдіть знову в Налаштування → Обліковий запис QwenCloud";
+"error.qwencloud_auth_refresh_failed" = "Не вдалося оновити вхід у QwenCloud";
+"error.qwencloud_auth_refresh_failed.suggestion" = "Перевірте з'єднання; застосунок повторить спробу під час наступного оновлення";
+"error.qwencloud_server_error" = "API використання QwenCloud повернув помилку";
+"error.qwencloud_invalid_response" = "Неочікувана відповідь від API використання QwenCloud";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "ПРОГРАМА · УСІ ПРОФІЛІ";
 "section.provider_all_profiles" = "%@ · УСІ ПРОФІЛІ";
 "settings.scope.active" = "Активний";
@@ -1341,3 +1394,5 @@
 "error.gemini_unsupported_account" = "Google більше не обслуговує цей обліковий запис через Gemini CLI";
 "error.gemini_unsupported_account.suggestion" = "Особисті облікові записи, AI Pro та Ultra можуть відстежувати квоту Gemini за допомогою профілю Google Antigravity.";
 "error.gemini_unexpected_response" = "Неочікувана відповідь від служби квот Gemini";
+"popover.credits_left_of" = "Залишилось %@ з %@ кредитів";
+"popover.credits_used_of" = "Використано %@ з %@ кредитів";

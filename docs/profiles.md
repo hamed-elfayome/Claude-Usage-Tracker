@@ -5,7 +5,7 @@ A profile is one account of one provider (Claude or OpenAI Codex): its credentia
 ## Create and switch
 
 1. **Settings → Manage Profiles → Create New Profile**, and choose the provider. It gets a generated name you can change.
-2. In the Settings sidebar, pick the profile under its provider and add credentials under **Claude.ai**, **API Console**, **CLI Account**, **Codex Account**, **Gemini**, **Grok**, **Antigravity Account** or **Muse Code CLI**. Picking a profile there only selects it for editing.
+2. In the Settings sidebar, pick the profile under its provider and add credentials under **Claude.ai**, **API Console**, **CLI Account**, **Codex Account**, **Gemini**, **Grok**, **Antigravity Account**, **Muse Code CLI** or **QwenCloud Account**. Picking a profile there only selects it for editing.
 3. Switch a provider's active profile from the popover's dropdown (it lists only that provider's profiles), from **Set as active** in the sidebar's context menu, or in Manage Profiles.
 
 The menu bar appearance belongs to the provider; each profile keeps its own refresh interval, auto-start setting, spend target and notification thresholds.
@@ -99,5 +99,9 @@ Choose **Grok** as the provider to track a SuperGrok weekly quota.
 - Each Grok profile has its own Grok home directory (`GROK_HOME`). The first one uses the CLI's default; for another account, enter a different directory when you create the profile, then run `grok login` with `GROK_HOME` set to it. Two profiles can't share a directory, and a profile's directory can't change after setup.
 - SuperGrok reports a weekly quota only, so these profiles show the weekly value alone. A failed refresh keeps the last reading.
 - Grok has no status page the app can read, so the popover shows no service status for these profiles.
+
+## QwenCloud profiles
+
+Choose **QwenCloud** as the provider to track a QwenCloud Token Plan (Individual edition, international site). Sign in once with your Alibaba Cloud account in the browser. The popover shows one monthly bar, your plan, and any Credit Pack balance. QwenCloud has a single profile. Details: [providers/qwencloud.md](providers/qwencloud.md).
 
 Adding another provider is documented in [ADDING_A_PROVIDER.md](ADDING_A_PROVIDER.md).

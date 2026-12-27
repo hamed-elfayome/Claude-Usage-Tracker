@@ -117,16 +117,50 @@ final class WidgetSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.profiles[0].providerName, "Codex")
     }
 
+    // MARK: - Long window fields (additive, schema stays v2)
+
+    func testSnapshotWithoutLongWindowFieldsMeansAWeekWithAKnownReset() throws {
+        let entry = try decode(snapshotJSON(extra: "")).profiles[0]
+        XCTAssertNil(entry.weeklyWindowLength)
+        XCTAssertFalse(entry.hasMonthlyWindow)
+        XCTAssertEqual(entry.weeklyWindowDuration, 7 * 86400)
+        XCTAssertEqual(entry.knownWeeklyResetTime, entry.weeklyResetTime)
+    }
+
+    func testMonthlyWindowFieldsDecodeAndMalformedOnesAreDropped() throws {
+        let month = try decode(snapshotJSON(extra: #","weeklyWindowLength":2678400,"longWindow":"monthly","weeklyResetKnown":false"#)).profiles[0]
+        XCTAssertTrue(month.hasMonthlyWindow)
+        XCTAssertEqual(month.weeklyWindowDuration, 31 * 86400)
+        XCTAssertNil(month.knownWeeklyResetTime, "an unreported reset is not shown")
+
+        let malformed = try decode(snapshotJSON(extra: #","weeklyWindowLength":"long","longWindow":3,"weeklyResetKnown":"no""#)).profiles[0]
+        XCTAssertNil(malformed.weeklyWindowLength)
+        XCTAssertNil(malformed.longWindow)
+        XCTAssertNil(malformed.weeklyResetKnown)
+        XCTAssertEqual(malformed.weeklyWindowDuration, 7 * 86400)
+
+        var monthWithoutLength = makeEntry()
+        monthWithoutLength.longWindow = WidgetSnapshot.ProfileEntry.monthlyLongWindow
+        XCTAssertEqual(monthWithoutLength.weeklyWindowDuration, 30 * 86400)
+    }
+
     func testProviderFieldsRoundTripAndOldDecoderShapeStillReads() throws {
         var entry = makeEntry()
         entry.provider = "codex"
         entry.isActiveForProvider = true
+        entry.weeklyWindowLength = 31 * 86400
+        entry.longWindow = "monthly"
+        entry.weeklyResetKnown = false
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let data = try encoder.encode(WidgetSnapshot(generatedAt: Date(), profiles: [entry]))
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        XCTAssertEqual(try decoder.decode(WidgetSnapshot.self, from: data).profiles[0].provider, "codex")
+        let decoded = try decoder.decode(WidgetSnapshot.self, from: data).profiles[0]
+        XCTAssertEqual(decoded.provider, "codex")
+        XCTAssertEqual(decoded.weeklyWindowLength, 31 * 86400)
+        XCTAssertEqual(decoded.longWindow, "monthly")
+        XCTAssertEqual(decoded.weeklyResetKnown, false)
 
         // A v3.4 widget decodes with the synthesized v2 shape and ignores new keys.
         struct OldEntry: Decodable { let id: UUID; let name: String; let isActive: Bool; let isDisplayed: Bool

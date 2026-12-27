@@ -13,6 +13,7 @@ enum SetupMode {
     case museSetup
     case grokSetup(profileID: UUID, initialHomePath: String)
     case geminiSetup
+    case qwencloudSetup
 }
 
 // MARK: - Wizard State Machine
@@ -46,6 +47,9 @@ struct SetupWizardView: View {
     @State private var isMigrating = false
     @State private var migrationMessage: String?
     @State private var setupMode: SetupMode = .chooseProvider
+    /// The profile that already holds a one-profile provider the user picked;
+    /// shows why the wizard won't convert the active profile into a second one.
+    @State private var singleProfileConflict: Profile?
     private let apiService = ClaudeAPIService.forViews
 
     var body: some View {
@@ -57,6 +61,14 @@ struct SetupWizardView: View {
             // to a provider the user was merely exploring.
             ProviderChoiceSetupView(
                 onSelect: { provider in
+                    // A provider that allows one profile (QwenCloud) and already has it
+                    // elsewhere: setting it up here would make a second one.
+                    if let existing = ProfileManager.shared.soleProfile(
+                        of: provider, otherThan: ProfileManager.shared.activeProfile?.id
+                    ) {
+                        singleProfileConflict = existing
+                        return
+                    }
                     switch provider {
                     case .anthropic:
                         // The profile becomes Anthropic once setup completes
@@ -77,10 +89,25 @@ struct SetupWizardView: View {
                                 : GrokHome.suggestedPath(in: ProfileManager.shared.profiles, excluding: profile.id)
                             setupMode = .grokSetup(profileID: profile.id, initialHomePath: path)
                         }
+                    case .qwencloud:
+                        setupMode = .qwencloudSetup
                     }
                 },
                 onSkip: { dismiss() }
             )
+            .alert(
+                "setup.single_profile.title".localized,
+                isPresented: Binding(
+                    get: { singleProfileConflict != nil },
+                    set: { if !$0 { singleProfileConflict = nil } }
+                ),
+                presenting: singleProfileConflict
+            ) { _ in
+                Button("common.ok".localized) {}
+            } message: { existing in
+                Text(String(format: "setup.single_profile.message".localized,
+                            existing.provider.descriptor.displayName, existing.name))
+            }
 
         case .loading:
             VStack(spacing: 16) {
@@ -165,6 +192,17 @@ struct SetupWizardView: View {
                 dismiss()
             }, onBack: { setupMode = .chooseProvider })
             .frame(width: 580, height: 680)
+
+        case .qwencloudSetup:
+            QwenCloudSetupView(
+                onDone: {
+                    // Provider flips to qwencloud only now — the sign-in is stored.
+                    applyProvider(.qwencloud)
+                    NotificationCenter.default.post(name: .credentialsChanged, object: nil)
+                    dismiss()
+                },
+                onBack: { setupMode = .chooseProvider }
+            )
         }
     }
 

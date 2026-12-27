@@ -135,6 +135,7 @@
 "notifications.threshold.high" = "使用量が多い";
 "notifications.threshold.critical" = "クリティカル";
 "notifications.threshold.session_reset" = "セッションリセット";
+"notifications.needs_session_window" = "使用量アラートは5時間セッションに基づきますが、このプロバイダーにはセッションがありません。";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -861,6 +862,9 @@
 "history.time_scale.30_days" = "30日間";
 "history.chart.session_usage" = "セッション使用";
 "history.chart.weekly_usage" = "週間使用";
+"history.chart.monthly_usage" = "月間使用量";
+"metric.monthly_title" = "月間使用量";
+"metric.monthly_description" = "プランの月間クォータ";
 "history.chart.api_billing" = "API請求";
 "history.chart.no_data" = "選択範囲にデータがありません";
 "history.export.title" = "データエクスポート";
@@ -1173,6 +1177,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai、Claude Code、Consoleの使用状況";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLIの使用制限";
 "setup.choose_provider.skip" = "今はスキップ";
+"setup.single_profile.title" = "設定済み";
+"setup.single_profile.message" = "%1$@ はプロファイルを1つしか使えず、「%2$@」がすでに使用しています。サインインを変更するには、そのプロファイルに切り替えてください。";
 "setup.codex_detected.title" = "Codex CLIを検出しました";
 "setup.codex_detected.description" = "Codex CLIの認証情報が見つかりました。すぐに使用制限の追跡を開始できます。";
 "setup.codex_not_detected.title" = "Codexを接続";
@@ -1295,6 +1301,53 @@
 "settings.tree.active" = "このプロバイダのアクティブなプロファイル";
 "settings.tree.set_active" = "アクティブにする";
 "profiles.single_profile_provider" = "プロファイルは1つのみ";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "QwenCloudアカウント";
+"section.qwencloud_account_desc" = "QwenCloud Token Planのクォータを追跡";
+"setup.choose_provider.qwencloud_hint" = "QwenCloud Token Planのクォータ";
+"usage.window.monthly" = "月間";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "Token Planのクォータを追跡（Individualエディション、国際サイト）";
+"qwencloud.account_title" = "Alibaba Cloudアカウント";
+"qwencloud.account_subtitle" = "ブラウザで一度サインインするだけです。アプリはサインイン状態を維持し、クォータのみを読み取ります。";
+"qwencloud.signed_in" = "サインイン済み";
+"qwencloud.not_signed_in" = "未サインイン";
+"qwencloud.signed_in_at" = "%@にサインイン";
+"qwencloud.sign_in_hint" = "Token Planを保有するAlibaba Cloudアカウントでサインインしてください。";
+"qwencloud.sign_in" = "Alibaba Cloudでサインイン";
+"qwencloud.sign_in_again" = "再度サインイン";
+"qwencloud.sign_out" = "サインアウト";
+"qwencloud.waiting_for_browser" = "ブラウザでサインインを完了してください…";
+"qwencloud.connection_title" = "接続";
+"qwencloud.connection_subtitle" = "今すぐクォータを読み取り、サインインが機能するか確認します。";
+"qwencloud.test_connection" = "接続をテスト";
+"qwencloud.test_success" = "接続済み";
+"qwencloud.test_plan" = "プラン: %@";
+"qwencloud.test_remaining_days" = "残り%d日";
+"qwencloud.test_monthly_credits" = "今月: %@%% 使用済み（%@ / %@ クレジット）";
+"qwencloud.test_monthly" = "今月: %@%% 使用済み";
+"qwencloud.test_reset" = "%@にリセット";
+"qwencloud.test_legacy" = "5時間ウィンドウ: %@%% 使用済み · 週次: %@%% 使用済み";
+"qwencloud.test_no_windows" = "クォータウィンドウの報告がありません";
+"qwencloud.test_credit_packs" = "クレジットパック: 残り%@クレジット";
+"qwencloud.signin_page.title" = "QwenCloudにサインインしました";
+"qwencloud.signin_page.body" = "このウィンドウを閉じて、Claude Usage Trackerに戻ってください。";
+"setup.qwencloud.title" = "QwenCloudを接続";
+"setup.qwencloud.description" = "ブラウザでAlibaba Cloudアカウントにサインインします。国際サイトのToken Plan Individualエディションのみ対応しています。";
+"error.qwencloud_signin_failed" = "QwenCloudへのサインインに失敗しました";
+"error.qwencloud_signin_failed.suggestion" = "もう一度サインインしてください";
+"error.qwencloud_state_mismatch" = "サインインの応答がこのリクエストと一致しません";
+"error.qwencloud_signin_timeout" = "サインインがタイムアウトしました";
+"error.qwencloud_signin_cancelled" = "サインインがキャンセルされました";
+"error.qwencloud_not_signed_in" = "QwenCloudにサインインしていません";
+"error.qwencloud_auth_expired" = "QwenCloudのサインインの有効期限が切れました";
+"error.qwencloud_auth_expired.suggestion" = "設定 → QwenCloudアカウントで再度サインインしてください";
+"error.qwencloud_auth_refresh_failed" = "QwenCloudのサインインを更新できませんでした";
+"error.qwencloud_auth_refresh_failed.suggestion" = "接続を確認してください。次回の更新時に自動で再試行します";
+"error.qwencloud_server_error" = "QwenCloud使用量APIがエラーを返しました";
+"error.qwencloud_invalid_response" = "QwenCloud使用量APIから予期しない応答がありました";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "アプリ · すべてのプロファイル";
 "section.provider_all_profiles" = "%@ · すべてのプロファイル";
 "settings.scope.active" = "使用中";
@@ -1345,3 +1398,5 @@
 "error.gemini_unsupported_account" = "GoogleはGemini CLI経由でこのアカウントにサービスを提供していません";
 "error.gemini_unsupported_account.suggestion" = "個人、AI Pro、Ultraアカウントは、Google AntigravityプロファイルでGeminiのクォータを追跡できます。";
 "error.gemini_unexpected_response" = "Geminiクォータサービスから予期しない応答";
+"popover.credits_left_of" = "残り %@ / %@ クレジット";
+"popover.credits_used_of" = "%@ / %@ クレジット使用";

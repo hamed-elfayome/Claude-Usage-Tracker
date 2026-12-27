@@ -142,6 +142,7 @@
 "notifications.threshold.high" = "使用量过高";
 "notifications.threshold.critical" = "严重";
 "notifications.threshold.session_reset" = "会话重置";
+"notifications.needs_session_window" = "用量提醒基于 5 小时会话，而此服务没有会话。";
 
 /* ==================== */
 /* MARK: - Setup Wizard */
@@ -859,6 +860,9 @@
 "history.time_scale.30_days" = "30天";
 "history.chart.session_usage" = "会话使用";
 "history.chart.weekly_usage" = "每周使用";
+"history.chart.monthly_usage" = "每月用量";
+"metric.monthly_title" = "每月用量";
+"metric.monthly_description" = "套餐的每月配额";
 "history.chart.api_billing" = "API账单";
 "history.chart.no_data" = "所选范围内无数据";
 "history.export.title" = "导出数据";
@@ -1159,6 +1163,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai、Claude Code 和 Console 用量";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLI 使用限额";
 "setup.choose_provider.skip" = "暂时跳过";
+"setup.single_profile.title" = "已设置";
+"setup.single_profile.message" = "%1$@ 只允许一个配置文件，且“%2$@”已在使用。请切换到该配置文件以更改登录。";
 "setup.codex_detected.title" = "已检测到 Codex CLI";
 "setup.codex_detected.description" = "已找到你的 Codex CLI 凭证,立即开始追踪你的使用限额。";
 "setup.codex_not_detected.title" = "连接 Codex";
@@ -1281,6 +1287,53 @@
 "settings.tree.active" = "此提供商的活动配置文件";
 "settings.tree.set_active" = "设为活动";
 "profiles.single_profile_provider" = "仅限一个配置文件";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "QwenCloud 账户";
+"section.qwencloud_account_desc" = "追踪你的 QwenCloud Token Plan 额度";
+"setup.choose_provider.qwencloud_hint" = "QwenCloud Token Plan 额度";
+"usage.window.monthly" = "每月";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "追踪你的 Token Plan 额度（个人版，国际站）";
+"qwencloud.account_title" = "Alibaba Cloud 账户";
+"qwencloud.account_subtitle" = "只需在浏览器中登录一次。应用会保持登录状态，并且只读取你的额度。";
+"qwencloud.signed_in" = "已登录";
+"qwencloud.not_signed_in" = "未登录";
+"qwencloud.signed_in_at" = "%@ 登录";
+"qwencloud.sign_in_hint" = "请使用持有 Token Plan 的 Alibaba Cloud 账户登录。";
+"qwencloud.sign_in" = "使用 Alibaba Cloud 登录";
+"qwencloud.sign_in_again" = "重新登录";
+"qwencloud.sign_out" = "退出登录";
+"qwencloud.waiting_for_browser" = "请在浏览器中完成登录…";
+"qwencloud.connection_title" = "连接";
+"qwencloud.connection_subtitle" = "立即读取额度，检查登录是否有效。";
+"qwencloud.test_connection" = "测试连接";
+"qwencloud.test_success" = "已连接";
+"qwencloud.test_plan" = "套餐：%@";
+"qwencloud.test_remaining_days" = "剩余 %d 天";
+"qwencloud.test_monthly_credits" = "本月：已使用 %@%%（%@ / %@ 积分）";
+"qwencloud.test_monthly" = "本月：已使用 %@%%";
+"qwencloud.test_reset" = "重置时间 %@";
+"qwencloud.test_legacy" = "5小时窗口：已使用 %@%% · 每周：已使用 %@%%";
+"qwencloud.test_no_windows" = "未报告任何额度窗口";
+"qwencloud.test_credit_packs" = "积分包：剩余 %@ 积分";
+"qwencloud.signin_page.title" = "已登录 QwenCloud";
+"qwencloud.signin_page.body" = "你可以关闭此窗口并返回 Claude Usage Tracker。";
+"setup.qwencloud.title" = "连接 QwenCloud";
+"setup.qwencloud.description" = "在浏览器中使用你的 Alibaba Cloud 账户登录。仅支持国际站的 Token Plan 个人版。";
+"error.qwencloud_signin_failed" = "QwenCloud 登录失败";
+"error.qwencloud_signin_failed.suggestion" = "请尝试重新登录";
+"error.qwencloud_state_mismatch" = "登录响应与本次请求不匹配";
+"error.qwencloud_signin_timeout" = "登录超时";
+"error.qwencloud_signin_cancelled" = "登录已取消";
+"error.qwencloud_not_signed_in" = "未登录 QwenCloud";
+"error.qwencloud_auth_expired" = "QwenCloud 登录已过期";
+"error.qwencloud_auth_expired.suggestion" = "请在 设置 → QwenCloud 账户 中重新登录";
+"error.qwencloud_auth_refresh_failed" = "无法刷新 QwenCloud 登录";
+"error.qwencloud_auth_refresh_failed.suggestion" = "请检查网络连接；应用会在下次刷新时重试";
+"error.qwencloud_server_error" = "QwenCloud 使用量 API 返回了错误";
+"error.qwencloud_invalid_response" = "QwenCloud 使用量 API 返回了意外的响应";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "应用 · 所有配置文件";
 "section.provider_all_profiles" = "%@ · 所有配置文件";
 "settings.scope.active" = "使用中";
@@ -1331,3 +1384,5 @@
 "error.gemini_unsupported_account" = "Google 已不再通过 Gemini CLI 为此账户提供服务";
 "error.gemini_unsupported_account.suggestion" = "个人、AI Pro 和 Ultra 账户可以使用 Google Antigravity 配置文件追踪 Gemini 配额。";
 "error.gemini_unexpected_response" = "Gemini 配额服务返回了意外响应";
+"popover.credits_left_of" = "剩余 %@ / %@ 积分";
+"popover.credits_used_of" = "已用 %@ / %@ 积分";

@@ -715,6 +715,7 @@
 "notifications.threshold.high" = "높은 사용량";
 "notifications.threshold.critical" = "위험";
 "notifications.threshold.session_reset" = "세션 리셋";
+"notifications.needs_session_window" = "사용량 알림은 5시간 세션을 기준으로 하지만 이 제공업체에는 세션이 없습니다.";
 
 /* ==================== */
 /* MARK: - Updates Settings (Additional) */
@@ -872,6 +873,9 @@
 "history.time_scale.30_days" = "30일";
 "history.chart.session_usage" = "세션 사용량";
 "history.chart.weekly_usage" = "주간 사용량";
+"history.chart.monthly_usage" = "월간 사용량";
+"metric.monthly_title" = "월간 사용량";
+"metric.monthly_description" = "플랜의 월간 할당량";
 "history.chart.api_billing" = "API 청구";
 "history.chart.no_data" = "선택한 범위에 데이터 없음";
 "history.export.title" = "데이터 내보내기";
@@ -1182,6 +1186,8 @@
 "setup.choose_provider.anthropic_hint" = "Claude.ai, Claude Code 및 Console 사용량";
 "setup.choose_provider.codex_hint" = "OpenAI Codex CLI 사용 한도";
 "setup.choose_provider.skip" = "지금은 건너뛰기";
+"setup.single_profile.title" = "이미 설정됨";
+"setup.single_profile.message" = "%1$@은(는) 프로필을 하나만 허용하며 “%2$@”이(가) 이미 사용 중입니다. 로그인을 변경하려면 해당 프로필로 전환하세요.";
 "setup.codex_detected.title" = "Codex CLI 감지됨";
 "setup.codex_detected.description" = "Codex CLI 자격 증명을 찾았습니다. 바로 사용 한도 추적을 시작하세요.";
 "setup.codex_not_detected.title" = "Codex 연결";
@@ -1304,6 +1310,53 @@
 "settings.tree.active" = "이 제공자의 활성 프로필";
 "settings.tree.set_active" = "활성으로 설정";
 "profiles.single_profile_provider" = "프로필 하나만 가능";
+
+/* QwenCloud */
+"section.qwencloud_account_title" = "QwenCloud 계정";
+"section.qwencloud_account_desc" = "QwenCloud Token Plan 할당량을 추적하세요";
+"setup.choose_provider.qwencloud_hint" = "QwenCloud Token Plan 할당량";
+"usage.window.monthly" = "월간";
+"qwencloud.title" = "QwenCloud";
+"qwencloud.subtitle" = "Token Plan 할당량을 추적하세요 (Individual 에디션, 국제 사이트)";
+"qwencloud.account_title" = "Alibaba Cloud 계정";
+"qwencloud.account_subtitle" = "브라우저에서 한 번만 로그인하세요. 앱이 로그인 상태를 유지하며 할당량만 읽습니다.";
+"qwencloud.signed_in" = "로그인됨";
+"qwencloud.not_signed_in" = "로그인되지 않음";
+"qwencloud.signed_in_at" = "%@ 로그인함";
+"qwencloud.sign_in_hint" = "Token Plan이 있는 Alibaba Cloud 계정으로 로그인하세요.";
+"qwencloud.sign_in" = "Alibaba Cloud로 로그인";
+"qwencloud.sign_in_again" = "다시 로그인";
+"qwencloud.sign_out" = "로그아웃";
+"qwencloud.waiting_for_browser" = "브라우저에서 로그인을 완료하세요…";
+"qwencloud.connection_title" = "연결";
+"qwencloud.connection_subtitle" = "지금 할당량을 읽어 로그인이 작동하는지 확인합니다.";
+"qwencloud.test_connection" = "연결 테스트";
+"qwencloud.test_success" = "연결됨";
+"qwencloud.test_plan" = "플랜: %@";
+"qwencloud.test_remaining_days" = "%d일 남음";
+"qwencloud.test_monthly_credits" = "이번 달: %@%% 사용 (%@ / %@ 크레딧)";
+"qwencloud.test_monthly" = "이번 달: %@%% 사용";
+"qwencloud.test_reset" = "%@ 리셋";
+"qwencloud.test_legacy" = "5시간 윈도우: %@%% 사용 · 주간: %@%% 사용";
+"qwencloud.test_no_windows" = "보고된 할당량 윈도우 없음";
+"qwencloud.test_credit_packs" = "크레딧 팩: %@ 크레딧 남음";
+"qwencloud.signin_page.title" = "QwenCloud에 로그인됨";
+"qwencloud.signin_page.body" = "이 창을 닫고 Claude Usage Tracker로 돌아가도 됩니다.";
+"setup.qwencloud.title" = "QwenCloud 연결";
+"setup.qwencloud.description" = "브라우저에서 Alibaba Cloud 계정으로 로그인하세요. 국제 사이트의 Token Plan Individual 에디션만 지원됩니다.";
+"error.qwencloud_signin_failed" = "QwenCloud 로그인 실패";
+"error.qwencloud_signin_failed.suggestion" = "다시 로그인해 보세요";
+"error.qwencloud_state_mismatch" = "로그인 응답이 이 요청과 일치하지 않습니다";
+"error.qwencloud_signin_timeout" = "로그인 시간이 초과되었습니다";
+"error.qwencloud_signin_cancelled" = "로그인 취소됨";
+"error.qwencloud_not_signed_in" = "QwenCloud에 로그인되어 있지 않습니다";
+"error.qwencloud_auth_expired" = "QwenCloud 로그인이 만료되었습니다";
+"error.qwencloud_auth_expired.suggestion" = "설정 → QwenCloud 계정에서 다시 로그인하세요";
+"error.qwencloud_auth_refresh_failed" = "QwenCloud 로그인을 갱신할 수 없습니다";
+"error.qwencloud_auth_refresh_failed.suggestion" = "연결을 확인하세요. 다음 새로고침 때 앱이 다시 시도합니다";
+"error.qwencloud_server_error" = "QwenCloud 사용량 API가 오류를 반환했습니다";
+"error.qwencloud_invalid_response" = "QwenCloud 사용량 API의 예기치 않은 응답";
+/* Settings scope and credit allowance */
 "section.app_all_profiles" = "앱 · 모든 프로필";
 "section.provider_all_profiles" = "%@ · 모든 프로필";
 "settings.scope.active" = "활성";
@@ -1354,3 +1407,5 @@
 "error.gemini_unsupported_account" = "Google은 더 이상 Gemini CLI를 통해 이 계정을 지원하지 않습니다";
 "error.gemini_unsupported_account.suggestion" = "개인, AI Pro 및 Ultra 계정은 Google Antigravity 프로필로 Gemini 할당량을 추적할 수 있습니다.";
 "error.gemini_unexpected_response" = "Gemini 할당량 서비스의 예기치 않은 응답";
+"popover.credits_left_of" = "%@ / %@ 크레딧 남음";
+"popover.credits_used_of" = "%@ / %@ 크레딧 사용";

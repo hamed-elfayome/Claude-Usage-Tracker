@@ -109,7 +109,10 @@ nonisolated final class WidgetSnapshotService: @unchecked Sendable {
                 lastUpdated: usage.lastUpdated,
                 provider: profile.provider.rawValue,
                 providerName: profile.provider.descriptor.displayName,
-                isActiveForProvider: activeProfileIds.isEmpty ? nil : activeProfileIds[profile.provider] == profile.id
+                isActiveForProvider: activeProfileIds.isEmpty ? nil : activeProfileIds[profile.provider] == profile.id,
+                weeklyWindowLength: usage.weeklyWindowLength,
+                longWindow: profile.provider.descriptor.longWindow.rawValue,
+                weeklyResetKnown: usage.weeklyResetKnown
             )
         }
         publish(entries: entries)
@@ -186,6 +189,8 @@ nonisolated final class WidgetSnapshotService: @unchecked Sendable {
                 || old.isActive != new.isActive || old.isDisplayed != new.isDisplayed
                 || old.hasSessionLimit != new.hasSessionLimit
                 || old.provider != new.provider || old.isActiveForProvider != new.isActiveForProvider
+                || old.weeklyWindowLength != new.weeklyWindowLength || old.longWindow != new.longWindow
+                || old.weeklyResetKnown != new.weeklyResetKnown
             // Without a session limit the session fields are placeholders.
             let sessionChanged = new.hasSessionLimit
                 && (Int(old.sessionPercentage) != Int(new.sessionPercentage)
