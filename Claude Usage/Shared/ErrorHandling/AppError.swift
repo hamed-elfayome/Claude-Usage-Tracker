@@ -221,6 +221,18 @@ enum ErrorCode: String, CaseIterable {
         default: return .unknown
         }
     }
+
+    /// The stored credentials are missing or no longer accepted, so refreshing again
+    /// will not help: the user has to update them in Settings (popover credentials banner).
+    var isCredentialError: Bool {
+        switch self {
+        case .apiUnauthorized, .sessionKeyExpired,
+             .providerAuthExpired, .providerCredentialsNotFound:
+            return true
+        default:
+            return false
+        }
+    }
 }
 
 // MARK: - Error Category
@@ -234,6 +246,14 @@ enum ErrorCategory: String {
     case github = "GitHub"
     case providerAuth = "Provider Auth"
     case unknown = "Unknown"
+
+    /// Errors in this category are fixed in Settings, so their alert offers "Open Settings".
+    var offersOpenSettings: Bool {
+        switch self {
+        case .sessionKey, .api, .providerAuth: return true
+        default: return false
+        }
+    }
 }
 
 // MARK: - Convenience Constructors

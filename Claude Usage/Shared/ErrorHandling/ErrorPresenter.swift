@@ -28,7 +28,7 @@ class ErrorPresenter {
             // Add buttons
             alert.addButton(withTitle: "OK")
 
-            if error.code.category == .sessionKey || error.code.category == .api {
+            if error.code.category.offersOpenSettings {
                 alert.addButton(withTitle: "Open Settings")
             }
 
@@ -63,12 +63,14 @@ class ErrorPresenter {
     }
 
     private func handleAlertResponse(_ response: NSApplication.ModalResponse, error: AppError) {
+        // Without "Open Settings" the second button is "Copy Error Code".
+        let offersSettings = error.code.category.offersOpenSettings
         switch response {
-        case .alertSecondButtonReturn:
+        case .alertSecondButtonReturn where offersSettings:
             // Open Settings
             NotificationCenter.default.post(name: .openSettings, object: nil)
 
-        case .alertThirdButtonReturn:
+        case .alertSecondButtonReturn, .alertThirdButtonReturn:
             // Copy Error Code
             let pasteboard = NSPasteboard.general
             pasteboard.clearContents()
