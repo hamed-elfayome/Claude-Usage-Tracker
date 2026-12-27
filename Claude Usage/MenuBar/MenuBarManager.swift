@@ -1501,7 +1501,7 @@ class MenuBarManager: NSObject, ObservableObject {
                     self.lastRefreshError = appError.message
 
                     // Track credential errors specifically
-                    if appError.code == .apiUnauthorized || appError.code == .sessionKeyExpired {
+                    if appError.code.isCredentialError {
                         self.hasCredentialError = true
                     }
 
