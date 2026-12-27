@@ -858,6 +858,9 @@
 "history.time_scale.30_days" = "30 Gün";
 "history.chart.session_usage" = "Oturum Kullanımı";
 "history.chart.weekly_usage" = "Haftalık Kullanım";
+"history.chart.monthly_usage" = "Aylık Kullanım";
+"metric.monthly_title" = "Aylık Kullanım";
+"metric.monthly_description" = "Planınızın aylık kotası";
 "history.chart.api_billing" = "API Faturalandırma";
 "history.chart.no_data" = "Seçili aralıkta veri yok";
 "history.export.title" = "Veriyi Dışa Aktar";
@@ -1287,6 +1290,7 @@
 "settings.tree.active" = "Bu sağlayıcının etkin profili";
 "settings.tree.set_active" = "Etkin yap";
 "profiles.single_profile_provider" = "Yalnızca bir profil";
+"usage.window.monthly" = "Aylık";
 "section.app_all_profiles" = "UYGULAMA · TÜM PROFİLLER";
 "section.provider_all_profiles" = "%@ · TÜM PROFİLLER";
 "settings.scope.active" = "Etkin";

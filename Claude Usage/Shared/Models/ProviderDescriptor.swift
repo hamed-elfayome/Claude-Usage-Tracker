@@ -37,13 +37,56 @@ struct ProviderDescriptor {
     /// uses the provider.
     let toolSections: [SettingsSection]
 
-    /// Localization keys for the two usage-window section labels.
+    /// Localization key for the short usage window's label.
     let primaryWindowLabelKey: String
-    let secondaryWindowLabelKey: String
+
+    /// The long usage window: a week for most providers, a subscription
+    /// month for QwenCloud. Names the window wherever Settings show it.
+    let longWindow: LongWindow
+
+    /// Localization key for the long usage window's label ("Weekly", "Monthly").
+    var secondaryWindowLabelKey: String { longWindow.labelKey }
 
     /// Localization key for the one-line hint on the provider's card in the
     /// setup wizard's provider choice.
     let setupHintKey: String
+}
+
+/// Length of a provider's long usage window.
+/// The raw value is published to the widget snapshot (`ProfileEntry.longWindow`).
+enum LongWindow: String, Equatable {
+    case weekly
+    case monthly
+
+    var labelKey: String {
+        switch self {
+        case .weekly: return "usage.window.weekly"
+        case .monthly: return "usage.window.monthly"
+        }
+    }
+
+    /// Name of the long-window menu bar metric in Appearance settings.
+    var metricTitle: String {
+        switch self {
+        case .weekly: return MenuBarMetricType.week.displayName
+        case .monthly: return "metric.monthly_title".localized
+        }
+    }
+
+    var metricDescription: String {
+        switch self {
+        case .weekly: return MenuBarMetricType.week.description
+        case .monthly: return "metric.monthly_description".localized
+        }
+    }
+
+    /// Legend of the long-window line in the History chart.
+    var historySeriesLabel: String {
+        switch self {
+        case .weekly: return "history.chart.weekly_usage".localized
+        case .monthly: return "history.chart.monthly_usage".localized
+        }
+    }
 }
 
 /// Capability flags that gate provider-specific features. Every gate in the

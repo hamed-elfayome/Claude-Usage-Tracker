@@ -62,6 +62,7 @@ struct UsageHistoryView: View {
                     CombinedUsageChart(
                         sessionSnapshots: historyData.sessionSnapshots,
                         weeklySnapshots: historyData.weeklySnapshots,
+                        longWindow: profile.provider.descriptor.longWindow,
                         timeScale: $selectedTimeScale
                     )
 
@@ -411,6 +412,8 @@ struct ChartDataPoint: Identifiable {
 struct CombinedUsageChart: View {
     let sessionSnapshots: [UsageSnapshot]
     let weeklySnapshots: [UsageSnapshot]
+    /// Names the long-window line ("Weekly Usage", "Monthly Usage").
+    var longWindow: LongWindow = .weekly
     @Binding var timeScale: ChartTimeScale
 
     @State private var timeOffset: Double = 0
@@ -622,7 +625,7 @@ struct CombinedUsageChart: View {
                     }
             }
 
-            Text(series.label)
+            Text(series == .weekly ? longWindow.historySeriesLabel : series.label)
                 .font(.system(size: 9))
                 .foregroundColor(.secondary)
         }

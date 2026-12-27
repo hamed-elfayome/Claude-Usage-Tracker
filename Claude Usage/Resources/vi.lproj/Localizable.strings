@@ -861,6 +861,9 @@
 "history.time_scale.30_days" = "30 ngày";
 "history.chart.session_usage" = "Mức dùng phiên";
 "history.chart.weekly_usage" = "Mức dùng hàng tuần";
+"history.chart.monthly_usage" = "Mức dùng hàng tháng";
+"metric.monthly_title" = "Mức dùng hàng tháng";
+"metric.monthly_description" = "Hạn mức hàng tháng của gói";
 "history.chart.api_billing" = "Thanh toán API";
 "history.chart.no_data" = "Không có dữ liệu trong khoảng thời gian đã chọn";
 "history.export.title" = "Xuất dữ liệu";
@@ -1293,6 +1296,7 @@
 "settings.tree.active" = "Hồ sơ đang hoạt động của nhà cung cấp này";
 "settings.tree.set_active" = "Đặt làm hoạt động";
 "profiles.single_profile_provider" = "Chỉ một hồ sơ";
+"usage.window.monthly" = "Hằng tháng";
 "section.app_all_profiles" = "ỨNG DỤNG · MỌI HỒ SƠ";
 "section.provider_all_profiles" = "%@ · MỌI HỒ SƠ";
 "settings.scope.active" = "Đang dùng";

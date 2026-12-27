@@ -847,6 +847,9 @@
 "history.time_scale.30_days" = "۳۰ روز";
 "history.chart.session_usage" = "مصرف نشست";
 "history.chart.weekly_usage" = "مصرف هفتگی";
+"history.chart.monthly_usage" = "مصرف ماهانه";
+"metric.monthly_title" = "مصرف ماهانه";
+"metric.monthly_description" = "سهمیه ماهانه طرح شما";
 "history.chart.api_billing" = "صورت‌حساب API";
 "history.chart.no_data" = "داده‌ای در محدودهٔ انتخابی وجود ندارد";
 "history.export.title" = "برون‌بری داده‌ها";
@@ -1293,6 +1296,7 @@
 "settings.tree.active" = "نمایه فعال این ارائه‌دهنده";
 "settings.tree.set_active" = "فعال کردن";
 "profiles.single_profile_provider" = "فقط یک نمایه";
+"usage.window.monthly" = "ماهانه";
 "section.app_all_profiles" = "برنامه · همه نمایه‌ها";
 "section.provider_all_profiles" = "%@ · همه نمایه‌ها";
 "settings.scope.active" = "فعال";

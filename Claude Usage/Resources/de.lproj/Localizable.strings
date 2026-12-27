@@ -861,6 +861,9 @@
 "history.time_scale.30_days" = "30 Tage";
 "history.chart.session_usage" = "Sitzungsnutzung";
 "history.chart.weekly_usage" = "Wöchentliche Nutzung";
+"history.chart.monthly_usage" = "Monatliche Nutzung";
+"metric.monthly_title" = "Monatliche Nutzung";
+"metric.monthly_description" = "Monatliches Kontingent Ihres Plans";
 "history.chart.api_billing" = "API-Abrechnung";
 "history.chart.no_data" = "Keine Daten im ausgewählten Bereich";
 "history.export.title" = "Daten Exportieren";
@@ -1295,6 +1298,7 @@
 "settings.tree.active" = "Aktives Profil dieses Anbieters";
 "settings.tree.set_active" = "Als aktiv festlegen";
 "profiles.single_profile_provider" = "Nur ein Profil";
+"usage.window.monthly" = "Monatlich";
 "section.app_all_profiles" = "ANWENDUNG · ALLE PROFILE";
 "section.provider_all_profiles" = "%@ · ALLE PROFILE";
 "settings.scope.active" = "Aktiv";

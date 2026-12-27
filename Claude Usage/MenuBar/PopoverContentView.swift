@@ -1034,12 +1034,13 @@ struct SmartUsageDashboard: View {
             if usage.quotas.isEmpty && usage.hasWeeklyLimit {
                 UsageRow(
                     title: "menubar.all_models".localized,
-                    tag: "menubar.weekly".localized,
+                    // "Weekly", or the provider's own long window ("Monthly")
+                    tag: provider.descriptor.secondaryWindowLabelKey.localized,
                     subtitle: nil,
                     usedPercentage: usage.weeklyPercentage,
                     showRemaining: showRemainingPercentage,
                     resetTime: usage.knownWeeklyResetTime,
-                    periodDuration: Constants.weeklyWindow,
+                    periodDuration: usage.weeklyPeriodDuration,
                     showTimeMarker: showTimeMarker,
                     showPaceMarker: showPaceMarker,
                     usePaceColoring: usePaceColoring,

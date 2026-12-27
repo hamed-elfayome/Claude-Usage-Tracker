@@ -1343,3 +1343,7 @@
 "error.gemini_unsupported_account" = "Google больше не обслуживает эту учётную запись через Gemini CLI";
 "error.gemini_unsupported_account.suggestion" = "Личные учётные записи, AI Pro и Ultra могут отслеживать квоту Gemini с помощью профиля Google Antigravity.";
 "error.gemini_unexpected_response" = "Неожиданный ответ от службы квот Gemini";
+"history.chart.monthly_usage" = "Использование за месяц";
+"metric.monthly_title" = "Использование за месяц";
+"metric.monthly_description" = "Месячная квота вашего тарифа";
+"usage.window.monthly" = "Месяц";

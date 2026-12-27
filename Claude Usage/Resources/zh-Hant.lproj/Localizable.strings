@@ -859,6 +859,9 @@
 "history.time_scale.30_days" = "30 天";
 "history.chart.session_usage" = "Session 使用";
 "history.chart.weekly_usage" = "每週使用";
+"history.chart.monthly_usage" = "每月用量";
+"metric.monthly_title" = "每月用量";
+"metric.monthly_description" = "方案的每月配額";
 "history.chart.api_billing" = "API 帳單";
 "history.chart.no_data" = "所選範圍內無資料";
 "history.export.title" = "匯出資料";
@@ -1281,6 +1284,7 @@
 "settings.tree.active" = "此供應商的使用中設定檔";
 "settings.tree.set_active" = "設為使用中";
 "profiles.single_profile_provider" = "僅限一個設定檔";
+"usage.window.monthly" = "每月";
 "section.app_all_profiles" = "App · 所有設定檔";
 "section.provider_all_profiles" = "%@ · 所有設定檔";
 "settings.scope.active" = "使用中";

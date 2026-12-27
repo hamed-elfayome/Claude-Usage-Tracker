@@ -46,6 +46,24 @@ final class LimitingQuotaEvaluatorTests: XCTestCase {
         XCTAssertNil(LimitingQuotaEvaluator.select(usage: usage, now: now, calendar: calendar))
     }
 
+    /// A provider with a monthly long window (QwenCloud) sets `weeklyWindowLength`;
+    /// the all-models candidate must use it, not 7 days.
+    func testAllModelsCandidateUsesReportedLongWindowLength() {
+        let month: TimeInterval = 31 * 86400
+        var usage = ClaudeUsage.empty
+        usage.hasSessionLimit = false
+        usage.weeklyPercentage = 20
+        usage.weeklyResetTime = now.addingTimeInterval(20 * 86400)
+        usage.weeklyWindowLength = month
+
+        let candidates = LimitingQuotaEvaluator.candidates(from: usage)
+        XCTAssertEqual(candidates.map(\.kind), [.allModels])
+        XCTAssertEqual(candidates.first?.duration, month)
+
+        usage.weeklyWindowLength = nil
+        XCTAssertEqual(LimitingQuotaEvaluator.candidates(from: usage).first?.duration, Constants.weeklyWindow)
+    }
+
     func testSelectionReturnsNilForMissingUsage() {
         XCTAssertNil(LimitingQuotaEvaluator.select(usage: nil, now: now, calendar: calendar))
     }

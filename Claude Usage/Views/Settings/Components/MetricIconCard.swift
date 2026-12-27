@@ -10,6 +10,10 @@ import SwiftUI
 /// Card component for configuring a metric's icon appearance
 struct MetricIconCard: View {
     let metricType: MenuBarMetricType
+    /// Overrides the metric's own name, e.g. "Monthly Usage" for the long
+    /// window of a provider whose quota resets monthly.
+    var title: String? = nil
+    var subtitle: String? = nil
     @Binding var config: MetricIconConfig
     let onConfigChanged: () -> Void
 
@@ -23,10 +27,10 @@ struct MetricIconCard: View {
                     .frame(width: 20)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(metricType.displayName)
+                    Text(title ?? metricType.displayName)
                         .font(Typography.sectionHeader)
 
-                    Text(metricType.description)
+                    Text(subtitle ?? metricType.description)
                         .font(.system(size: 10))
                         .foregroundColor(.secondary)
                 }

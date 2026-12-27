@@ -861,6 +861,9 @@
 "history.time_scale.30_days" = "30日間";
 "history.chart.session_usage" = "セッション使用";
 "history.chart.weekly_usage" = "週間使用";
+"history.chart.monthly_usage" = "月間使用量";
+"metric.monthly_title" = "月間使用量";
+"metric.monthly_description" = "プランの月間クォータ";
 "history.chart.api_billing" = "API請求";
 "history.chart.no_data" = "選択範囲にデータがありません";
 "history.export.title" = "データエクスポート";
@@ -1295,6 +1298,7 @@
 "settings.tree.active" = "このプロバイダのアクティブなプロファイル";
 "settings.tree.set_active" = "アクティブにする";
 "profiles.single_profile_provider" = "プロファイルは1つのみ";
+"usage.window.monthly" = "月間";
 "section.app_all_profiles" = "アプリ · すべてのプロファイル";
 "section.provider_all_profiles" = "%@ · すべてのプロファイル";
 "settings.scope.active" = "使用中";

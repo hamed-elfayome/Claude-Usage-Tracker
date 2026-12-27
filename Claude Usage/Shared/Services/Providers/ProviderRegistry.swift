@@ -38,7 +38,7 @@ enum ProviderRegistry {
             credentialSections: [.claudeAI, .apiConsole, .cliAccount],
             toolSections: [.claudeCode, .notchHUD],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.anthropic_hint"
         ),
         .codex: ProviderDescriptor(
@@ -61,7 +61,7 @@ enum ProviderRegistry {
             credentialSections: [.codexAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.codex_hint"
         ),
         .antigravity: ProviderDescriptor(
@@ -85,7 +85,7 @@ enum ProviderRegistry {
             credentialSections: [.antigravityAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.antigravity_hint"
         ),
         .muse: ProviderDescriptor(
@@ -108,7 +108,7 @@ enum ProviderRegistry {
             credentialSections: [.museAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.muse_hint"
         ),
         .grok: ProviderDescriptor(
@@ -132,7 +132,7 @@ enum ProviderRegistry {
             credentialSections: [.grokAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.session",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.grok_hint"
         ),
         .gemini: ProviderDescriptor(
@@ -156,7 +156,7 @@ enum ProviderRegistry {
             credentialSections: [.geminiAccount],
             toolSections: [],
             primaryWindowLabelKey: "usage.window.daily",
-            secondaryWindowLabelKey: "usage.window.weekly",
+            longWindow: .weekly,
             setupHintKey: "setup.choose_provider.gemini_hint"
         ),
     ]

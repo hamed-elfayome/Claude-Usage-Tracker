@@ -859,6 +859,9 @@
 "history.time_scale.30_days" = "30天";
 "history.chart.session_usage" = "会话使用";
 "history.chart.weekly_usage" = "每周使用";
+"history.chart.monthly_usage" = "每月用量";
+"metric.monthly_title" = "每月用量";
+"metric.monthly_description" = "套餐的每月配额";
 "history.chart.api_billing" = "API账单";
 "history.chart.no_data" = "所选范围内无数据";
 "history.export.title" = "导出数据";
@@ -1281,6 +1284,7 @@
 "settings.tree.active" = "此提供商的活动配置文件";
 "settings.tree.set_active" = "设为活动";
 "profiles.single_profile_provider" = "仅限一个配置文件";
+"usage.window.monthly" = "每月";
 "section.app_all_profiles" = "应用 · 所有配置文件";
 "section.provider_all_profiles" = "%@ · 所有配置文件";
 "settings.scope.active" = "使用中";

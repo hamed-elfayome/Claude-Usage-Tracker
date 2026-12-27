@@ -887,6 +887,9 @@
 "history.chart.usage_overview" = "Огляд використання";
 "history.chart.session_usage" = "Використання сесії";
 "history.chart.weekly_usage" = "Тижневе використання";
+"history.chart.monthly_usage" = "Місячне використання";
+"metric.monthly_title" = "Місячне використання";
+"metric.monthly_description" = "Місячна квота вашого плану";
 "history.chart.api_billing" = "Білінг API";
 "history.chart.no_data" = "Немає даних у вибраному діапазоні";
 "history.chart.now" = "Зараз";
@@ -1291,6 +1294,7 @@
 "settings.tree.active" = "Активний профіль цього провайдера";
 "settings.tree.set_active" = "Зробити активним";
 "profiles.single_profile_provider" = "Лише один профіль";
+"usage.window.monthly" = "Місячний";
 "section.app_all_profiles" = "ПРОГРАМА · УСІ ПРОФІЛІ";
 "section.provider_all_profiles" = "%@ · УСІ ПРОФІЛІ";
 "settings.scope.active" = "Активний";

@@ -79,6 +79,20 @@ final class ProfileProviderTests: XCTestCase {
         }
     }
 
+    func testWeeklyWindowLengthDecodesTolerantly() throws {
+        var usage = ClaudeUsage.empty
+        XCTAssertEqual(usage.weeklyPeriodDuration, Constants.weeklyWindow, "nil means the usual week")
+        usage.weeklyWindowLength = 31 * 24 * 3600
+        let decoded = try JSONDecoder().decode(ClaudeUsage.self, from: try JSONEncoder().encode(usage))
+        XCTAssertEqual(decoded.weeklyPeriodDuration, 31 * 24 * 3600)
+
+        var dict = try JSONSerialization.jsonObject(with: try JSONEncoder().encode(usage)) as! [String: Any]
+        dict["weeklyWindowLength"] = "a month"
+        let malformed = try JSONDecoder().decode(ClaudeUsage.self, from: try JSONSerialization.data(withJSONObject: dict))
+        XCTAssertNil(malformed.weeklyWindowLength)
+        XCTAssertEqual(malformed.weeklyPeriodDuration, Constants.weeklyWindow)
+    }
+
     // MARK: - ClaudeUsage new optional fields
 
     func testClaudeUsageLegacyJSONDecodesWithNilPlanAndCredits() throws {

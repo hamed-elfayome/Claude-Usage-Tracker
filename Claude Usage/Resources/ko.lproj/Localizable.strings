@@ -872,6 +872,9 @@
 "history.time_scale.30_days" = "30일";
 "history.chart.session_usage" = "세션 사용량";
 "history.chart.weekly_usage" = "주간 사용량";
+"history.chart.monthly_usage" = "월간 사용량";
+"metric.monthly_title" = "월간 사용량";
+"metric.monthly_description" = "플랜의 월간 할당량";
 "history.chart.api_billing" = "API 청구";
 "history.chart.no_data" = "선택한 범위에 데이터 없음";
 "history.export.title" = "데이터 내보내기";
@@ -1304,6 +1307,7 @@
 "settings.tree.active" = "이 제공자의 활성 프로필";
 "settings.tree.set_active" = "활성으로 설정";
 "profiles.single_profile_provider" = "프로필 하나만 가능";
+"usage.window.monthly" = "월간";
 "section.app_all_profiles" = "앱 · 모든 프로필";
 "section.provider_all_profiles" = "%@ · 모든 프로필";
 "settings.scope.active" = "활성";
