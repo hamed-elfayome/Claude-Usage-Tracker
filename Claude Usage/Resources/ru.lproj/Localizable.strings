@@ -1362,3 +1362,5 @@
 "error.qwencloud_auth_expired.suggestion" = "Sign in again in Settings → QwenCloud Account";
 "error.qwencloud_auth_refresh_failed" = "Could not refresh the QwenCloud sign-in";
 "error.qwencloud_auth_refresh_failed.suggestion" = "Check your connection; the app retries on the next refresh";
+"error.qwencloud_server_error" = "The QwenCloud usage API returned an error";
+"error.qwencloud_invalid_response" = "Unexpected response from the QwenCloud usage API";

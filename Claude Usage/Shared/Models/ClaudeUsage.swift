@@ -52,6 +52,12 @@ struct ClaudeUsage: Codable, Equatable {
     /// the usual 7 days. Pace and time markers use `weeklyPeriodDuration`.
     var weeklyWindowLength: TimeInterval? = nil
 
+    /// Credits used and the credit allowance of the secondary window, for
+    /// providers that meter in credits rather than tokens (QwenCloud). `nil`
+    /// when not reported; the popover then shows no credits line.
+    var weeklyCreditsUsed: Double? = nil
+    var weeklyCreditsLimit: Double? = nil
+
     /// The secondary window's length: `weeklyWindowLength`, else 7 days.
     var weeklyPeriodDuration: TimeInterval {
         if let length = weeklyWindowLength, length > 0 { return length }
@@ -257,6 +263,7 @@ extension ClaudeUsage {
         case sessionTokensUsed, sessionLimit, sessionPercentage, sessionResetTime, hasSessionLimit, hasWeeklyLimit
         case sessionResetKnown, weeklyResetKnown
         case weeklyTokensUsed, weeklyLimit, weeklyPercentage, weeklyResetTime, weeklyWindowLength
+        case weeklyCreditsUsed, weeklyCreditsLimit
         case opusWeeklyTokensUsed, opusWeeklyPercentage, opusWeeklyResetTime
         case sonnetWeeklyTokensUsed, sonnetWeeklyPercentage, sonnetWeeklyResetTime
         case designWeeklyTokensUsed, designWeeklyPercentage, designWeeklyResetTime
@@ -283,6 +290,8 @@ extension ClaudeUsage {
             weeklyPercentage: try c.decodeIfPresent(Double.self, forKey: .weeklyPercentage) ?? 0,
             weeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .weeklyResetTime) ?? Date(),
             weeklyWindowLength: (try? c.decodeIfPresent(TimeInterval.self, forKey: .weeklyWindowLength)) ?? nil,
+            weeklyCreditsUsed: (try? c.decodeIfPresent(Double.self, forKey: .weeklyCreditsUsed)) ?? nil,
+            weeklyCreditsLimit: (try? c.decodeIfPresent(Double.self, forKey: .weeklyCreditsLimit)) ?? nil,
             opusWeeklyTokensUsed: try c.decodeIfPresent(Int.self, forKey: .opusWeeklyTokensUsed) ?? 0,
             opusWeeklyPercentage: try c.decodeIfPresent(Double.self, forKey: .opusWeeklyPercentage) ?? 0,
             opusWeeklyResetTime: try c.decodeIfPresent(Date.self, forKey: .opusWeeklyResetTime),

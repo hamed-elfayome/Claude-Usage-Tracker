@@ -98,6 +98,22 @@ final class ProfileProviderTests: XCTestCase {
         XCTAssertTrue(ProfileStore.secretFieldKeys.contains("qwencloudCredentialsJSON"))
     }
 
+    func testCreditAllowanceDecodesTolerantly() throws {
+        var usage = ClaudeUsage.empty
+        XCTAssertNil(usage.weeklyCreditsUsed)
+        usage.weeklyCreditsUsed = 1145
+        usage.weeklyCreditsLimit = 80000
+        let decoded = try JSONDecoder().decode(ClaudeUsage.self, from: try JSONEncoder().encode(usage))
+        XCTAssertEqual(decoded.weeklyCreditsUsed, 1145)
+        XCTAssertEqual(decoded.weeklyCreditsLimit, 80000)
+
+        var dict = try JSONSerialization.jsonObject(with: try JSONEncoder().encode(usage)) as! [String: Any]
+        dict["weeklyCreditsLimit"] = "lots"
+        let malformed = try JSONDecoder().decode(ClaudeUsage.self, from: try JSONSerialization.data(withJSONObject: dict))
+        XCTAssertNil(malformed.weeklyCreditsLimit, "a bad cache value degrades, never fails the profile")
+        XCTAssertEqual(malformed.weeklyCreditsUsed, 1145)
+    }
+
     func testWeeklyWindowLengthDecodesTolerantly() throws {
         var usage = ClaudeUsage.empty
         XCTAssertEqual(usage.weeklyPeriodDuration, Constants.weeklyWindow, "nil means the usual week")
