@@ -234,6 +234,14 @@ enum ErrorCategory: String {
     case github = "GitHub"
     case providerAuth = "Provider Auth"
     case unknown = "Unknown"
+
+    /// Errors in this category are fixed in Settings, so their alert offers "Open Settings".
+    var offersOpenSettings: Bool {
+        switch self {
+        case .sessionKey, .api: return true
+        default: return false
+        }
+    }
 }
 
 // MARK: - Convenience Constructors
