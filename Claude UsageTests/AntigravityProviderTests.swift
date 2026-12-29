@@ -491,6 +491,16 @@ final class AntigravityProviderTests: XCTestCase {
         }
     }
 
+    func testRunnerStdinIsAClosedPipeNotACharacterDevice() async throws {
+        // agy treats a character device (a terminal, but also /dev/null) as an
+        // interactive session and opens the browser to sign in.
+        let result = try await AntigravityProcessRunner.run(
+            executable: try script("[ -p /dev/stdin ] && echo pipe; [ -c /dev/stdin ] && echo device; cat; echo eof"),
+            arguments: [], timeout: 5)
+        XCTAssertEqual(String(decoding: result.stdout, as: UTF8.self), "pipe\neof\n")
+        XCTAssertFalse(result.timedOut, "stdin is at EOF, so a read never blocks")
+    }
+
     func testRunnerReportsLaunchFailure() async {
         do {
             _ = try await AntigravityProcessRunner.run(

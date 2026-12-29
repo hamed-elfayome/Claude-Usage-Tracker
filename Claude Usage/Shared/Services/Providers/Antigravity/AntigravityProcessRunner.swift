@@ -93,7 +93,13 @@ nonisolated enum AntigravityProcessRunner {
         process.arguments = arguments
         if let environment { process.environment = environment }
         if let currentDirectory { process.currentDirectoryURL = currentDirectory }
-        process.standardInput = FileHandle.nullDevice
+        // An already closed pipe, not /dev/null: agy takes /dev/null (a character
+        // device) for a terminal, and whenever its token refresh fails, e.g. offline
+        // right after a wake, it opens a Google sign-in page in the browser. With a
+        // pipe it reports the error and exits.
+        let inPipe = Pipe()
+        try? inPipe.fileHandleForWriting.close()
+        process.standardInput = inPipe
 
         let outPipe = Pipe()
         let errPipe = Pipe()
@@ -104,7 +110,7 @@ nonisolated enum AntigravityProcessRunner {
         // descriptors (#393), so without this each refresh leaked six fds. FileHandle
         // tracks its own closed state, so the termination handler's close is harmless.
         defer {
-            for pipe in [outPipe, errPipe, exitPipe] {
+            for pipe in [inPipe, outPipe, errPipe, exitPipe] {
                 try? pipe.fileHandleForReading.close()
                 try? pipe.fileHandleForWriting.close()
             }
